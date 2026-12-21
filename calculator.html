@@ -111,6 +111,11 @@
         <div class="row"><input id="shopRate" type="number" inputmode="decimal" min="0" step="0.1"></div>
         <div class="old">بخيار «المحل»: سعر القطعة القديم بالتركي بينضرب بهالرقم وبيتقرّب لفوق لأقرب 10 سوري، لأن ما في فئة 5 ليرات. مثال: 5 تركي × 3 = 15، بتصير 20 سوري.</div>
       </div>
+      <div class="field">
+        <label for="shopUsdRate">سعر الدولار بالمحل (ل.س جديدة)</label>
+        <div class="row"><input id="shopUsdRate" type="number" inputmode="decimal" min="0" step="1"></div>
+        <div class="old">بخيار «المحل»: سعر القطعة بالدولار بينضرب بهالرقم وبيتقرّب لفوق لأقرب 10 سوري. مثال: 1 دولار × 150 = 150 سوري.</div>
+      </div>
       <button class="save" id="saveBtn">💾 حفظ</button>
       <div class="saved" id="savedMsg"></div>
       <div class="field">
@@ -148,6 +153,7 @@ let manualUsd = store.get("manualUsd2", 148.5);
 let manualTry = store.get("manualTry2", 2.84);
 let rounding = store.get("rounding", 1);
 let shopRate = store.get("shopRate", 3); if(!(shopRate>0)) shopRate=3;
+let shopUsdRate = store.get("shopUsdRate", 150); if(!(shopUsdRate>0)) shopUsdRate=150;
 if(![0,1].includes(rounding)) rounding = 1;
 const roundSyp = n => rounding ? Math.round(n/rounding)*rounding : n;
 let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
@@ -160,8 +166,7 @@ function currentRates(){
     return {usd:manualUsd*f, try:manualTry*f};
   }
   if(mode==="shop"){
-    const m = rates.idlib;
-    return {usd:(m.usdBuy+m.usdSell)/2, try:shopRate};
+    return {usd:shopUsdRate, try:shopRate};
   }
   const r = rates[mode];
   return {usd:(r.usdBuy+r.usdSell)/2, try:(r.tryBuy+r.trySell)/2};
@@ -186,7 +191,7 @@ function render(){
   // rate info
   let info;
   if(mode==="shop"){
-    info = `<b>حساب المحل:</b> التركي × ${fmt(shopRate,1)}، مقرّب لفوق لأقرب 10 لأن ما في فئة 5 ليرات سورية (الفئات: 10، 25، 50، 100، 200، 500).<br><span class="muted">الدولار بينحسب على سعر سوق إدلب الوسطي ${fmt(r.usd)} ل.س للمرجع بس.</span>`;
+    info = `<b>حساب المحل:</b> التركي × ${fmt(shopRate,1)}، مقرّب لفوق لأقرب 10 لأن ما في فئة 5 ليرات سورية (الفئات: 10، 25، 50، 100، 200، 500).<br><span class="muted">الدولار بالمحل × ${fmt(shopUsdRate)}، مقرّب لفوق لأقرب 10 كمان.</span>`;
   } else if(mode==="exchanger"){
     info = `<b>سعر الصرّاف بعد العمولة:</b> التركي ${fmt(r.try)} ل.س (قبل العمولة ${fmt(manualTry,3)}، عمولة ${fmt(commission,1)}%) · الدولار ${fmt(r.usd)} ل.س (قبل العمولة ${fmt(manualUsd)})<br><span class="muted">العمولة محسوبة داخل السعر، فالحساب بيطابق بالاتجاهين بدون خربطة.</span>`;
   } else {
@@ -199,7 +204,7 @@ function render(){
   if(mode==="shop" && syp>0){
     const exact=syp, rounded=lastEdited==="syp"?syp:Math.ceil(syp/10)*10;
     net.style.display="block";
-    net.innerHTML = `سعر البيع بالمحل: <b>${fmt(rounded)} ل.س</b><br><span class="muted">المبلغ الدقيق قبل التقريب ${fmt(exact)} ل.س (التركي × ${fmt(shopRate,1)})، مقرّب لفوق لأقرب 10، الفرق ${rounded>exact?"+":""}${fmt(rounded-exact)} ل.س · ${fmt(rounded*100,0)} قديمة</span>`;
+    net.innerHTML = `سعر البيع بالمحل: <b>${fmt(rounded)} ل.س</b><br><span class="muted">المبلغ الدقيق قبل التقريب ${fmt(exact)} ل.س (التركي × ${fmt(shopRate,1)} / الدولار × ${fmt(shopUsdRate)})، مقرّب لفوق لأقرب 10، الفرق ${rounded>exact?"+":""}${fmt(rounded-exact)} ل.س · ${fmt(rounded*100,0)} قديمة</span>`;
   } else if(mode==="exchanger" && syp>0){
     const f = Math.max(0.0001, 1 - commission/100);
     const gross = syp/f, fee = gross-syp, after = roundSyp(syp);
@@ -229,12 +234,14 @@ $("commission").value = commission;
 $("manualUsd").value = manualUsd;
 $("manualTry").value = manualTry;
 $("shopRate").value = shopRate;
+$("shopUsdRate").value = shopUsdRate;
 $("apiKey").value = store.get("apiKey","");
 $("rounding").addEventListener("change", e=>{ rounding=parseInt(e.target.value,10)||0; store.set("rounding",rounding); render(); });
 $("commission").addEventListener("input", e=>{ commission=parseFloat(e.target.value)||0; store.set("commission",commission); render(); });
 $("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd2",manualUsd); render(); });
 $("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry2",manualTry); render(); });
-$("shopRate").addEventListener("input", e=>{ shopRate=parseFloat(e.target.value)||shopRate; store.set("shopRate",shopRate); render(); });
+$("shopRate").addEventListener("input", e=>{ shopRate=parseFloat(e.target.value)||shopRate; store.set("shopRate",shopRate); store.set("shopUsdRate",shopUsdRate); render(); });
+$("shopUsdRate").addEventListener("input", e=>{ shopUsdRate=parseFloat(e.target.value)||shopUsdRate; store.set("shopUsdRate",shopUsdRate); render(); });
 $("apiKey").addEventListener("input", e=> store.set("apiKey", e.target.value.trim()));
 function derive(){
   const g=parseFloat($("gaveUsd").value)||0, got=parseFloat($("gotSyp").value)||0;
@@ -251,11 +258,12 @@ $("saveBtn").addEventListener("click", ()=>{
   manualUsd=parseFloat($("manualUsd").value)||manualUsd;
   manualTry=parseFloat($("manualTry").value)||manualTry;
   shopRate=parseFloat($("shopRate").value)||shopRate;
+  shopUsdRate=parseFloat($("shopUsdRate").value)||shopUsdRate;
   store.set("rounding",rounding);
   store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry); store.set("shopRate",shopRate);
   if(mode!=="exchanger"&&mode!=="shop"){ mode="exchanger"; store.set("mode",mode); }
   render();
-  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"% وسعر حساب المحل ×"+fmt(shopRate,1)+(rounding?" والتقريب لأقرب ليرة":" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
+  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"% وسعر حساب المحل: التركي ×"+fmt(shopRate,1)+" والدولار ×"+fmt(shopUsdRate)+(rounding?" والتقريب لأقرب ليرة":" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
 });
 $("gaveUsd").addEventListener("input", derive);
 $("gotSyp").addEventListener("input", derive);
