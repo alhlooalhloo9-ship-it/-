@@ -11,8 +11,8 @@
   .wrap{max-width:520px;margin:0 auto;padding:18px 14px 30px}
   h1{font-size:28px;margin:6px 0 2px;text-align:center;color:#0f5132}
   .sub{text-align:center;color:#5b6b61;font-size:14px;margin-bottom:16px}
-  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-  .tab{border:2px solid #cfe0d6;background:#fff;border-radius:14px;padding:13px 4px;font-size:17px;font-weight:700;cursor:pointer;color:#33513f}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:7px;margin-bottom:14px}
+  .tab{border:2px solid #cfe0d6;background:#fff;border-radius:14px;padding:13px 2px;font-size:16px;font-weight:700;cursor:pointer;color:#33513f}
   .tab.active{background:#0f5132;border-color:#0f5132;color:#fff}
   .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
   .field{margin-bottom:14px}
@@ -51,6 +51,7 @@
     <button class="tab" data-mode="official">المركزي</button>
     <button class="tab" data-mode="idlib">إدلب</button>
     <button class="tab" data-mode="exchanger">الصرّاف</button>
+    <button class="tab" data-mode="shop">المحل</button>
   </div>
 
   <div class="card">
@@ -74,7 +75,7 @@
   <div class="card ratebox" id="rateInfo"></div>
 
   <details class="card" id="settingsCard">
-    <summary>⚙️ إعدادات الصرّاف</summary>
+    <summary>⚙️ إعدادات الصرّاف والمحل</summary>
     <div class="settings">
       <div class="field">
         <label for="rounding">التقريب (للمبلغ السوري)</label>
@@ -104,6 +105,11 @@
           <input id="gotSyp" type="number" inputmode="decimal" min="0" placeholder="أخدت ل.س">
         </div>
         <div class="old" id="derivedRate"></div>
+      </div>
+      <div class="field">
+        <label for="shopRate">سعر حساب المحل (التركي × كم؟)</label>
+        <div class="row"><input id="shopRate" type="number" inputmode="decimal" min="0" step="0.1"></div>
+        <div class="old">بخيار «المحل»: سعر القطعة القديم بالتركي بينضرب بهالرقم وبيتقرّب لفوق لأقرب 10 سوري، لأن ما في فئة 5 ليرات. مثال: 5 تركي × 3 = 15، بتصير 20 سوري.</div>
       </div>
       <button class="save" id="saveBtn">💾 حفظ</button>
       <div class="saved" id="savedMsg"></div>
@@ -141,6 +147,7 @@ let commission = store.get("commission", 1);
 let manualUsd = store.get("manualUsd2", 148.5);
 let manualTry = store.get("manualTry2", 2.84);
 let rounding = store.get("rounding", 1);
+let shopRate = store.get("shopRate", 3); if(!(shopRate>0)) shopRate=3;
 if(![0,1].includes(rounding)) rounding = 1;
 const roundSyp = n => rounding ? Math.round(n/rounding)*rounding : n;
 let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
@@ -152,6 +159,10 @@ function currentRates(){
     const f = Math.max(0, 1 - commission/100);
     return {usd:manualUsd*f, try:manualTry*f};
   }
+  if(mode==="shop"){
+    const m = rates.idlib;
+    return {usd:(m.usdBuy+m.usdSell)/2, try:shopRate};
+  }
   const r = rates[mode];
   return {usd:(r.usdBuy+r.usdSell)/2, try:(r.tryBuy+r.trySell)/2};
 }
@@ -162,18 +173,21 @@ function render(){
   const syp = anchorSyp;
   // Exchanger mode uses effective (after-commission) rates, so all fields match both ways.
   const shown = {
-    syp: lastEdited==="syp" ? syp : roundSyp(syp),
+    syp: lastEdited==="syp" ? syp : mode==="shop" ? Math.ceil(syp/10)*10 : roundSyp(syp),
     try: syp/r.try,
     usd: syp/r.usd
   };
   if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(shown.syp,2).replace(/,/g,"") : "";
   if(document.activeElement!==$("try")) $("try").value = syp? shown.try.toFixed(2) : "";
   if(document.activeElement!==$("usd")) $("usd").value = syp? shown.usd.toFixed(2) : "";
-  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger" ? " (بعد العمولة)" : "") + (rounding&&lastEdited!=="syp"&&shown.syp!==syp ? " · المبلغ الدقيق " + fmt(syp) + " ل.س" : "") : "";
-  $("netNote").style.display = mode==="exchanger" ? "block" : "none";
+  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger" ? " (بعد العمولة)" : "") + (((rounding&&mode!=="shop")||mode==="shop")&&lastEdited!=="syp"&&shown.syp!==syp ? " · المبلغ الدقيق " + fmt(syp) + " ل.س" : "") : "";
+  $("netNote").style.display = (mode==="exchanger"||mode==="shop") ? "block" : "none";
+  $("netNote").textContent = mode==="shop" ? "بخيار المحل: حط سعر القطعة القديم بالتركي، وبيطلع سعرها بالسوري على حسابك (التركي × "+fmt(shopRate,1)+"، مقرّب لفوق لأقرب 10)." : "بخيار الصرّاف: العمولة محسوبة داخل السعر، فالحقول بتطابق بعضها بالاتجاهين (200 تركي = 500 سوري، و100 سوري = 40 تركي تقريباً).";
   // rate info
   let info;
-  if(mode==="exchanger"){
+  if(mode==="shop"){
+    info = `<b>حساب المحل:</b> التركي × ${fmt(shopRate,1)}، مقرّب لفوق لأقرب 10 لأن ما في فئة 5 ليرات سورية (الفئات: 10، 25، 50، 100، 200، 500).<br><span class="muted">الدولار بينحسب على سعر سوق إدلب الوسطي ${fmt(r.usd)} ل.س للمرجع بس.</span>`;
+  } else if(mode==="exchanger"){
     info = `<b>سعر الصرّاف بعد العمولة:</b> التركي ${fmt(r.try)} ل.س (قبل العمولة ${fmt(manualTry,3)}، عمولة ${fmt(commission,1)}%) · الدولار ${fmt(r.usd)} ل.س (قبل العمولة ${fmt(manualUsd)})<br><span class="muted">العمولة محسوبة داخل السعر، فالحساب بيطابق بالاتجاهين بدون خربطة.</span>`;
   } else {
     const src = rates[mode];
@@ -182,7 +196,11 @@ function render(){
   $("rateInfo").innerHTML = info;
   // net box in exchanger mode
   const net = $("netBox");
-  if(mode==="exchanger" && syp>0){
+  if(mode==="shop" && syp>0){
+    const exact=syp, rounded=lastEdited==="syp"?syp:Math.ceil(syp/10)*10;
+    net.style.display="block";
+    net.innerHTML = `سعر البيع بالمحل: <b>${fmt(rounded)} ل.س</b><br><span class="muted">المبلغ الدقيق قبل التقريب ${fmt(exact)} ل.س (التركي × ${fmt(shopRate,1)})، مقرّب لفوق لأقرب 10، الفرق ${rounded>exact?"+":""}${fmt(rounded-exact)} ل.س · ${fmt(rounded*100,0)} قديمة</span>`;
+  } else if(mode==="exchanger" && syp>0){
     const f = Math.max(0.0001, 1 - commission/100);
     const gross = syp/f, fee = gross-syp, after = roundSyp(syp);
     net.style.display="block";
@@ -202,7 +220,7 @@ document.querySelectorAll(".tab").forEach(t=> t.addEventListener("click", ()=>{
   mode = t.dataset.mode; store.set("mode",mode);
   const r = currentRates();
   anchorSyp = lastEdited==="syp"? typed : lastEdited==="try"? typed*r.try : typed*r.usd;
-  if(mode==="exchanger") $("settingsCard").open = true;
+  if(mode==="exchanger"||mode==="shop") $("settingsCard").open = true;
   render();
 }));
 // settings
@@ -210,11 +228,13 @@ $("rounding").value = String(rounding);
 $("commission").value = commission;
 $("manualUsd").value = manualUsd;
 $("manualTry").value = manualTry;
+$("shopRate").value = shopRate;
 $("apiKey").value = store.get("apiKey","");
 $("rounding").addEventListener("change", e=>{ rounding=parseInt(e.target.value,10)||0; store.set("rounding",rounding); render(); });
 $("commission").addEventListener("input", e=>{ commission=parseFloat(e.target.value)||0; store.set("commission",commission); render(); });
 $("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd2",manualUsd); render(); });
 $("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry2",manualTry); render(); });
+$("shopRate").addEventListener("input", e=>{ shopRate=parseFloat(e.target.value)||shopRate; store.set("shopRate",shopRate); render(); });
 $("apiKey").addEventListener("input", e=> store.set("apiKey", e.target.value.trim()));
 function derive(){
   const g=parseFloat($("gaveUsd").value)||0, got=parseFloat($("gotSyp").value)||0;
@@ -230,11 +250,12 @@ $("saveBtn").addEventListener("click", ()=>{
   commission=parseFloat($("commission").value)||0;
   manualUsd=parseFloat($("manualUsd").value)||manualUsd;
   manualTry=parseFloat($("manualTry").value)||manualTry;
+  shopRate=parseFloat($("shopRate").value)||shopRate;
   store.set("rounding",rounding);
-  store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry);
-  if(mode!=="exchanger"){ mode="exchanger"; store.set("mode",mode); }
+  store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry); store.set("shopRate",shopRate);
+  if(mode!=="exchanger"&&mode!=="shop"){ mode="exchanger"; store.set("mode",mode); }
   render();
-  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"%"+(rounding?" والتقريب لأقرب ليرة":" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
+  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"% وسعر حساب المحل ×"+fmt(shopRate,1)+(rounding?" والتقريب لأقرب ليرة":" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
 });
 $("gaveUsd").addEventListener("input", derive);
 $("gotSyp").addEventListener("input", derive);
