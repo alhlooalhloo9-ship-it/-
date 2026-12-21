@@ -124,8 +124,8 @@ const store = {
 let mode = store.get("mode","idlib");
 let rates = store.get("rates", FALLBACK);
 let commission = store.get("commission", 1);
-let manualUsd = store.get("manualUsd", 149.25);
-let manualTry = store.get("manualTry", 2.87);
+let manualUsd = store.get("manualUsd2", 148.5);
+let manualTry = store.get("manualTry2", 2.84);
 let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
 let anchorSyp = 0;
 
@@ -179,14 +179,14 @@ $("manualUsd").value = manualUsd;
 $("manualTry").value = manualTry;
 $("apiKey").value = store.get("apiKey","");
 $("commission").addEventListener("input", e=>{ commission=parseFloat(e.target.value)||0; store.set("commission",commission); render(); });
-$("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd",manualUsd); render(); });
-$("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry",manualTry); render(); });
+$("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd2",manualUsd); render(); });
+$("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry2",manualTry); render(); });
 $("apiKey").addEventListener("input", e=> store.set("apiKey", e.target.value.trim()));
 function derive(){
   const g=parseFloat($("gaveUsd").value)||0, got=parseFloat($("gotSyp").value)||0;
   if(g>0 && got>0){
     manualUsd = Math.round(got/g*100)/100;
-    $("manualUsd").value = manualUsd; store.set("manualUsd",manualUsd);
+    $("manualUsd").value = manualUsd; store.set("manualUsd2",manualUsd);
     $("derivedRate").textContent = "السعر الفعلي: الدولار = " + fmt(manualUsd) + " ل.س جديدة، وانحفظ بسعر الصرّاف.";
     render();
   }
