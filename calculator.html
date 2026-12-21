@@ -32,6 +32,7 @@
   .settings{padding:0 16px 16px}
   .settings .field label{font-size:14px}
   .settings input{font-size:19px;padding:10px 12px}
+  select{flex:1;width:100%;font-size:18px;font-weight:700;padding:12px;border:2px solid #cfe0d6;border-radius:14px;outline:none;background:#fbfdfc;color:#17211b;font-family:inherit}
   .net{background:#eaf4ee;border:2px solid #bcd8c6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:2;display:none}
   .net b{color:#0f5132;font-size:18px}
   button.save{width:100%;padding:16px;border:none;border-radius:14px;background:#198754;color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px}
@@ -75,6 +76,16 @@
   <details class="card" id="settingsCard">
     <summary>⚙️ إعدادات الصرّاف</summary>
     <div class="settings">
+      <div class="field">
+        <label for="rounding">التقريب (للمبلغ السوري)</label>
+        <div class="row"><select id="rounding">
+          <option value="0">بدون تقريب</option>
+          <option value="1">لأقرب ليرة</option>
+          <option value="5">لأقرب 5</option>
+          <option value="10">لأقرب 10</option>
+        </select></div>
+        <div class="old">بيقرّب النتيجة السورية حتى ما تطلع كسور، مثلاً 499.84 بتصير 500.</div>
+      </div>
       <div class="field">
         <label for="commission">العمولة (%) — أنت بتحددها يدوياً</label>
         <div class="row"><input id="commission" type="number" inputmode="decimal" min="0" step="0.1"><span class="sym">%</span></div>
@@ -131,6 +142,9 @@ let rates = store.get("rates", FALLBACK);
 let commission = store.get("commission", 1);
 let manualUsd = store.get("manualUsd2", 148.5);
 let manualTry = store.get("manualTry2", 2.84);
+let rounding = store.get("rounding", 1);
+if(![0,1,5,10].includes(rounding)) rounding = 1;
+const roundSyp = n => rounding ? Math.round(n/rounding)*rounding : n;
 let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
 let anchorSyp = 0;
 
@@ -147,7 +161,7 @@ function render(){
   // In exchanger mode the edited field stays gross; other fields show net after commission.
   const netFactor = mode==="exchanger" ? Math.max(0, 1 - commission/100) : 1;
   const shown = {
-    syp: syp * (lastEdited==="syp" ? 1 : netFactor),
+    syp: lastEdited==="syp" ? syp : roundSyp(syp * netFactor),
     try: syp/r.try * (lastEdited==="try" ? 1 : netFactor),
     usd: syp/r.usd * (lastEdited==="usd" ? 1 : netFactor)
   };
@@ -168,9 +182,9 @@ function render(){
   // net box in exchanger mode
   const net = $("netBox");
   if(mode==="exchanger" && syp>0){
-    const fee = syp*commission/100, after = syp-fee;
+    const fee = syp*commission/100, afterRaw = syp-fee, after = roundSyp(afterRaw);
     net.style.display="block";
-    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b> <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
+    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b>${rounding&&after!==afterRaw?' <span class="muted">(مقرّب)</span>':''} <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
   } else net.style.display="none";
 }
 function onInput(field){
@@ -187,10 +201,12 @@ document.querySelectorAll(".tab").forEach(t=> t.addEventListener("click", ()=>{
   render();
 }));
 // settings
+$("rounding").value = String(rounding);
 $("commission").value = commission;
 $("manualUsd").value = manualUsd;
 $("manualTry").value = manualTry;
 $("apiKey").value = store.get("apiKey","");
+$("rounding").addEventListener("change", e=>{ rounding=parseInt(e.target.value,10)||0; store.set("rounding",rounding); render(); });
 $("commission").addEventListener("input", e=>{ commission=parseFloat(e.target.value)||0; store.set("commission",commission); render(); });
 $("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd2",manualUsd); render(); });
 $("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry2",manualTry); render(); });
@@ -205,13 +221,15 @@ function derive(){
   }
 }
 $("saveBtn").addEventListener("click", ()=>{
+  rounding=parseInt($("rounding").value,10)||0;
   commission=parseFloat($("commission").value)||0;
   manualUsd=parseFloat($("manualUsd").value)||manualUsd;
   manualTry=parseFloat($("manualTry").value)||manualTry;
+  store.set("rounding",rounding);
   store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry);
   if(mode!=="exchanger"){ mode="exchanger"; store.set("mode",mode); }
   render();
-  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"% — والحساب صار على حسبها"; m.style.display="block";
+  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"%"+(rounding?" والتقريب لأقرب "+rounding:" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
 });
 $("gaveUsd").addEventListener("input", derive);
 $("gotSyp").addEventListener("input", derive);
