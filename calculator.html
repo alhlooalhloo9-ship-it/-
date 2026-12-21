@@ -67,7 +67,7 @@
       <label for="usd">دولار أمريكي</label>
       <div class="row"><input id="usd" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">$</span></div>
     </div>
-    <div class="old" id="netNote" style="display:none">بخيار الصرّاف: الخانة اللي بتكتب فيها هي المبلغ قبل العمولة، وباقي الخانات بتبين <b>الصافي بعد العمولة</b>.</div>
+    <div class="old" id="netNote" style="display:none">بخيار الصرّاف: العمولة محسوبة داخل السعر، فالحقول بتطابق بعضها بالاتجاهين (200 تركي = 500 سوري، و100 سوري = 40 تركي تقريباً).</div>
     <div class="net" id="netBox"></div>
   </div>
 
@@ -147,7 +147,11 @@ let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
 let anchorSyp = 0;
 
 function currentRates(){
-  if(mode==="exchanger") return {usd:manualUsd, try:manualTry};
+  if(mode==="exchanger"){
+    // Effective rates after commission: fully reversible between fields.
+    const f = Math.max(0, 1 - commission/100);
+    return {usd:manualUsd*f, try:manualTry*f};
+  }
   const r = rates[mode];
   return {usd:(r.usdBuy+r.usdSell)/2, try:(r.tryBuy+r.trySell)/2};
 }
@@ -156,23 +160,21 @@ function render(){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.mode===mode));
   const r = currentRates();
   const syp = anchorSyp;
-  // In exchanger mode the edited field stays gross; other fields show net after commission.
-  const netFactor = mode==="exchanger" ? Math.max(0, 1 - commission/100) : 1;
+  // Exchanger mode uses effective (after-commission) rates, so all fields match both ways.
   const shown = {
-    syp: lastEdited==="syp" ? syp : roundSyp(syp * netFactor),
-    try: syp/r.try * (lastEdited==="try" ? 1 : netFactor),
-    usd: syp/r.usd * (lastEdited==="usd" ? 1 : netFactor)
+    syp: lastEdited==="syp" ? syp : roundSyp(syp),
+    try: syp/r.try,
+    usd: syp/r.usd
   };
   if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(shown.syp,2).replace(/,/g,"") : "";
   if(document.activeElement!==$("try")) $("try").value = syp? shown.try.toFixed(2) : "";
   if(document.activeElement!==$("usd")) $("usd").value = syp? shown.usd.toFixed(2) : "";
-  const exactSyp = syp * (lastEdited==="syp" ? 1 : netFactor);
-  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger"&&lastEdited!=="syp" ? " (الصافي بعد العمولة)" : "") + (rounding&&lastEdited!=="syp"&&shown.syp!==exactSyp ? " · المبلغ الدقيق " + fmt(exactSyp) + " ل.س" : "") : "";
+  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger" ? " (بعد العمولة)" : "") + (rounding&&lastEdited!=="syp"&&shown.syp!==syp ? " · المبلغ الدقيق " + fmt(syp) + " ل.س" : "") : "";
   $("netNote").style.display = mode==="exchanger" ? "block" : "none";
   // rate info
   let info;
   if(mode==="exchanger"){
-    info = `<b>سعر الصرّاف (يدوي):</b> الدولار ${fmt(r.usd)} ل.س · التركي ${fmt(r.try,3)} ل.س · الدولار = ${fmt(r.usd/r.try)} تركي<br><span class="muted">العمولة ${fmt(commission,1)}% بتنخصم تلقائياً من المبلغ المصروف.</span>`;
+    info = `<b>سعر الصرّاف بعد العمولة:</b> التركي ${fmt(r.try)} ل.س (قبل العمولة ${fmt(manualTry,3)}، عمولة ${fmt(commission,1)}%) · الدولار ${fmt(r.usd)} ل.س (قبل العمولة ${fmt(manualUsd)})<br><span class="muted">العمولة محسوبة داخل السعر، فالحساب بيطابق بالاتجاهين بدون خربطة.</span>`;
   } else {
     const src = rates[mode];
     info = `<b>${src.label}:</b> الدولار شراء ${fmt(src.usdBuy)} / مبيع ${fmt(src.usdSell)} ل.س · التركي شراء ${fmt(src.tryBuy,2)} / مبيع ${fmt(src.trySell,2)} ل.س<br><span class="muted">الحساب على السعر الوسطي. آخر تحديث: ${rates.updated} · المصدر: SYPNow</span>`;
@@ -181,9 +183,10 @@ function render(){
   // net box in exchanger mode
   const net = $("netBox");
   if(mode==="exchanger" && syp>0){
-    const fee = syp*commission/100, afterRaw = syp-fee, after = roundSyp(afterRaw);
+    const f = Math.max(0.0001, 1 - commission/100);
+    const gross = syp/f, fee = gross-syp, after = roundSyp(syp);
     net.style.display="block";
-    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b>${rounding&&after!==afterRaw?`<br><span class="muted">المبلغ الدقيق ${fmt(afterRaw)} ل.س، مقرّب إلى ${fmt(after)}، الفرق ${after>afterRaw?"+":""}${fmt(after-afterRaw)} ل.س</span>`:''} <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
+    net.innerHTML = `الصافي بعد العمولة (متل ما مبين بالحقول): <b>${fmt(after)} ل.س</b>${rounding&&after!==syp?`<br><span class="muted">المبلغ الدقيق ${fmt(syp)} ل.س، مقرّب إلى ${fmt(after)}، الفرق ${after>syp?"+":""}${fmt(after-syp)} ل.س</span>`:''}<br><span class="muted">قبل العمولة كان ${fmt(gross)} ل.س، والعمولة (${fmt(commission,1)}%) ${fmt(fee)} ل.س · ${fmt(after*100,0)} قديمة · ${fmt(syp/r.try)} ₺ · ${fmt(syp/r.usd)} $</span>`;
   } else net.style.display="none";
 }
 function onInput(field){
@@ -195,7 +198,10 @@ function onInput(field){
 }
 ["syp","try","usd"].forEach(f=> $(f).addEventListener("input", ()=>onInput(f)));
 document.querySelectorAll(".tab").forEach(t=> t.addEventListener("click", ()=>{
+  const typed = parseFloat($(lastEdited).value) || 0;
   mode = t.dataset.mode; store.set("mode",mode);
+  const r = currentRates();
+  anchorSyp = lastEdited==="syp"? typed : lastEdited==="try"? typed*r.try : typed*r.usd;
   if(mode==="exchanger") $("settingsCard").open = true;
   render();
 }));
