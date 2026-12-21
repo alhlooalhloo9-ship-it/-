@@ -66,6 +66,7 @@
       <label for="usd">دولار أمريكي</label>
       <div class="row"><input id="usd" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">$</span></div>
     </div>
+    <div class="old" id="netNote" style="display:none">بخيار الصرّاف: الخانة اللي بتكتب فيها هي المبلغ قبل العمولة، وباقي الخانات بتبين <b>الصافي بعد العمولة</b>.</div>
     <div class="net" id="netBox"></div>
   </div>
 
@@ -143,10 +144,18 @@ function render(){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.mode===mode));
   const r = currentRates();
   const syp = anchorSyp;
-  if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(syp,2).replace(/,/g,"") : "";
-  if(document.activeElement!==$("try")) $("try").value = syp? (syp/r.try).toFixed(2) : "";
-  if(document.activeElement!==$("usd")) $("usd").value = syp? (syp/r.usd).toFixed(2) : "";
-  $("oldLira").textContent = syp? "= " + fmt(syp*100,0) + " ليرة قديمة" : "";
+  // In exchanger mode the edited field stays gross; other fields show net after commission.
+  const netFactor = mode==="exchanger" ? Math.max(0, 1 - commission/100) : 1;
+  const shown = {
+    syp: syp * (lastEdited==="syp" ? 1 : netFactor),
+    try: syp/r.try * (lastEdited==="try" ? 1 : netFactor),
+    usd: syp/r.usd * (lastEdited==="usd" ? 1 : netFactor)
+  };
+  if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(shown.syp,2).replace(/,/g,"") : "";
+  if(document.activeElement!==$("try")) $("try").value = syp? shown.try.toFixed(2) : "";
+  if(document.activeElement!==$("usd")) $("usd").value = syp? shown.usd.toFixed(2) : "";
+  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger"&&lastEdited!=="syp" ? " (الصافي بعد العمولة)" : "") : "";
+  $("netNote").style.display = mode==="exchanger" ? "block" : "none";
   // rate info
   let info;
   if(mode==="exchanger"){
