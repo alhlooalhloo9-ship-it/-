@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5132">
+<title>حاسبة الصرف</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f5;color:#17211b}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 14px 30px}
+  h1{font-size:28px;margin:6px 0 2px;text-align:center;color:#0f5132}
+  .sub{text-align:center;color:#5b6b61;font-size:14px;margin-bottom:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .tab{border:2px solid #cfe0d6;background:#fff;border-radius:14px;padding:13px 4px;font-size:17px;font-weight:700;cursor:pointer;color:#33513f}
+  .tab.active{background:#0f5132;border-color:#0f5132;color:#fff}
+  .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:15px;font-weight:700;margin-bottom:6px;color:#33513f}
+  .row{display:flex;align-items:center;gap:8px}
+  input[type=number],input[type=text]{flex:1;width:100%;font-size:24px;font-weight:700;padding:13px 12px;border:2px solid #cfe0d6;border-radius:14px;outline:none;text-align:left;direction:ltr;background:#fbfdfc}
+  input:focus{border-color:#0f5132;background:#fff}
+  .sym{font-size:15px;font-weight:700;color:#5b6b61;min-width:52px}
+  .old{font-size:13px;color:#7a8a7f;margin-top:5px}
+  .ratebox{font-size:14px;line-height:1.9;color:#33513f}
+  .ratebox b{color:#0f5132}
+  .muted{color:#7a8a7f;font-size:12.5px}
+  details.card{padding:0;overflow:hidden}
+  details summary{padding:15px 16px;font-size:16px;font-weight:800;cursor:pointer;color:#0f5132;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  .settings{padding:0 16px 16px}
+  .settings .field label{font-size:14px}
+  .settings input{font-size:19px;padding:10px 12px}
+  .net{background:#eaf4ee;border:2px solid #bcd8c6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:2;display:none}
+  .net b{color:#0f5132;font-size:18px}
+  button.refresh{width:100%;padding:13px;border:none;border-radius:14px;background:#0f5132;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+  footer{text-align:center;font-size:12.5px;color:#7a8a7f;line-height:1.9;margin-top:16px}
+  footer a{color:#0f5132;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>حاسبة الصرف</h1>
+  <div class="sub">سوري جديد · تركي · دولار</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" data-mode="official">المركزي</button>
+    <button class="tab" data-mode="idlib">إدلب</button>
+    <button class="tab" data-mode="exchanger">الصرّاف</button>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label for="syp">ليرة سورية جديدة</label>
+      <div class="row"><input id="syp" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">ل.س</span></div>
+      <div class="old" id="oldLira"></div>
+    </div>
+    <div class="field">
+      <label for="try">ليرة تركية</label>
+      <div class="row"><input id="try" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">₺</span></div>
+    </div>
+    <div class="field">
+      <label for="usd">دولار أمريكي</label>
+      <div class="row"><input id="usd" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">$</span></div>
+    </div>
+    <div class="net" id="netBox"></div>
+  </div>
+
+  <div class="card ratebox" id="rateInfo"></div>
+
+  <details class="card" id="settingsCard">
+    <summary>⚙️ إعدادات الصرّاف</summary>
+    <div class="settings">
+      <div class="field">
+        <label for="commission">العمولة (%) — أنت بتحددها يدوياً</label>
+        <div class="row"><input id="commission" type="number" inputmode="decimal" min="0" step="0.1"><span class="sym">%</span></div>
+        <div class="old">بتنخصم تلقائياً بخيار «الصرّاف» حتى ما تخسر وقت تصرف للعالم.</div>
+      </div>
+      <div class="field">
+        <label for="manualUsd">سعر الدولار عند الصرّاف (ل.س جديدة)</label>
+        <div class="row"><input id="manualUsd" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      </div>
+      <div class="field">
+        <label for="manualTry">سعر التركي عند الصرّاف (ل.س جديدة)</label>
+        <div class="row"><input id="manualTry" type="number" inputmode="decimal" min="0" step="0.001"></div>
+      </div>
+      <div class="field">
+        <label>أو احسب السعر من عملية صرف فعلية</label>
+        <div class="row">
+          <input id="gaveUsd" type="number" inputmode="decimal" min="0" placeholder="عطيت $">
+          <input id="gotSyp" type="number" inputmode="decimal" min="0" placeholder="أخدت ل.س">
+        </div>
+        <div class="old" id="derivedRate"></div>
+      </div>
+      <div class="field">
+        <label for="apiKey">مفتاح SYPNow (اختياري، لتحديث الأسعار مباشرة)</label>
+        <div class="row"><input id="apiKey" type="text" placeholder="spn_..." autocomplete="off"></div>
+        <div class="old">بيضل محفوظ على جهازك بس. بدونه بتشتغل الحاسبة بآخر أسعار معروفة.</div>
+      </div>
+      <button class="refresh" id="refreshBtn">تحديث الأسعار الآن</button>
+    </div>
+  </details>
+
+  <footer>
+    البيانات من <a href="https://sypnow.com" rel="noopener">SYPNow</a><br>
+    الأسعار تقريبية وقد تختلف من صرّاف لآخر ومن مدينة لأخرى.
+  </footer>
+</div>
+
+<script>
+"use strict";
+// Last-known rates, 2026-12-21 (SYP new). Mid used for calculation.
+const FALLBACK = {
+  official: {usdBuy:134, usdSell:135, tryBuy:2.60, trySell:2.63, label:"سعر مصرف سورية المركزي الرسمي"},
+  idlib:    {usdBuy:148.5, usdSell:150, tryBuy:2.84, trySell:2.90, label:"سعر سوق إدلب"},
+  updated: "21 كانون الأول 2026"
+};
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem("sarf_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem("sarf_"+k, JSON.stringify(v)); }catch(e){} }
+};
+let mode = store.get("mode","idlib");
+let rates = store.get("rates", FALLBACK);
+let commission = store.get("commission", 1);
+let manualUsd = store.get("manualUsd", 149.25);
+let manualTry = store.get("manualTry", 2.87);
+let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
+let anchorSyp = 0;
+
+function currentRates(){
+  if(mode==="exchanger") return {usd:manualUsd, try:manualTry};
+  const r = rates[mode];
+  return {usd:(r.usdBuy+r.usdSell)/2, try:(r.tryBuy+r.trySell)/2};
+}
+const fmt = (n,d=2)=> isFinite(n)? n.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:d}) : "";
+function render(){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.mode===mode));
+  const r = currentRates();
+  const syp = anchorSyp;
+  if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(syp,2).replace(/,/g,"") : "";
+  if(document.activeElement!==$("try")) $("try").value = syp? (syp/r.try).toFixed(2) : "";
+  if(document.activeElement!==$("usd")) $("usd").value = syp? (syp/r.usd).toFixed(2) : "";
+  $("oldLira").textContent = syp? "= " + fmt(syp*100,0) + " ليرة قديمة" : "";
+  // rate info
+  let info;
+  if(mode==="exchanger"){
+    info = `<b>سعر الصرّاف (يدوي):</b> الدولار ${fmt(r.usd)} ل.س · التركي ${fmt(r.try,3)} ل.س · الدولار = ${fmt(r.usd/r.try)} تركي<br><span class="muted">العمولة ${fmt(commission,1)}% بتنخصم تلقائياً من المبلغ المصروف.</span>`;
+  } else {
+    const src = rates[mode];
+    info = `<b>${src.label}:</b> الدولار شراء ${fmt(src.usdBuy)} / مبيع ${fmt(src.usdSell)} ل.س · التركي شراء ${fmt(src.tryBuy,2)} / مبيع ${fmt(src.trySell,2)} ل.س<br><span class="muted">الحساب على السعر الوسطي. آخر تحديث: ${rates.updated} · المصدر: SYPNow</span>`;
+  }
+  $("rateInfo").innerHTML = info;
+  // net box in exchanger mode
+  const net = $("netBox");
+  if(mode==="exchanger" && syp>0){
+    const fee = syp*commission/100, after = syp-fee;
+    net.style.display="block";
+    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b> <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
+  } else net.style.display="none";
+}
+function onInput(field){
+  const r = currentRates();
+  const v = parseFloat($(field).value) || 0;
+  lastEdited = field;
+  anchorSyp = field==="syp"? v : field==="try"? v*r.try : v*r.usd;
+  render();
+}
+["syp","try","usd"].forEach(f=> $(f).addEventListener("input", ()=>onInput(f)));
+document.querySelectorAll(".tab").forEach(t=> t.addEventListener("click", ()=>{
+  mode = t.dataset.mode; store.set("mode",mode);
+  if(mode==="exchanger") $("settingsCard").open = true;
+  render();
+}));
+// settings
+$("commission").value = commission;
+$("manualUsd").value = manualUsd;
+$("manualTry").value = manualTry;
+$("apiKey").value = store.get("apiKey","");
+$("commission").addEventListener("input", e=>{ commission=parseFloat(e.target.value)||0; store.set("commission",commission); render(); });
+$("manualUsd").addEventListener("input", e=>{ manualUsd=parseFloat(e.target.value)||manualUsd; store.set("manualUsd",manualUsd); render(); });
+$("manualTry").addEventListener("input", e=>{ manualTry=parseFloat(e.target.value)||manualTry; store.set("manualTry",manualTry); render(); });
+$("apiKey").addEventListener("input", e=> store.set("apiKey", e.target.value.trim()));
+function derive(){
+  const g=parseFloat($("gaveUsd").value)||0, got=parseFloat($("gotSyp").value)||0;
+  if(g>0 && got>0){
+    manualUsd = Math.round(got/g*100)/100;
+    $("manualUsd").value = manualUsd; store.set("manualUsd",manualUsd);
+    $("derivedRate").textContent = "السعر الفعلي: الدولار = " + fmt(manualUsd) + " ل.س جديدة، وانحفظ بسعر الصرّاف.";
+    render();
+  }
+}
+$("gaveUsd").addEventListener("input", derive);
+$("gotSyp").addEventListener("input", derive);
+
+// Live fetch via SYPNow API if user provided a free key; graceful fallback otherwise.
+async function refreshRates(manual){
+  const key = store.get("apiKey","");
+  if(!key){ if(manual) alert("ما في مفتاح SYPNow محفوظ، فالحاسبة عم تشتغل بآخر أسعار معروفة ("+rates.updated+"). فيك تجيب مفتاح مجاني من sypnow.com وتحطه بالإعدادات."); return; }
+  try{
+    const get = async type=>{
+      const res = await fetch(`https://sypnow.com/api/v1/rates/latest?type=${type}&pairs=USD_SYP,TRY_SYP`, {headers:{"X-API-Key":key}});
+      if(!res.ok) throw new Error(res.status);
+      return (await res.json()).data;
+    };
+    const [market, official] = await Promise.all([get("market"), get("official")]);
+    const pick=(arr,p)=>arr.find(x=>x.pair===p);
+    const mU=pick(market,"USD_SYP"), mT=pick(market,"TRY_SYP"), oU=pick(official,"USD_SYP"), oT=pick(official,"TRY_SYP");
+    if(mU&&oU){
+      rates = {
+        official:{usdBuy:oU.buy,usdSell:oU.sell,tryBuy:oT?oT.buy:rates.official.tryBuy,trySell:oT?oT.sell:rates.official.trySell,label:"سعر مصرف سورية المركزي الرسمي"},
+        idlib:{usdBuy:mU.buy,usdSell:mU.sell,tryBuy:mT?mT.buy:rates.idlib.tryBuy,trySell:mT?mT.sell:rates.idlib.trySell,label:"سعر سوق إدلب"},
+        updated:new Date().toLocaleString("ar-SY")
+      };
+      store.set("rates",rates); render();
+      if(manual) alert("تحدّثت الأسعار من SYPNow.");
+    }
+  }catch(e){ if(manual) alert("ما قدرت حدّث الأسعار هلأ، عم تشتغل الحاسبة بآخر أسعار محفوظة."); }
+}
+$("refreshBtn").addEventListener("click", ()=>refreshRates(true));
+render();
+refreshRates(false);
+</script>
+</body>
+</html>
