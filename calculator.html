@@ -81,10 +81,8 @@
         <div class="row"><select id="rounding">
           <option value="0">بدون تقريب</option>
           <option value="1">لأقرب ليرة</option>
-          <option value="5">لأقرب 5</option>
-          <option value="10">لأقرب 10</option>
         </select></div>
-        <div class="old">بيقرّب النتيجة السورية حتى ما تطلع كسور، مثلاً 499.84 بتصير 500.</div>
+        <div class="old">بيقرّب النتيجة السورية لأقرب ليرة حتى ما تطلع كسور، مثلاً 499.84 بتصير 500. أكبر فرق ممكن هو نص ليرة بس، والمبلغ الدقيق والفرق بيبينوا تحت بوضوح.</div>
       </div>
       <div class="field">
         <label for="commission">العمولة (%) — أنت بتحددها يدوياً</label>
@@ -143,7 +141,7 @@ let commission = store.get("commission", 1);
 let manualUsd = store.get("manualUsd2", 148.5);
 let manualTry = store.get("manualTry2", 2.84);
 let rounding = store.get("rounding", 1);
-if(![0,1,5,10].includes(rounding)) rounding = 1;
+if(![0,1].includes(rounding)) rounding = 1;
 const roundSyp = n => rounding ? Math.round(n/rounding)*rounding : n;
 let lastEdited = "usd"; // field the user typed in last; amount anchor in SYP
 let anchorSyp = 0;
@@ -168,7 +166,8 @@ function render(){
   if(document.activeElement!==$("syp")) $("syp").value = syp? fmt(shown.syp,2).replace(/,/g,"") : "";
   if(document.activeElement!==$("try")) $("try").value = syp? shown.try.toFixed(2) : "";
   if(document.activeElement!==$("usd")) $("usd").value = syp? shown.usd.toFixed(2) : "";
-  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger"&&lastEdited!=="syp" ? " (الصافي بعد العمولة)" : "") : "";
+  const exactSyp = syp * (lastEdited==="syp" ? 1 : netFactor);
+  $("oldLira").textContent = syp? "= " + fmt(shown.syp*100,0) + " ليرة قديمة" + (mode==="exchanger"&&lastEdited!=="syp" ? " (الصافي بعد العمولة)" : "") + (rounding&&lastEdited!=="syp"&&shown.syp!==exactSyp ? " · المبلغ الدقيق " + fmt(exactSyp) + " ل.س" : "") : "";
   $("netNote").style.display = mode==="exchanger" ? "block" : "none";
   // rate info
   let info;
@@ -184,7 +183,7 @@ function render(){
   if(mode==="exchanger" && syp>0){
     const fee = syp*commission/100, afterRaw = syp-fee, after = roundSyp(afterRaw);
     net.style.display="block";
-    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b>${rounding&&after!==afterRaw?' <span class="muted">(مقرّب)</span>':''} <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
+    net.innerHTML = `المبلغ قبل العمولة: ${fmt(syp)} ل.س<br>العمولة (${fmt(commission,1)}%): ${fmt(fee)} ل.س<br>الصافي بعد العمولة: <b>${fmt(after)} ل.س</b>${rounding&&after!==afterRaw?`<br><span class="muted">المبلغ الدقيق ${fmt(afterRaw)} ل.س، مقرّب إلى ${fmt(after)}، الفرق ${after>afterRaw?"+":""}${fmt(after-afterRaw)} ل.س</span>`:''} <span class="muted">(${fmt(after*100,0)} قديمة · ${fmt(after/r.try)} ₺ · ${fmt(after/r.usd)} $)</span>`;
   } else net.style.display="none";
 }
 function onInput(field){
@@ -229,7 +228,7 @@ $("saveBtn").addEventListener("click", ()=>{
   store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry);
   if(mode!=="exchanger"){ mode="exchanger"; store.set("mode",mode); }
   render();
-  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"%"+(rounding?" والتقريب لأقرب "+rounding:" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
+  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"%"+(rounding?" والتقريب لأقرب ليرة":" وبدون تقريب")+" — والحساب صار على حسبها"; m.style.display="block";
 });
 $("gaveUsd").addEventListener("input", derive);
 $("gotSyp").addEventListener("input", derive);
