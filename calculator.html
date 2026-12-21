@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5132">
 <title>حاسبة الصرف</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حاسبة الصرف">
+<link rel="manifest" href="calculator.webmanifest">
+<link rel="icon" type="image/svg+xml" href="calculator-icon.svg">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f6f5;color:#17211b}
@@ -40,12 +46,17 @@
   button.refresh{width:100%;padding:13px;border:none;border-radius:14px;background:#0f5132;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
   footer{text-align:center;font-size:12.5px;color:#7a8a7f;line-height:1.9;margin-top:16px}
   footer a{color:#0f5132;font-weight:700}
+  button.install{width:100%;padding:15px;border:none;border-radius:14px;background:#0f5132;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:12px;display:none}
+  .installhint{text-align:center;font-size:13px;color:#5b6b61;line-height:1.8;margin:-4px 0 12px;display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>حاسبة الصرف</h1>
   <div class="sub">سوري جديد · تركي · دولار</div>
+
+  <button class="install" id="installBtn">📲 ثبّت التطبيق على جوالك</button>
+  <div class="installhint" id="installHint">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
 
   <div class="tabs" role="tablist">
     <button class="tab" data-mode="official">المركزي</button>
@@ -295,6 +306,35 @@ async function refreshRates(manual){
 $("refreshBtn").addEventListener("click", ()=>refreshRates(true));
 render();
 refreshRates(false);
+
+// Installable app (PWA): offline support + install button when the browser offers it.
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("calculator-sw.js", {scope:"./calculator.html"}).catch(()=>{});
+  });
+}
+let deferredInstall = null;
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+if(!isStandalone) $("installHint").style.display = "block";
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  deferredInstall = e;
+  $("installBtn").style.display = "block";
+  $("installHint").style.display = "none";
+});
+$("installBtn").addEventListener("click", async ()=>{
+  if(!deferredInstall) return;
+  deferredInstall.prompt();
+  const choice = await deferredInstall.userChoice.catch(()=>null);
+  deferredInstall = null;
+  $("installBtn").style.display = "none";
+  if(!choice || choice.outcome !== "accepted") $("installHint").style.display = "block";
+});
+window.addEventListener("appinstalled", ()=>{
+  deferredInstall = null;
+  $("installBtn").style.display = "none";
+  $("installHint").style.display = "none";
+});
 </script>
 </body>
 </html>
