@@ -34,6 +34,8 @@
   .settings input{font-size:19px;padding:10px 12px}
   .net{background:#eaf4ee;border:2px solid #bcd8c6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:2;display:none}
   .net b{color:#0f5132;font-size:18px}
+  button.save{width:100%;padding:16px;border:none;border-radius:14px;background:#198754;color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px}
+  .saved{margin-top:10px;padding:12px;border-radius:12px;background:#d1e7dd;color:#0f5132;font-size:16px;font-weight:700;text-align:center;display:none}
   button.refresh{width:100%;padding:13px;border:none;border-radius:14px;background:#0f5132;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
   footer{text-align:center;font-size:12.5px;color:#7a8a7f;line-height:1.9;margin-top:16px}
   footer a{color:#0f5132;font-weight:700}
@@ -93,6 +95,8 @@
         </div>
         <div class="old" id="derivedRate"></div>
       </div>
+      <button class="save" id="saveBtn">💾 حفظ</button>
+      <div class="saved" id="savedMsg"></div>
       <div class="field">
         <label for="apiKey">مفتاح SYPNow (اختياري، لتحديث الأسعار مباشرة)</label>
         <div class="row"><input id="apiKey" type="text" placeholder="spn_..." autocomplete="off"></div>
@@ -191,6 +195,15 @@ function derive(){
     render();
   }
 }
+$("saveBtn").addEventListener("click", ()=>{
+  commission=parseFloat($("commission").value)||0;
+  manualUsd=parseFloat($("manualUsd").value)||manualUsd;
+  manualTry=parseFloat($("manualTry").value)||manualTry;
+  store.set("commission",commission); store.set("manualUsd2",manualUsd); store.set("manualTry2",manualTry);
+  if(mode!=="exchanger"){ mode="exchanger"; store.set("mode",mode); }
+  render();
+  const m=$("savedMsg"); m.textContent="تم الحفظ ✓ العمولة "+fmt(commission,1)+"% — والحساب صار على حسبها"; m.style.display="block";
+});
 $("gaveUsd").addEventListener("input", derive);
 $("gotSyp").addEventListener("input", derive);
 
