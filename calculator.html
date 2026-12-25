@@ -25,7 +25,7 @@
   .field:last-child{margin-bottom:0}
   label{display:block;font-size:14px;font-weight:700;margin-bottom:0;color:#33513f;min-width:105px}
   .row{display:flex;align-items:center;gap:8px}
-  input[type=number],input[type=text]{flex:1;width:100%;font-size:19px;font-weight:700;padding:8px 10px;border:2px solid #cfe0d6;border-radius:10px;outline:none;text-align:left;direction:ltr;background:#fbfdfc}
+  input[type=number],input[type=text]{flex:1;min-width:0;width:100%;font-size:19px;font-weight:700;padding:8px 10px;border:2px solid #cfe0d6;border-radius:10px;outline:none;text-align:left;direction:ltr;background:#fbfdfc}
   input:focus{border-color:#0f5132;background:#fff}
   .sym{font-size:15px;font-weight:700;color:#5b6b61;min-width:52px}
   .old{font-size:13px;color:#7a8a7f;margin-top:5px}
@@ -356,6 +356,16 @@ window.addEventListener("appinstalled", ()=>{
   $("installBtn").style.display = "none";
   $("installHint").style.display = "none";
 });
+
+function fitField(el){
+  const len=(el.value||"").length;
+  el.style.fontSize = len<=7 ? "19px" : len<=10 ? "17px" : len<=13 ? "15px" : len<=17 ? "13px" : "11px";
+}
+document.querySelectorAll("input").forEach(el=>{
+  el.addEventListener("input",()=>fitField(el));
+  new MutationObserver(()=>fitField(el)).observe(el,{attributes:true,attributeFilter:["value"]});
+});
+setInterval(()=>document.querySelectorAll("#syp,#try,#usd").forEach(fitField),300);
 </script>
 </body>
 </html>
