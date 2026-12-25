@@ -54,6 +54,7 @@
 <div class="wrap">
   <h1>حاسبة الصرف</h1>
   <div class="sub">بسعر صرف إدلب · سوري جديد · تركي · دولار</div>
+  <div class="card ratebox" id="idlibBanner" style="text-align:center;font-size:16px"></div>
 
   <button class="install" id="installBtn">📲 ثبّت التطبيق على جوالك</button>
   <div class="installhint" id="installHint">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
@@ -304,7 +305,33 @@ async function refreshRates(manual){
   }catch(e){ if(manual) alert("ما قدرت حدّث الأسعار هلأ، عم تشتغل الحاسبة بآخر أسعار محفوظة."); }
 }
 $("refreshBtn").addEventListener("click", ()=>refreshRates(true));
-render();
+function showBanner(){
+  const r = rates.idlib;
+  $("idlibBanner").innerHTML =
+    "💱 <b>سعر إدلب اليوم</b><br>" +
+    "🇺🇸 الدولار: شراء <b>" + r.usdBuy + "</b> · مبيع <b>" + r.usdSell + "</b><br>" +
+    "🇹🇷 التركي: شراء <b>" + r.tryBuy + "</b> · مبيع <b>" + r.trySell + "</b><br>" +
+    "<span class='muted'>ليرة سورية جديدة · آخر تحديث: " + rates.updated + " · يتحدّث تلقائياً</span>";
+}
+// Automatic update from rates.json (same site), refreshed by schedule.
+async function loadSiteRates(){
+  try{
+    const res = await fetch("rates.json", {cache:"no-store"});
+    if(!res.ok) return;
+    const d = await res.json();
+    if(d && d.usd && d.try){
+      rates = {
+        official:{usdBuy:d.official.usdBuy,usdSell:d.official.usdSell,tryBuy:d.official.tryBuy,trySell:d.official.trySell,label:"سعر مصرف سورية المركزي الرسمي"},
+        idlib:{usdBuy:d.usd.buy,usdSell:d.usd.sell,tryBuy:d.try.buy,trySell:d.try.sell,label:"سعر سوق إدلب"},
+        updated:d.updated
+      };
+      store.set("rates_2026_12_25", rates);
+      render(); showBanner();
+    }
+  }catch(e){}
+}
+render(); showBanner();
+loadSiteRates();
 refreshRates(false);
 
 // Installable app (PWA): offline support + install button when the browser offers it.

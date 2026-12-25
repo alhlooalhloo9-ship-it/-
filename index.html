@@ -47,6 +47,18 @@
   .card .title { font-size:1.1rem; font-weight:700; margin-bottom:5px; }
   .card .desc { font-size:.85rem; color:var(--muted); line-height:1.5; }
   .card.soon { opacity:.55; pointer-events:none; }
+  .rates {
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    box-shadow:var(--shadow); padding:18px 16px; margin-bottom:18px; text-align:center;
+  }
+  .rates h2 { font-size:1.05rem; margin-bottom:12px; }
+  .rates .cols { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .rates .cur { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px 8px; }
+  .rates .cur .name { font-weight:700; margin-bottom:8px; }
+  .rates .bs { display:flex; justify-content:center; gap:14px; font-size:.95rem; }
+  .rates .bs b { font-size:1.25rem; display:block; }
+  .rates .buy b { color:#198754; } .rates .sell b { color:#dc2626; }
+  .rates .upd { margin-top:10px; font-size:.8rem; color:var(--muted); }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 26px; }
 </style>
 </head>
@@ -59,6 +71,16 @@
 </header>
 
 <main>
+  <section class="rates" id="ratesBox">
+    <h2>💱 سعر الصرف في إدلب اليوم</h2>
+    <div class="cols">
+      <div class="cur"><div class="name">🇺🇸 الدولار $</div>
+        <div class="bs"><span class="buy">شراء<b id="usdBuy">…</b></span><span class="sell">مبيع<b id="usdSell">…</b></span></div></div>
+      <div class="cur"><div class="name">🇹🇷 التركي ₺</div>
+        <div class="bs"><span class="buy">شراء<b id="tryBuy">…</b></span><span class="sell">مبيع<b id="trySell">…</b></span></div></div>
+    </div>
+    <div class="upd" id="ratesUpdated">ليرة سورية جديدة · يتحدّث تلقائياً</div>
+  </section>
   <div class="grid" id="servicesGrid"></div>
 </main>
 
@@ -86,6 +108,18 @@
   soon.className = 'card soon';
   soon.innerHTML = `<div class="icon">➕</div><div class="title">قريباً</div><div class="desc">خدمات جديدة في الأيام القادمة</div>`;
   grid.appendChild(soon);
+
+  // سعر الصرف (يتحدّث تلقائياً من rates.json)
+  fetch('rates.json', { cache:'no-store' }).then(r => r.json()).then(d => {
+    document.getElementById('usdBuy').textContent = d.usd.buy;
+    document.getElementById('usdSell').textContent = d.usd.sell;
+    document.getElementById('tryBuy').textContent = d.try.buy;
+    document.getElementById('trySell').textContent = d.try.sell;
+    document.getElementById('ratesUpdated').textContent =
+      'ليرة سورية جديدة · آخر تحديث: ' + d.updated + ' · يتحدّث تلقائياً';
+  }).catch(() => {
+    document.getElementById('ratesUpdated').textContent = 'تعذّر تحميل السعر الآن';
+  });
 
   // الساعة والتاريخ
   function tick() {
