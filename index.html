@@ -81,6 +81,7 @@
     </div>
     <div class="upd" id="ratesUpdated">ليرة سورية جديدة · يتحدّث تلقائياً</div>
   </section>
+  <h2 style="text-align:center;margin:18px 0 12px;font-size:24px">🏠 خدمات حارم</h2>
   <div class="grid" id="servicesGrid"></div>
 </main>
 
@@ -103,11 +104,6 @@
     a.innerHTML = `<div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div>`;
     grid.appendChild(a);
   });
-  // بطاقة "قريباً" تذكّر بأن خدمات جديدة في الطريق
-  const soon = document.createElement('div');
-  soon.className = 'card soon';
-  soon.innerHTML = `<div class="icon">➕</div><div class="title">قريباً</div><div class="desc">خدمات جديدة في الأيام القادمة</div>`;
-  grid.appendChild(soon);
 
   // سعر الصرف (يتحدّث تلقائياً من rates.json)
   fetch('rates.json', { cache:'no-store' }).then(r => r.json()).then(d => {
