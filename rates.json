@@ -1,7 +1,8 @@
 {
   "city": "إدلب",
+  "source": "غولد ماستر GM للصرافة والحوالات",
   "updated": "25 كانون الأول 2026",
-  "usd": { "buy": 142, "sell": 144 },
-  "try": { "buy": 2.751, "sell": 2.79 },
+  "usd": { "buy": 144, "sell": 146 },
+  "try": { "buy": 2.75, "sell": 2.85 },
   "official": { "usdBuy": 134, "usdSell": 135, "tryBuy": 2.60, "trySell": 2.63 }
 }
