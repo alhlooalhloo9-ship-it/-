@@ -21,11 +21,11 @@
   .tab{border:2px solid #cfe0d6;background:#fff;border-radius:14px;padding:13px 2px;font-size:16px;font-weight:700;cursor:pointer;color:#33513f}
   .tab.active{background:#0f5132;border-color:#0f5132;color:#fff}
   .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:12px}
-  .field{margin-bottom:14px}
+  .field{margin-bottom:8px;display:flex;align-items:center;gap:10px}
   .field:last-child{margin-bottom:0}
-  label{display:block;font-size:15px;font-weight:700;margin-bottom:6px;color:#33513f}
+  label{display:block;font-size:14px;font-weight:700;margin-bottom:0;color:#33513f;min-width:105px}
   .row{display:flex;align-items:center;gap:8px}
-  input[type=number],input[type=text]{flex:1;width:100%;font-size:24px;font-weight:700;padding:13px 12px;border:2px solid #cfe0d6;border-radius:14px;outline:none;text-align:left;direction:ltr;background:#fbfdfc}
+  input[type=number],input[type=text]{flex:1;width:100%;font-size:19px;font-weight:700;padding:8px 10px;border:2px solid #cfe0d6;border-radius:10px;outline:none;text-align:left;direction:ltr;background:#fbfdfc}
   input:focus{border-color:#0f5132;background:#fff}
   .sym{font-size:15px;font-weight:700;color:#5b6b61;min-width:52px}
   .old{font-size:13px;color:#7a8a7f;margin-top:5px}
@@ -36,9 +36,9 @@
   details summary{padding:15px 16px;font-size:16px;font-weight:800;cursor:pointer;color:#0f5132;list-style:none}
   details summary::-webkit-details-marker{display:none}
   .settings{padding:0 16px 16px}
-  .settings .field label{font-size:14px}
+  .settings .field{display:block}.settings .field label{font-size:14px;min-width:0;margin-bottom:4px}
   .settings input{font-size:19px;padding:10px 12px}
-  select{flex:1;width:100%;font-size:18px;font-weight:700;padding:12px;border:2px solid #cfe0d6;border-radius:14px;outline:none;background:#fbfdfc;color:#17211b;font-family:inherit}
+  select{flex:1;width:100%;font-size:18px;font-weight:700;padding:12px;border:2px solid #cfe0d6;border-radius:10px;outline:none;background:#fbfdfc;color:#17211b;font-family:inherit}
   .net{background:#eaf4ee;border:2px solid #bcd8c6;border-radius:14px;padding:12px 14px;font-size:15px;line-height:2;display:none}
   .net b{color:#0f5132;font-size:18px}
   button.save{width:100%;padding:16px;border:none;border-radius:14px;background:#198754;color:#fff;font-size:19px;font-weight:800;cursor:pointer;margin-top:12px}
