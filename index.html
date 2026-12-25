@@ -116,7 +116,7 @@
     document.getElementById('tryBuy').textContent = d.try.buy;
     document.getElementById('trySell').textContent = d.try.sell;
     document.getElementById('ratesUpdated').textContent =
-      'ليرة سورية جديدة · آخر تحديث: ' + d.updated + ' · يتحدّث تلقائياً';
+      'ليرة سورية جديدة · المصدر: ' + (d.source || 'إدلب') + ' · آخر تحديث: ' + d.updated;
   }).catch(() => {
     document.getElementById('ratesUpdated').textContent = 'تعذّر تحميل السعر الآن';
   });
