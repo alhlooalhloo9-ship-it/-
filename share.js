@@ -50,6 +50,15 @@ async function info(){
   var w=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FDamascus')).json();
   return {title:'🌤️ طقس حارم الآن',lines:['الحرارة: '+Math.round(w.current.temperature_2m)+'°','العظمى '+Math.round(w.daily.temperature_2m_max[0])+'° · الصغرى '+Math.round(w.daily.temperature_2m_min[0])+'°','الرطوبة '+w.current.relative_humidity_2m+'% · الرياح '+Math.round(w.current.wind_speed_10m)+' كم/س']};
  }
+ if(page.indexOf('qibla')>-1){
+  var la1=36.20*Math.PI/180,la2=21.4225*Math.PI/180,dl=(39.8262-36.52)*Math.PI/180;
+  var y=Math.sin(dl)*Math.cos(la2);
+  var x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);
+  var brg=Math.round((Math.atan2(y,x)*180/Math.PI+360)%360);
+  var a=Math.sin((la2-la1)/2)*Math.sin((la2-la1)/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)*Math.sin(dl/2);
+  var dist=Math.round(6371*2*Math.asin(Math.sqrt(a)));
+  return {title:'🧭 اتجاه القبلة من حارم',lines:['القبلة على زاوية '+brg+'° من الشمال','جنوب-جنوب شرق · نحو الكعبة 🕋','المسافة إلى مكة تقريباً '+dist.toLocaleString('en-US')+' كم']};
+ }
  if(page.indexOf('prayer')>-1){
   var d=new Date();var ds=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
   var p=await (await fetch('https://api.aladhan.com/v1/timings/'+ds+'?latitude=36.22&longitude=36.52&method=3')).json();

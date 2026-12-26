@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>بوصلة القبلة في حارم | مركز الحلو</title>
+<meta name="theme-color" content="#121212">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px;padding-bottom:120px}
+a{color:#FFD700;text-decoration:none}
+.back{display:inline-block;margin-bottom:12px;font-size:16px;font-weight:700}
+header{text-align:center;padding:10px 0 14px}
+h1{font-size:28px}.sub{color:#c3cedd;margin-top:4px}
+.compass-wrap{position:relative;width:min(88vw,360px);margin:6px auto 4px}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #f59e0b;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+svg.dial{display:block;width:100%;height:auto}
+.face{fill:#1e1e1e;stroke:#FFD700;stroke-width:3}
+.ring{fill:none;stroke:#3f3f46;stroke-width:1.5}
+.tick{stroke:#a1a1aa;stroke-width:2}
+.tick.major{stroke:#f5f5f5;stroke-width:3}
+.deg{fill:#c3cedd;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.card-lbl{fill:#f5f5f5;font-size:24px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.card-lbl.north{fill:#f87171}
+.needle{stroke:#FFD700;stroke-width:5;stroke-linecap:round}
+.tail{stroke:#71717a;stroke-width:5;stroke-linecap:round}
+.hub{fill:#7c3aed;stroke:#fff;stroke-width:3}
+.kaaba{font-size:34px;text-anchor:middle;dominant-baseline:central}
+.status{text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:28px;color:#fbbf24}
+.status.ok{color:#4ade80}
+.info{background:linear-gradient(160deg,#14532d,#0b3520);border:1px solid #1f6b3d;border-radius:20px;padding:20px;text-align:center;margin:14px 0}
+.info .lbl{color:#bbf7d0;font-size:16px}
+.info .ang{font-size:44px;font-weight:800;color:#FFD700;direction:ltr;line-height:1.2}
+.info .desc{font-size:19px;font-weight:700}
+.info .dist{color:#d1fae5;margin-top:6px;font-size:16px}
+.btns{display:grid;gap:10px;margin:14px 0}
+.btn{border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer}
+.btn-main{background:#FFD700;color:#121212}
+.btn-main:disabled{opacity:.55;cursor:default}
+.btn-sec{background:#2e1065;color:#ede9fe;border:2px solid #7c3aed}
+.note{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:16px;line-height:1.9;font-size:16px}
+.note b{color:#fbbf24}
+.upd{text-align:center;color:#b6c2d2;font-size:13px;margin-top:16px;line-height:1.8}
+</style>
+<style id="autoThemeCss">
+body.light-mode{background:#f8f9fa!important;color:#1f2937!important}
+body.light-mode .sub,body.light-mode .upd{color:#4b5563!important}
+body.light-mode a{color:#92400e!important}
+body.light-mode .face{fill:#ffffff;stroke:#b45309}
+body.light-mode .ring{stroke:#d1d5db}
+body.light-mode .tick{stroke:#6b7280}
+body.light-mode .tick.major{stroke:#1f2937}
+body.light-mode .deg{fill:#4b5563}
+body.light-mode .card-lbl{fill:#1f2937}
+body.light-mode .card-lbl.north{fill:#b91c1c}
+body.light-mode .needle{stroke:#b45309}
+body.light-mode .status{color:#92400e}
+body.light-mode .status.ok{color:#15803d}
+body.light-mode .note{background:#fff;border-color:#e5e7eb;color:#1f2937}
+body.light-mode .note b{color:#92400e}
+body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
+</style></head>
+<body>
+<a class="back" href="index.html">← رجوع لخدمات حارم</a>
+<header><h1>🧭 بوصلة القبلة</h1><div class="sub" id="fromLine">اتجاه القبلة من حارم</div></header>
+<main>
+<div class="compass-wrap">
+  <div class="pointer"></div>
+  <svg class="dial" viewBox="0 0 360 360" role="img" aria-label="قرص بوصلة يدل على اتجاه القبلة">
+    <circle class="face" cx="180" cy="180" r="172"/>
+    <circle class="ring" cx="180" cy="180" r="150"/>
+    <g id="dialG">
+      <g id="ticks"></g>
+      <line class="tail" id="tailLine" x1="180" y1="180" x2="180" y2="262"/>
+      <line class="needle" id="needleLine" x1="180" y1="180" x2="180" y2="66"/>
+      <text class="kaaba" id="kaabaMark" x="180" y="52">🕋</text>
+    </g>
+    <circle class="hub" cx="180" cy="180" r="12"/>
+  </svg>
+</div>
+<div class="status" id="status">اضغط «تفعيل البوصلة» ودوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
+<section class="info">
+  <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
+  <div class="ang" id="angVal">168°</div>
+  <div class="desc" id="angDesc">من الشمال باتجاه عقارب الساعة · جنوب-جنوب شرق</div>
+  <div class="dist" id="distVal">المسافة إلى مكة المكرمة تقريباً 1,674 كم</div>
+</section>
+<div class="btns">
+  <button class="btn btn-main" id="compassBtn" type="button">🧭 تفعيل البوصلة</button>
+  <button class="btn btn-sec" id="locBtn" type="button">📍 استخدم موقعي الحالي</button>
+  <button class="btn btn-sec" id="resetBtn" type="button" style="display:none">↩️ الرجوع لحساب حارم</button>
+</div>
+<div class="note">
+  <b>كيف تستخدمها؟</b><br>
+  1) اضغط «تفعيل البوصلة» واسمح بالحساس إذا طلب الجوال إذن.<br>
+  2) امسك الجوال بشكل أفقي مسطّح ودوّره ببطء حتى تصير علامة الكعبة 🕋 عند السهم الأصفر أعلى القرص، هيك بيكون أعلى جوالك باتجاه القبلة تماماً.<br>
+  3) إذا ما اشتغل الحساس: وجّه أعلى الجوال نحو الشمال، ثم انحرف بمقدار زاوية القبلة المعروضة فوق باتجاه عقارب الساعة (نحو الشرق).<br>
+  <b>معايرة:</b> إذا حسيت الاتجاه مو دقيق، حرّك الجوال بالهواء على شكل رقم 8 كم مرة، وابتعد عن المعادن والمغناطيس وأغطية الجوال المغناطيسية.
+</div>
+<div class="upd">الزاوية محسوبة من حارم نحو الكعبة المشرفة · موقعك إذا استخدمته بينحسب على جوالك فقط وما بينحفظ ولا بينبعت لأي مكان</div>
+</main>
+<script>
+// ===== حساب اتجاه القبلة والمسافة =====
+const KAABA={lat:21.4225,lon:39.8262};
+const HAREM={lat:36.20,lon:36.52,name:'حارم'};
+let origin={lat:HAREM.lat,lon:HAREM.lon,name:HAREM.name};
+let qibla=168.07;
+const DIRS=['شمال','شمال-شمال شرق','شمال شرق','شرق-شمال شرق','شرق','شرق-جنوب شرق','جنوب شرق','جنوب-جنوب شرق','جنوب','جنوب-جنوب غرب','جنوب غرب','غرب-جنوب غرب','غرب','غرب-شمال غرب','شمال غرب','شمال-شمال غرب'];
+function calcQibla(lat,lon){
+  const p1=lat*Math.PI/180,p2=KAABA.lat*Math.PI/180,dl=(KAABA.lon-lon)*Math.PI/180;
+  const y=Math.sin(dl)*Math.cos(p2);
+  const x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  const dp=p2-p1;
+  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  const dist=6371*2*Math.asin(Math.sqrt(a));
+  return {bearing,dist};
+}
+function dirName(b){return DIRS[Math.round(b/22.5)%16];}
+
+// ===== رسم قرص البوصلة =====
+const NS='http://www.w3.org/2000/svg';
+const ticks=document.getElementById('ticks');
+function polar(deg,r){const a=deg*Math.PI/180;return [180+r*Math.sin(a),180-r*Math.cos(a)];}
+for(let d=0;d<360;d+=15){
+  const major=d%90===0,mid=d%45===0;
+  const [x1,y1]=polar(d,major?132:142),[x2,y2]=polar(d,150);
+  const ln=document.createElementNS(NS,'line');
+  ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);
+  ln.setAttribute('class','tick'+(major?' major':''));
+  ticks.appendChild(ln);
+  if(mid&&!major){
+    const [tx,ty]=polar(d,118);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','deg');
+    t.textContent=d+'°';ticks.appendChild(t);
+  }
+}
+[['شمال',0,'north'],['شرق',90,''],['جنوب',180,''],['غرب',270,'']].forEach(([nm,d,cls])=>{
+  const [tx,ty]=polar(d,108);
+  const t=document.createElementNS(NS,'text');
+  t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','card-lbl '+cls);
+  t.setAttribute('transform','rotate('+d+' '+tx+' '+ty+')');
+  t.textContent=nm;ticks.appendChild(t);
+  const [dx,dy]=polar(d,82);
+  const dt=document.createElementNS(NS,'text');
+  dt.setAttribute('x',dx);dt.setAttribute('y',dy);dt.setAttribute('class','deg');
+  dt.textContent=d+'°';ticks.appendChild(dt);
+});
+
+// ===== تحديث العرض =====
+const dialG=document.getElementById('dialG'),kaabaMark=document.getElementById('kaabaMark');
+const needleLine=document.getElementById('needleLine'),tailLine=document.getElementById('tailLine');
+const statusEl=document.getElementById('status');
+let dialRot=0; // دوران القرص على الشاشة
+function drawDial(){
+  dialG.setAttribute('transform','rotate('+dialRot+' 180 180)');
+  const [kx,ky]=polar(qibla,128);
+  kaabaMark.setAttribute('x',kx);kaabaMark.setAttribute('y',ky);
+  kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kx+' '+ky+')');
+  const [nx,ny]=polar(qibla,104),[tx,ty]=polar(qibla+180,82);
+  needleLine.setAttribute('x2',nx);needleLine.setAttribute('y2',ny);
+  tailLine.setAttribute('x2',tx);tailLine.setAttribute('y2',ty);
+}
+function refresh(){
+  const {bearing,dist}=calcQibla(origin.lat,origin.lon);
+  qibla=bearing;
+  document.getElementById('fromLine').textContent='اتجاه القبلة من '+origin.name;
+  document.getElementById('infoLbl').textContent='اتجاه القبلة من '+origin.name;
+  document.getElementById('angVal').textContent=Math.round(bearing)+'°';
+  document.getElementById('angDesc').textContent='من الشمال باتجاه عقارب الساعة · '+dirName(bearing);
+  document.getElementById('distVal').textContent='المسافة إلى مكة المكرمة تقريباً '+Math.round(dist).toLocaleString('en-US')+' كم';
+  drawDial();
+}
+refresh();
+
+// ===== حساس اتجاه الجوال =====
+let heading=null,smooth=null,listening=false;
+function screenAngle(){
+  if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
+  return window.orientation||0;
+}
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){
+    h=e.webkitCompassHeading;
+  }else if(e.absolute&&typeof e.alpha==='number'&&e.alpha!==null){
+    h=360-e.alpha;
+  }else if(typeof e.alpha==='number'&&e.alpha!==null&&e.type==='deviceorientationabsolute'){
+    h=360-e.alpha;
+  }
+  if(h===null)return;
+  h=(h+screenAngle()+360)%360;
+  heading=h;
+  if(smooth===null)smooth=h;
+  // تنعيم دائري حتى ما يقفز القرص
+  let diff=((h-smooth+540)%360)-180;
+  smooth=(smooth+diff*0.18+360)%360;
+  dialRot=-smooth;
+  drawDial();
+  let dev=((qibla-smooth+540)%360)-180;
+  if(Math.abs(dev)<=3){
+    statusEl.textContent='✅ أنت باتجاه القبلة الآن، أعلى جوالك نحو الكعبة 🕋';
+    statusEl.classList.add('ok');
+  }else{
+    statusEl.classList.remove('ok');
+    statusEl.textContent='دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
+  }
+}
+async function enableCompass(){
+  const btn=document.getElementById('compassBtn');
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const res=await DeviceOrientationEvent.requestPermission();
+      if(res!=='granted'){
+        statusEl.textContent='ما انعطى إذن الحساس. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+        return;
+      }
+    }
+    if(!listening){
+      window.addEventListener('deviceorientationabsolute',onOrient,true);
+      window.addEventListener('deviceorientation',onOrient,true);
+      listening=true;
+    }
+    btn.textContent='🧭 البوصلة شغالة، دوّر جوالك ببطء';
+    btn.disabled=true;
+    statusEl.textContent='عم نستنى إشارة الحساس… امسك الجوال أفقي ودوّره ببطء';
+    setTimeout(()=>{
+      if(heading===null){
+        statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8.';
+        btn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
+        btn.disabled=false;
+      }
+    },4000);
+  }catch(err){
+    statusEl.textContent='تعذّر تفعيل الحساس. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+  }
+}
+document.getElementById('compassBtn').addEventListener('click',enableCompass);
+
+// ===== موقع المستخدم (اختياري، ما بينحفظ ولا بينبعت) =====
+document.getElementById('locBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){statusEl.textContent='جوالك ما بيدعم تحديد الموقع، وضل الحساب على حارم.';return;}
+  statusEl.textContent='عم نحدد موقعك…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    origin={lat:pos.coords.latitude,lon:pos.coords.longitude,name:'موقعك الحالي'};
+    document.getElementById('resetBtn').style.display='block';
+    refresh();
+    statusEl.textContent='تم الحساب من موقعك الحالي ✅ فعّل البوصلة ودوّر جوالك حتى تصير الكعبة عند السهم.';
+  },()=>{
+    statusEl.textContent='ما قدرنا نحدد موقعك أو رفضت الإذن، وضل الحساب على حارم متل ما هو.';
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  origin={lat:HAREM.lat,lon:HAREM.lon,name:HAREM.name};
+  document.getElementById('resetBtn').style.display='none';
+  refresh();
+  statusEl.textContent='رجع الحساب لاتجاه القبلة من حارم.';
+});
+</script>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=7"></script><script src="stats.js?v=3"></script></body>
+</html>

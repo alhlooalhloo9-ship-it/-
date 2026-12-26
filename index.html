@@ -51,6 +51,8 @@
   .card:nth-child(2) .icon { background:#dbeafe; }
   .card:nth-child(3) .icon { background:#ffedd5; }
   .card:nth-child(4) .icon { background:#ccfbf1; }
+  .card:nth-child(5) .icon { background:#fef3c7; }
+  .grid .card:last-child { grid-column:1/-1; justify-self:center; width:min(100%,calc(50% - 8px)); }
   .card .title { font-size:1.1rem; font-weight:800; margin-bottom:5px; }
   .card .info{margin-top:10px;padding:9px 8px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:800;font-size:.92rem;color:var(--text);line-height:1.6}
   .card .info .sub{display:block;font-weight:600;font-size:.82rem;color:var(--muted)}
@@ -193,6 +195,7 @@
     { id:"calculator", icon:"🧮", title:"الحاسبة", desc:"احسب السعر بسعر صرف إدلب: سوري وتركي ودولار", href:"calculator.html" },
     { id:"weather", icon:"🌤️", title:"الطقس في حارم", desc:"حرارة اليوم والأيام الجاية واحتمال المطر", href:"weather.html" },
     { id:"prayer", icon:"🕌", title:"مواقيت الصلاة", desc:"مواقيت الصلاة في حارم مع عدّاد للصلاة الجاية", href:"prayer.html" },
+    { id:"qibla", icon:"🧭", title:"البوصلة", desc:"بوصلة اتجاه القبلة من حارم مع حساس الجوال", href:"qibla.html" },
     // { icon:"🛒", title:"خدمة جديدة", desc:"وصف قصير للخدمة", href:"page.html" },
   ];
 
@@ -305,6 +308,8 @@
     }).catch(()=>{});
   })();
 
+  document.getElementById('info-qibla').innerHTML='اتجاه القبلة من حارم: 168°<span class="sub">جنوب-جنوب شرق · اضغط لفتح البوصلة 🕋</span>';
+
   document.getElementById('svcSearch').addEventListener('input',e=>{
     const q=e.target.value.trim();
     document.querySelectorAll('#servicesGrid .card').forEach(c=>{c.style.display=c.textContent.includes(q)?'':'none';});
@@ -340,5 +345,5 @@
     });
   };
 </script>
-<script src="share.js?v=6"></script><script src="stats.js?v=3"></script></body>
+<script src="share.js?v=7"></script><script src="stats.js?v=3"></script></body>
 </html>
