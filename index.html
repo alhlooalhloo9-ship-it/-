@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>مركز الحلو | حارم</title>
 <meta name="theme-color" content="#121212">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="app-icon.svg">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root {
@@ -71,6 +73,8 @@
 </header>
 
 <main>
+  <button id="installBtn" style="display:none;width:100%;padding:15px;border:none;border-radius:14px;background:#FFD700;color:#121212;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:14px">📲 ثبّت تطبيق خدمات حارم على جوالك</button>
+  <div id="installHint" style="display:none;text-align:center;font-size:13px;color:#aaa;line-height:1.8;margin:-6px 0 14px">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
   <section class="rates" id="ratesBox">
     <h2>💱 سعر الصرف في إدلب اليوم</h2>
     <div class="cols">
@@ -136,6 +140,15 @@
   }
   applyTheme(localStorage.getItem('hub_dark_mode') === '1');
   btn.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark-mode')));
+
+  // تثبيت تطبيق خدمات حارم كاملاً
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('app-sw.js').catch(()=>{}); }
+  let deferredPrompt=null;
+  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!standalone) document.getElementById('installHint').style.display='block';
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';document.getElementById('installHint').style.display='none';});
+  document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const ch=await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').style.display='none';if(!ch||ch.outcome!=='accepted')document.getElementById('installHint').style.display='block';});
+  window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';document.getElementById('installHint').style.display='none';});
 </script>
 </body>
 </html>

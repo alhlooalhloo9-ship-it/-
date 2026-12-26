@@ -1,0 +1,15 @@
+{
+  "name": "خدمات حارم | مركز الحلو",
+  "short_name": "خدمات حارم",
+  "description": "الصيدليات المناوبة، حاسبة سعر الصرف، والطقس في حارم",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    { "src": "app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

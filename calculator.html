@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="حاسبة الصرف">
-<link rel="manifest" href="calculator.webmanifest">
 <link rel="icon" type="image/svg+xml" href="calculator-icon.svg">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,9 +54,6 @@
   <h1>حاسبة الصرف</h1>
   <div class="sub">بسعر صرف إدلب · سوري جديد · تركي · دولار</div>
   <div class="card ratebox" id="idlibBanner" style="text-align:center;font-size:16px"></div>
-
-  <button class="install" id="installBtn">📲 ثبّت التطبيق على جوالك</button>
-  <div class="installhint" id="installHint">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
 
 
   <div class="card">
@@ -328,34 +324,6 @@ render(); showBanner();
 loadSiteRates();
 refreshRates(false);
 
-// Installable app (PWA): offline support + install button when the browser offers it.
-if("serviceWorker" in navigator){
-  window.addEventListener("load", ()=>{
-    navigator.serviceWorker.register("calculator-sw.js", {scope:"./calculator.html"}).catch(()=>{});
-  });
-}
-let deferredInstall = null;
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-if(!isStandalone) $("installHint").style.display = "block";
-window.addEventListener("beforeinstallprompt", e=>{
-  e.preventDefault();
-  deferredInstall = e;
-  $("installBtn").style.display = "block";
-  $("installHint").style.display = "none";
-});
-$("installBtn").addEventListener("click", async ()=>{
-  if(!deferredInstall) return;
-  deferredInstall.prompt();
-  const choice = await deferredInstall.userChoice.catch(()=>null);
-  deferredInstall = null;
-  $("installBtn").style.display = "none";
-  if(!choice || choice.outcome !== "accepted") $("installHint").style.display = "block";
-});
-window.addEventListener("appinstalled", ()=>{
-  deferredInstall = null;
-  $("installBtn").style.display = "none";
-  $("installHint").style.display = "none";
-});
 
 function fitField(el){
   const len=(el.value||"").length;
