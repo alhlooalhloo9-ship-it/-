@@ -11,7 +11,7 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   :root {
     --primary:#FFD700; --primary-dark:#e6be00;
-    --bg:#f8f9fa; --surface:#ffffff; --text:#1f2937; --muted:#4b5563; --border:#e5e7eb;
+    --bg:#f6f5fb; --surface:#ffffff; --text:#1f2937; --muted:#4b5563; --border:#e5e7eb;
     --shadow:0 6px 14px rgba(0,0,0,.08);
   }
   body.dark-mode {
@@ -23,18 +23,19 @@
     transition:background .3s,color .2s;
   }
   header {
-    background:linear-gradient(145deg,#1a1a1a,#2d2d2d); color:#fff;
-    padding:28px 16px 22px; text-align:center; position:relative;
+    background:var(--bg); color:var(--text);
+    padding:20px 16px 6px; text-align:center; position:relative;
   }
-  header h1 { font-size:1.7rem; margin-bottom:6px; }
-  header h1 .gold { color:var(--primary); }
-  header p { color:#d1d5db; font-size:.95rem; }
+  header h1 { font-size:1.6rem; margin-bottom:4px; color:#2e1065; }
+  body.dark-mode header h1 { color:#c4b5fd; }
+  header h1 .gold { color:#7c3aed; }
+  header p { color:var(--muted); font-size:.9rem; }
   .theme-btn {
     position:absolute; top:14px; left:14px; background:rgba(255,255,255,.12);
     border:1px solid rgba(255,255,255,.25); color:#fff; border-radius:999px;
     padding:6px 12px; font-size:.85rem; cursor:pointer;
   }
-  .clock-line { margin-top:10px; color:var(--primary); font-weight:600; font-size:.9rem; }
+  .clock-line { margin-top:8px; color:#7c3aed; font-weight:600; font-size:.9rem; }
   main { max-width:720px; margin:0 auto; padding:22px 16px 40px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px; }
   .card {
@@ -44,13 +45,12 @@
   }
   .card:active { transform:scale(.95); }
   @media (hover:hover) { .card:hover { transform:translateY(-3px); } }
-  .card .icon { width:96px; height:96px; margin:0 auto 12px; border-radius:50%;
-    display:grid; place-items:center; font-size:2.7rem; line-height:1;
-    background:linear-gradient(145deg,#0f766e,#134e4a); color:#fff;
-    box-shadow:0 10px 24px rgba(0,0,0,.28), inset 0 2px 6px rgba(255,255,255,.35); }
-  .card:nth-child(2) .icon { background:linear-gradient(145deg,#d97706,#92400e); }
-  .card:nth-child(3) .icon { background:linear-gradient(145deg,#0284c7,#0c4a6e); }
-  .card:nth-child(4) .icon { background:linear-gradient(145deg,#7c3aed,#4c1d95); }
+  .card .icon { width:88px; height:88px; margin:0 auto 10px; border-radius:50%;
+    display:grid; place-items:center; font-size:2.4rem; line-height:1;
+    background:#dcfce7; box-shadow:0 6px 16px rgba(0,0,0,.08); }
+  .card:nth-child(2) .icon { background:#dbeafe; }
+  .card:nth-child(3) .icon { background:#ffedd5; }
+  .card:nth-child(4) .icon { background:#ccfbf1; }
   .card .title { font-size:1.1rem; font-weight:800; margin-bottom:5px; }
   .card .info{margin-top:10px;padding:9px 8px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);font-weight:800;font-size:.92rem;color:var(--text);line-height:1.6}
   .card .info .sub{display:block;font-weight:600;font-size:.82rem;color:var(--muted)}
@@ -70,10 +70,10 @@
   .rates .upd { margin-top:10px; font-size:.8rem; color:var(--muted); }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 26px; }
 
-  .menu-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:6px 14px;font-size:1.2rem;cursor:pointer}
-  .ticker{background:#1a1a1a;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;border-bottom:2px solid var(--primary)}
+  .menu-btn{position:absolute;top:14px;right:14px;background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:var(--shadow);border-radius:12px;padding:6px 14px;font-size:1.2rem;cursor:pointer}
+  .ticker{background:#ede9fe;color:#2e1065;overflow:hidden;white-space:nowrap;padding:8px 0;margin:10px 16px 0;border-radius:999px}
   .ticker-inner{display:inline-block;padding-right:100%;animation:tick 22s linear infinite;font-weight:700;font-size:.95rem}
-  .ticker .buy{color:#4ade80}.ticker .sell{color:#f87171}
+  .ticker .buy{color:#15803d}.ticker .sell{color:#dc2626}
   @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(100%)}}
   .drawer{position:fixed;top:0;right:0;height:100%;width:min(300px,85vw);background:var(--surface);color:var(--text);z-index:50;transform:translateX(105%);transition:transform .3s;box-shadow:-6px 0 24px rgba(0,0,0,.3);padding:20px 16px;overflow-y:auto}
   .drawer.open{transform:translateX(0)}
@@ -85,6 +85,32 @@
   .drawer .seg{display:flex;gap:8px}
   .drawer .seg button{flex:1;padding:11px 4px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem}
   .drawer .seg button.on{border-color:var(--primary);background:var(--primary);color:#121212}
+
+  .searchbar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:6px;margin:14px 0;box-shadow:var(--shadow)}
+  .searchbar .mag{background:#7c3aed;color:#fff;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;font-size:1.05rem;flex:none}
+  .searchbar input{border:none;outline:none;background:transparent;color:var(--text);font-family:inherit;font-size:.95rem;width:100%}
+  .hero{position:relative;overflow:hidden;border-radius:22px;padding:24px 20px;margin-bottom:20px;color:#2e1065;background:linear-gradient(120deg,#ede9fe,#ddd6fe 55%,#c4b5fd)}
+  .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.45)}
+  .hero:before{width:150px;height:150px;left:-40px;top:-50px}
+  .hero:after{width:90px;height:90px;left:60px;bottom:-45px}
+  .hero h3{font-size:1.35rem;margin-bottom:6px;position:relative;z-index:1}
+  .hero p{color:#5b21b6;font-size:.92rem;margin-bottom:14px;position:relative;z-index:1}
+  .hero a{position:relative;z-index:1;display:inline-block;background:#fff;color:#6d28d9;font-weight:800;text-decoration:none;padding:8px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 14px}
+  .sec-head h2{font-size:1.15rem}
+  .sec-head span{color:#7c3aed;font-weight:700;font-size:.9rem}
+  .notif{display:flex;align-items:center;gap:12px;background:#ede9fe;border-radius:20px;padding:16px;margin:22px 0 8px;color:#2e1065}
+  body.dark-mode .notif{background:#2e1065;color:#ede9fe}
+  .notif .bell{width:46px;height:46px;flex:none;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;font-size:1.25rem}
+  .notif b{display:block;margin-bottom:2px}
+  .notif small{opacity:.75}
+  .notif button{margin-right:auto;background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-weight:800;font-family:inherit;cursor:pointer}
+  .bottom-nav{position:fixed;bottom:0;right:0;left:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
+  .bottom-nav a,.bottom-nav button{background:none;border:none;font-family:inherit;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .bottom-nav .ic{font-size:1.25rem}
+  .bottom-nav .on{color:#2563eb}
+  .bottom-nav .plus{width:44px;height:44px;border-radius:50%;background:#2563eb;color:#fff;font-size:1.5rem;display:grid;place-items:center;margin-top:-18px;box-shadow:0 8px 18px rgba(37,99,235,.4)}
+  main{padding-bottom:110px}
 </style>
 </head>
 <body>
@@ -99,9 +125,19 @@
 <main>
   <button id="installBtn" style="display:none;width:100%;padding:15px;border:none;border-radius:14px;background:#FFD700;color:#121212;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:14px">📲 ثبّت تطبيق خدمات حارم على جوالك</button>
   <div id="installHint" style="display:none;text-align:center;font-size:13px;color:#aaa;line-height:1.8;margin:-6px 0 14px">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
-  <h2 style="text-align:center;margin:18px 0 12px;font-size:24px">🏠 خدمات حارم</h2>
+  <div class="searchbar"><span class="mag">🔍</span><input id="svcSearch" type="search" placeholder="ابحث عن خدمة..."></div>
+  <div class="hero"><h3>خدمات قريبة منك</h3><p>كل ما تحتاجه يومياً في حارم</p><a href="#servicesGrid">ابدأ الآن</a></div>
+  <div class="sec-head"><h2>الخدمات</h2><span>المزيد</span></div>
   <div class="grid" id="servicesGrid"></div>
+  <div class="notif"><span class="bell">🔔</span><div><b>تفعيل الإشعارات</b><small>لتصلك آخر التحديثات</small></div><button id="notifBtn" type="button">تفعيل</button></div>
 </main>
+<nav class="bottom-nav">
+  <a class="on" href="index.html"><span class="ic">🏠</span>الرئيسية</a>
+  <a href="#servicesGrid"><span class="ic">▦</span>الخدمات</a>
+  <button id="navPlus" type="button" aria-label="مشاركة"><span class="plus">+</span></button>
+  <button id="navShare" type="button"><span class="ic">♡</span>المفضلة</button>
+  <button id="navSettings" type="button"><span class="ic">👤</span>حسابي</button>
+</nav>
 
 
 <div class="overlay" id="overlay"></div>
@@ -226,6 +262,19 @@
       document.getElementById('info-prayer').innerHTML='الصلاة الجاية: '+next[0]+' '+fmt(next[1])+(sub?'<span class="sub">'+sub+'</span>':'');
     }).catch(()=>{});
   })();
+
+  document.getElementById('svcSearch').addEventListener('input',e=>{
+    const q=e.target.value.trim();
+    document.querySelectorAll('#servicesGrid .card').forEach(c=>{c.style.display=c.textContent.includes(q)?'':'none';});
+  });
+  document.getElementById('navSettings').onclick=()=>document.getElementById('menuBtn').click();
+  document.getElementById('navShare').onclick=()=>document.getElementById('shareBtn').click();
+  document.getElementById('navPlus').onclick=()=>document.getElementById('shareBtn').click();
+  document.getElementById('notifBtn').onclick=async()=>{
+    if(!('Notification' in window)){alert('الإشعارات غير مدعومة بهذا المتصفح');return;}
+    const r=await Notification.requestPermission();
+    alert(r==='granted'?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+  };
 </script>
 </body>
 </html>
