@@ -14,7 +14,7 @@ header{text-align:center;padding:10px 0 14px}
 h1{font-size:28px}.sub{color:#c3cedd;margin-top:4px}
 .compass-wrap{position:relative;width:min(88vw,360px);margin:6px auto 4px}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #f59e0b;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-svg.dial{display:block;width:100%;height:auto}
+svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-origin:50% 50%}
 .face{fill:#1e1e1e;stroke:#FFD700;stroke-width:3}
 .ring{fill:none;stroke:#3f3f46;stroke-width:1.5}
 .tick{stroke:#a1a1aa;stroke-width:2}
@@ -22,10 +22,11 @@ svg.dial{display:block;width:100%;height:auto}
 .deg{fill:#c3cedd;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
 .card-lbl{fill:#f5f5f5;font-size:24px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
 .card-lbl.north{fill:#f87171}
-.needle{stroke:#FFD700;stroke-width:5;stroke-linecap:round}
-.tail{stroke:#71717a;stroke-width:5;stroke-linecap:round}
+.needle{stroke:#FFD700;stroke-width:10;stroke-linecap:round}
+.needle-head{fill:#FFD700;stroke:#121212;stroke-width:2;stroke-linejoin:round}
+.tail{stroke:#a1a1aa;stroke-width:7;stroke-linecap:round}
 .hub{fill:#7c3aed;stroke:#fff;stroke-width:3}
-.kaaba{font-size:34px;text-anchor:middle;dominant-baseline:central}
+.kaaba{font-size:42px;text-anchor:middle;dominant-baseline:central}
 .status{text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:28px;color:#fbbf24}
 .status.ok{color:#4ade80}
 .live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc}
@@ -58,6 +59,7 @@ body.light-mode .deg{fill:#4b5563}
 body.light-mode .card-lbl{fill:#1f2937}
 body.light-mode .card-lbl.north{fill:#b91c1c}
 body.light-mode .needle{stroke:#b45309}
+body.light-mode .needle-head{fill:#b45309;stroke:#fff}
 body.light-mode .status{color:#92400e}
 body.light-mode .status.ok{color:#15803d}
 body.light-mode .live-heading{color:#075985}
@@ -81,6 +83,7 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
       <g id="ticks"></g>
       <line class="tail" id="tailLine" x1="180" y1="180" x2="180" y2="262"/>
       <line class="needle" id="needleLine" x1="180" y1="180" x2="180" y2="66"/>
+      <polygon class="needle-head" id="needleHead" points="180,40 164,74 196,74"/>
       <text class="kaaba" id="kaabaMark" x="180" y="52">🕋</text>
     </g>
     <circle class="hub" cx="180" cy="180" r="12"/>
@@ -160,18 +163,22 @@ for(let d=0;d<360;d+=15){
 });
 
 // ===== تحديث العرض =====
-const dialG=document.getElementById('dialG'),kaabaMark=document.getElementById('kaabaMark');
-const needleLine=document.getElementById('needleLine'),tailLine=document.getElementById('tailLine');
+const dialSvg=document.querySelector('svg.dial'),kaabaMark=document.getElementById('kaabaMark');
+const needleLine=document.getElementById('needleLine'),tailLine=document.getElementById('tailLine'),needleHead=document.getElementById('needleHead');
 const statusEl=document.getElementById('status');
 let dialRot=0; // دوران القرص على الشاشة
 function drawDial(){
-  dialG.setAttribute('transform','rotate('+dialRot+' 180 180)');
+  // تدوير القرص كله عبر CSS transform على عنصر svg نفسه (أوثق بصرياً على الجوالات
+  // من سمة transform داخل SVG)، والسهم الأصفر الثابت خارج الـsvg فبيضل ثابتاً
+  dialSvg.style.transform='rotate('+dialRot+'deg)';
   const [kx,ky]=polar(qibla,128);
   kaabaMark.setAttribute('x',kx);kaabaMark.setAttribute('y',ky);
   kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kx+' '+ky+')');
-  const [nx,ny]=polar(qibla,104),[tx,ty]=polar(qibla+180,82);
+  const [nx,ny]=polar(qibla,100),[tx,ty]=polar(qibla+180,82);
   needleLine.setAttribute('x2',nx);needleLine.setAttribute('y2',ny);
   tailLine.setAttribute('x2',tx);tailLine.setAttribute('y2',ty);
+  const [hx,hy]=polar(qibla,132),[h1x,h1y]=polar(qibla-9,100),[h2x,h2y]=polar(qibla+9,100);
+  needleHead.setAttribute('points',hx+','+hy+' '+h1x+','+h1y+' '+h2x+','+h2y);
 }
 function refresh(){
   const {bearing,dist}=calcQibla(origin.lat,origin.lon);
@@ -188,7 +195,7 @@ refresh();
 // ===== حساس اتجاه الجوال =====
 // مصادر الحساس بالأولوية: 1=نسبي (alpha فقط) 2=مطلق/webkit 3=Generic Sensor
 // إذا وصل مصدر أعلى أولوية منجاهل الأدنى حتى ما يتنازعوا على القرص.
-let heading=null,smooth=null,listening=false,sourceRank=0,genericSensor=null;
+let heading=null,targetHeading=null,displayHeading=null,listening=false,sourceRank=0,genericSensor=null,rafStarted=false,lastShownDeg=null,lastStatusTxt=null;
 const compassBtn=document.getElementById('compassBtn');
 const liveHeadingEl=document.getElementById('liveHeading');
 const approxNote=document.getElementById('approxNote');
@@ -201,27 +208,46 @@ function screenAngle(){
 function applyHeading(h,rank){
   if(typeof h!=='number'||isNaN(h))return;
   if(rank<sourceRank)return; // مصدر أدنى من الحالي: تجاهل
-  if(rank>sourceRank){sourceRank=rank;smooth=null;} // تبديل مصدر: صفّر التنعيم حتى ما يقفز
+  if(rank>sourceRank)sourceRank=rank;
   h=(h+360)%360;
   heading=h;
+  targetHeading=h; // حلقة requestAnimationFrame بتحرّك القرص نحو هالهدف بسلاسة
   compassBtn.style.display='none';
   sensorHelp.style.display='none';
   approxNote.style.display=(sourceRank===1)?'block':'none';
   clearTimeout(sensorTimer);
-  if(smooth===null)smooth=h;
-  let diff=((h-smooth+540)%360)-180;
-  smooth=(smooth+diff*0.25+360)%360;
-  dialRot=-smooth;
-  drawDial();
-  liveHeadingEl.textContent='اتجاه جوالك الآن: '+Math.round(smooth)+'°';
-  let dev=((qibla-smooth+540)%360)-180;
-  if(Math.abs(dev)<=3){
-    statusEl.textContent='✅ أنت باتجاه القبلة الآن، أعلى جوالك نحو الكعبة 🕋';
-    statusEl.classList.add('ok');
-  }else{
-    statusEl.classList.remove('ok');
-    statusEl.textContent='دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
+  startAnimLoop();
+}
+// حلقة رسم مستمرة: تنعّم دوران القرص نحو زاوية الهدف كل إطار، فالحركة مرئية
+// وناعمة حتى لو وصلت قراءات الحساس متقطعة، والرقم المعروض من نفس القيمة
+function animFrame(){
+  if(targetHeading!==null){
+    if(displayHeading===null)displayHeading=targetHeading;
+    let diff=((targetHeading-displayHeading+540)%360)-180;
+    displayHeading=(displayHeading+diff*0.12+360)%360;
+    dialRot=-displayHeading;
+    drawDial();
+    const deg=Math.round(displayHeading)%360;
+    if(deg!==lastShownDeg){
+      lastShownDeg=deg;
+      liveHeadingEl.textContent='اتجاه جوالك الآن: '+deg+'°';
+    }
+    let dev=((qibla-displayHeading+540)%360)-180;
+    const txt=Math.abs(dev)<=3
+      ?'✅ أنت باتجاه القبلة الآن، أعلى جوالك نحو الكعبة 🕋'
+      :'دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
+    if(txt!==lastStatusTxt){
+      lastStatusTxt=txt;
+      statusEl.textContent=txt;
+      statusEl.classList.toggle('ok',Math.abs(dev)<=3);
+    }
   }
+  requestAnimationFrame(animFrame);
+}
+function startAnimLoop(){
+  if(rafStarted)return;
+  rafStarted=true;
+  requestAnimationFrame(animFrame);
 }
 function onOrient(e){
   if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){
