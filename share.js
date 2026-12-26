@@ -1,0 +1,74 @@
+(function(){
+var btn=document.createElement('button');
+btn.textContent='🔗';
+btn.title='مشاركة';
+btn.style.cssText='position:fixed;left:10px;top:45%;z-index:9999;width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';
+document.body.appendChild(btn);
+var APP='https://alhlooalhloo9-ship-it.github.io/-/';
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function stamp(){var d=new Date();return d.toLocaleDateString('ar-SY')+' · '+d.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});}
+async function info(){
+ var page=location.pathname.split('/').pop()||'index.html';
+ if(page.indexOf('calculator')>-1){
+  var r=await (await fetch('rates.json',{cache:'no-store'})).json();
+  return {title:'💱 سعر الصرف في إدلب اليوم',lines:['الدولار: شراء '+r.usd.buy+' · مبيع '+r.usd.sell+' ل.س','التركي: شراء '+r.try.buy+' · مبيع '+r.try.sell+' ل.س']};
+ }
+ if(page.indexOf('pharmacy')>-1||page.indexOf('index')>-1||page===''){
+  try{
+   var html=await (await fetch('index.html',{cache:'no-store'})).text();
+   var m=html.match(/dutySchedule=(\{.*?\});/s);
+   if(m){var sch=JSON.parse(m[1]);var e=sch[today()];
+    if(e)return {title:'💊 الصيدلية المناوبة اليوم في حارم',lines:[e[0],e[1]||'','المناوبة حتى الساعة 12 ليلاً']};}
+  }catch(e){}
+  return {title:'🏠 خدمات حارم',lines:['الصيدليات المناوبة · حاسبة الصرف','الطقس · مواقيت الصلاة']};
+ }
+ if(page.indexOf('weather')>-1){
+  var w=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FDamascus')).json();
+  return {title:'🌤️ طقس حارم الآن',lines:['الحرارة: '+Math.round(w.current.temperature_2m)+'°','العظمى '+Math.round(w.daily.temperature_2m_max[0])+'° · الصغرى '+Math.round(w.daily.temperature_2m_min[0])+'°','الرطوبة '+w.current.relative_humidity_2m+'% · الرياح '+Math.round(w.current.wind_speed_10m)+' كم/س']};
+ }
+ if(page.indexOf('prayer')>-1){
+  var d=new Date();var ds=String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+  var p=await (await fetch('https://api.aladhan.com/v1/timings/'+ds+'?latitude=36.22&longitude=36.52&method=3')).json();
+  var t=p.data.timings;
+  return {title:'🕌 مواقيت الصلاة في حارم اليوم',lines:['الفجر '+t.Fajr+' · الشروق '+t.Sunrise,'الظهر '+t.Dhuhr+' · العصر '+t.Asr,'المغرب '+t.Maghrib+' · العشاء '+t.Isha]};
+ }
+ return {title:'🏠 خدمات حارم',lines:['كل ما تحتاجه يومياً في حارم']};
+}
+function drawCard(data){
+ var c=document.createElement('canvas');c.width=1080;c.height=1080;var x=c.getContext('2d');
+ var g=x.createLinearGradient(0,0,1080,1080);g.addColorStop(0,'#4c1d95');g.addColorStop(1,'#1e3a8a');
+ x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(950,120,260,0,7);x.fill();
+ x.beginPath();x.arc(80,980,220,0,7);x.fill();
+ x.textAlign='center';x.direction='rtl';
+ x.fillStyle='#fbbf24';x.font='bold 54px Arial';x.fillText('مركز الحلو | خدمات حارم',540,150);
+ x.fillStyle='#fff';x.font='bold 64px Arial';
+ var words=data.title.split(' '),line='',yy=300;
+ words.forEach(function(w){if((line+' '+w).length>24){x.fillText(line,540,yy);yy+=84;line=w;}else line=line?line+' '+w:w;});
+ x.fillText(line,540,yy);yy+=120;
+ x.font='52px Arial';
+ data.lines.forEach(function(l){x.fillText(l,540,yy);yy+=92;});
+ x.fillStyle='#c4b5fd';x.font='40px Arial';x.fillText(stamp(),540,940);
+ x.fillStyle='#fbbf24';x.font='bold 38px Arial';x.fillText(APP,540,1010);
+ return new Promise(function(res){c.toBlob(res,'image/png');});
+}
+btn.onclick=async function(){
+ btn.textContent='⏳';
+ try{
+  var data=await info();
+  var text=data.title+'\n'+data.lines.join('\n')+'\n'+stamp()+'\nمن تطبيق خدمات حارم: '+APP;
+  var blob=await drawCard(data);
+  var file=new File([blob],'khadamat-harem.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],text:text,title:data.title});
+  }else if(navigator.share){
+   await navigator.share({text:text,title:data.title,url:APP});
+  }else{
+   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='khadamat-harem.png';a.click();
+   if(navigator.clipboard)await navigator.clipboard.writeText(text);
+   alert('انحفظت الصورة واننسخ النص ✅');
+  }
+ }catch(e){}
+ btn.textContent='🔗';
+};
+})();
