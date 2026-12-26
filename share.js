@@ -33,7 +33,9 @@ async function info(){
  var page=location.pathname.split('/').pop()||'index.html';
  if(page.indexOf('calculator')>-1){
   var r=await (await fetch('rates.json',{cache:'no-store'})).json();
-  return {title:'💱 سعر الصرف في إدلب اليوم',lines:['الدولار: شراء '+r.usd.buy+' · مبيع '+r.usd.sell+' ل.س','التركي: شراء '+r.try.buy+' · مبيع '+r.try.sell+' ل.س']};
+  var p=r.previous||{};
+  function chg(cur,prev){if(prev===undefined||prev===null)return '';var d=Math.round((cur-prev)*100)/100;if(d===0)return ' ➖ بدون تغيير';return ' '+(d>0?'▲ +':'▼ ')+d+' (كان '+prev+')';}
+  return {title:'💱 سعر الصرف في إدلب اليوم',lines:['الدولار: شراء '+r.usd.buy+chg(r.usd.buy,p.usd&&p.usd.buy)+' · مبيع '+r.usd.sell+chg(r.usd.sell,p.usd&&p.usd.sell)+' ل.س','التركي: شراء '+r.try.buy+chg(r.try.buy,p.try&&p.try.buy)+' · مبيع '+r.try.sell+chg(r.try.sell,p.try&&p.try.sell)+' ل.س']};
  }
  if(page.indexOf('pharmacy')>-1||page.indexOf('index')>-1||page===''){
   try{

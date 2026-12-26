@@ -11,6 +11,18 @@
     "buy": 2.73,
     "sell": 2.75
   },
+  "previous": {
+    "usd": {
+      "buy": 141.5,
+      "sell": 142.5
+    },
+    "try": {
+      "buy": 2.7,
+      "sell": 2.72
+    },
+    "updated": "26 كانون الأول 2026",
+    "updated_time": "12:02"
+  },
   "official": {
     "tryBuy": 2.6,
     "trySell": 2.63,
