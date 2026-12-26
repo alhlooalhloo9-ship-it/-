@@ -111,6 +111,9 @@
   .bottom-nav .on{color:#2563eb}
   .bottom-nav .plus{width:44px;height:44px;border-radius:50%;background:#2563eb;color:#fff;font-size:1.5rem;display:grid;place-items:center;margin-top:-18px;box-shadow:0 8px 18px rgba(37,99,235,.4)}
   main{padding-bottom:110px}
+  .card{position:relative}
+  .card .fav{position:absolute;top:2px;left:8px;font-size:1.25rem;color:#cbd5e1;z-index:2;padding:4px}
+  .card .fav.on{color:#f59e0b}
 </style>
 </head>
 <body>
@@ -171,7 +174,9 @@
     const a = document.createElement('a');
     a.className = 'card';
     a.href = s.href;
-    a.innerHTML = `<div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div><div class="info" id="info-${s.id}">…</div>`;
+    a.dataset.id=s.id;
+    const favs=JSON.parse(localStorage.getItem('fav_services')||'[]');
+    a.innerHTML = `<span class="fav${favs.includes(s.id)?' on':''}" data-fav="${s.id}">${favs.includes(s.id)?'★':'☆'}</span><div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div><div class="info" id="info-${s.id}">…</div>`;
     grid.appendChild(a);
   });
 
@@ -268,8 +273,25 @@
     document.querySelectorAll('#servicesGrid .card').forEach(c=>{c.style.display=c.textContent.includes(q)?'':'none';});
   });
   document.getElementById('navSettings').onclick=()=>document.getElementById('menuBtn').click();
-  document.getElementById('navShare').onclick=()=>document.getElementById('shareBtn').click();
-  document.getElementById('navPlus').onclick=()=>document.getElementById('shareBtn').click();
+  let favOnly=false;
+  document.getElementById('navShare').onclick=()=>{
+    favOnly=!favOnly;
+    const favs=JSON.parse(localStorage.getItem('fav_services')||'[]');
+    if(favOnly&&!favs.length){alert('ما عندك مفضلة بعد. اضغط النجمة ☆ على أي خدمة لإضافتها للمفضلة.');favOnly=false;return;}
+    document.querySelectorAll('#servicesGrid .card').forEach(c=>{c.style.display=(!favOnly||favs.includes(c.dataset.id))?'':'none';});
+    document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
+  };
+  document.getElementById('servicesGrid').addEventListener('click',e=>{
+    const star=e.target.closest('.fav'); if(!star)return;
+    e.preventDefault(); e.stopPropagation();
+    let favs=JSON.parse(localStorage.getItem('fav_services')||'[]');
+    const id=star.dataset.fav;
+    favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+    localStorage.setItem('fav_services',JSON.stringify(favs));
+    star.classList.toggle('on',favs.includes(id));
+    star.textContent=favs.includes(id)?'★':'☆';
+  });
+  document.getElementById('navPlus').onclick=()=>document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
   document.getElementById('notifBtn').onclick=async()=>{
     if(!('Notification' in window)){alert('الإشعارات غير مدعومة بهذا المتصفح');return;}
     const r=await Notification.requestPermission();
