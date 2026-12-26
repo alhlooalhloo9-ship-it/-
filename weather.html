@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الطقس في حارم | مركز الحلو</title>
+<meta name="theme-color" content="#121212">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px}
+a{color:#FFD700;text-decoration:none}
+header{text-align:center;padding:10px 0 18px}
+h1{font-size:28px}
+.sub{color:#bbb;margin-top:4px}
+.now{background:linear-gradient(160deg,#1d3a5f,#12263f);border:1px solid #2c4a6e;border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
+.now .icon{font-size:72px;line-height:1}
+.now .temp{font-size:56px;font-weight:800}
+.now .desc{font-size:20px;color:#cfe3ff}
+.details{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.detail{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
+.detail .v{font-size:22px;font-weight:700}
+.detail .k{color:#aaa;font-size:14px;margin-top:2px}
+h2{font-size:20px;margin:18px 0 10px}
+.days{display:grid;gap:10px}
+.day{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px}
+.day .ic{font-size:34px}
+.day .nm{flex:1}
+.day .nm b{display:block;font-size:17px}
+.day .nm span{color:#aaa;font-size:14px}
+.day .t{font-size:18px;font-weight:700;white-space:nowrap}
+.day .t .lo{color:#8ab4f8}
+.upd{text-align:center;color:#888;font-size:13px;margin-top:16px}
+.back{display:inline-block;margin-bottom:12px;font-size:16px}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← رجوع لخدمات حارم</a>
+<header><h1>🌤️ الطقس في حارم</h1><div class="sub" id="dateLine"></div></header>
+<main>
+<section class="now"><div class="icon" id="nowIcon">⏳</div><div class="temp" id="nowTemp">…</div><div class="desc" id="nowDesc">عم نجيب الطقس…</div></section>
+<section class="details">
+<div class="detail"><div class="v" id="feels">…</div><div class="k">الإحساس بالحرارة</div></div>
+<div class="detail"><div class="v" id="hum">…</div><div class="k">الرطوبة</div></div>
+<div class="detail"><div class="v" id="wind">…</div><div class="k">الرياح كم/ساعة</div></div>
+<div class="detail"><div class="v" id="rain">…</div><div class="k">احتمال المطر اليوم</div></div>
+</section>
+<h2>📅 الأيام الجاية</h2>
+<section class="days" id="days"></section>
+<div class="upd" id="upd"></div>
+</main>
+<script>
+const W={0:['☀️','صافي'],1:['🌤️','غائم جزئياً'],2:['⛅','غائم جزئياً'],3:['☁️','غائم'],45:['🌫️','ضباب'],48:['🌫️','ضباب'],51:['🌦️','رذاذ خفيف'],53:['🌦️','رذاذ'],55:['🌦️','رذاذ كثيف'],61:['🌧️','مطر خفيف'],63:['🌧️','مطر'],65:['🌧️','مطر غزير'],71:['🌨️','ثلج خفيف'],73:['🌨️','ثلج'],75:['❄️','ثلج كثيف'],80:['🌦️','زخات مطر'],81:['🌧️','زخات مطر'],82:['⛈️','زخات غزيرة'],95:['⛈️','عاصفة رعدية'],96:['⛈️','عاصفة مع برد'],99:['⛈️','عاصفة مع برد']};
+const info=c=>W[c]||['🌡️','—'];
+const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+document.getElementById('dateLine').textContent=new Date().toLocaleDateString('ar-SY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDamascus&forecast_days=7')
+.then(r=>r.json()).then(d=>{
+ const c=d.current,[ic,ds]=info(c.weather_code);
+ nowIcon.textContent=ic;nowTemp.textContent=Math.round(c.temperature_2m)+'°';nowDesc.textContent=ds;
+ feels.textContent=Math.round(c.apparent_temperature)+'°';hum.textContent=c.relative_humidity_2m+'%';
+ wind.textContent=Math.round(c.wind_speed_10m);rain.textContent=(d.daily.precipitation_probability_max[0]??0)+'%';
+ const box=document.getElementById('days');
+ d.daily.time.forEach((t,i)=>{
+  const dt=new Date(t+'T12:00:00'),[i2,d2]=info(d.daily.weather_code[i]);
+  const el=document.createElement('div');el.className='day';
+  el.innerHTML=`<div class="ic">${i2}</div><div class="nm"><b>${i===0?'اليوم':i===1?'بكرا':dayNames[dt.getDay()]}</b><span>${d2} · مطر ${d.daily.precipitation_probability_max[i]??0}%</span></div><div class="t">${Math.round(d.daily.temperature_2m_max[i])}° <span class="lo">/ ${Math.round(d.daily.temperature_2m_min[i])}°</span></div>`;
+  box.appendChild(el);
+ });
+ upd.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'})+' · يتحدّث عند فتح الصفحة';
+}).catch(()=>{nowDesc.textContent='ما قدرنا نجيب الطقس، تأكد من الإنترنت وحدّث الصفحة';});
+</script>
+</body>
+</html>
