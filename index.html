@@ -132,11 +132,20 @@
     grid.appendChild(a);
   });
 
-  // شريط سعر الصرف المتحرك
-  fetch('rates.json', { cache:'no-store' }).then(r => r.json()).then(d => {
+  // شريط سعر الصرف والذهب المتحرك
+  Promise.all([
+    fetch('rates.json', { cache:'no-store' }).then(r => r.json()),
+    fetch('https://api.gold-api.com/price/XAU').then(r => r.json()).catch(()=>null)
+  ]).then(([d,g]) => {
+    let gold='';
+    if(g && g.price){
+      const gram21usd=g.price/31.1035*21/24;
+      const buy=Math.round(gram21usd*d.usd.buy), sell=Math.round(gram21usd*d.usd.sell);
+      gold=' &nbsp;&nbsp; 🥇 ذهب عيار 21: <span class="buy">شراء '+buy.toLocaleString('en-US')+'</span> · <span class="sell">مبيع '+sell.toLocaleString('en-US')+'</span>';
+    }
     document.getElementById('tickerText').innerHTML =
       '💱 سعر الصرف في إدلب &nbsp; 🇺🇸 الدولار: <span class="buy">شراء '+d.usd.buy+'</span> · <span class="sell">مبيع '+d.usd.sell+'</span>' +
-      ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span> · <span class="sell">مبيع '+d.try.sell+'</span>' +
+      ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span> · <span class="sell">مبيع '+d.try.sell+'</span>' + gold +
       ' &nbsp;&nbsp; ليرة سورية جديدة · '+(d.source||'')+' · آخر تحديث: '+(d.updated||'');
   }).catch(()=>{});
 
