@@ -115,6 +115,17 @@
   .card .fav{position:absolute;top:2px;left:8px;font-size:1.25rem;color:#cbd5e1;z-index:2;padding:4px}
   .card .fav.on{color:#f59e0b}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "1f622e0a-2f43-4db0-a895-57447fabec74",
+      serviceWorkerPath: "/-/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/-/" }
+    });
+  });
+</script>
 </head>
 <body>
 <header>
@@ -292,10 +303,11 @@
     star.textContent=favs.includes(id)?'★':'☆';
   });
   document.getElementById('navPlus').onclick=()=>document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
-  document.getElementById('notifBtn').onclick=async()=>{
-    if(!('Notification' in window)){alert('الإشعارات غير مدعومة بهذا المتصفح');return;}
-    const r=await Notification.requestPermission();
-    alert(r==='granted'?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+  document.getElementById('notifBtn').onclick=()=>{
+    window.OneSignalDeferred.push(async function(OneSignal){
+      await OneSignal.Notifications.requestPermission();
+      alert(OneSignal.Notifications.permission?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+    });
   };
 </script>
 </body>
