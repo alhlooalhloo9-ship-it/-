@@ -305,12 +305,13 @@
     star.textContent=favs.includes(id)?'★':'☆';
   });
   document.getElementById('navPlus').onclick=()=>document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
+  if(localStorage.getItem('notif_done')||(window.Notification&&Notification.permission==='granted')){document.querySelector('.notif').style.display='none';}
   document.getElementById('notifBtn').onclick=()=>{
     window.OneSignalDeferred.push(async function(OneSignal){
       try {
         if(window.__osError) throw new Error(window.__osError);
         await OneSignal.Notifications.requestPermission();
-        alert(OneSignal.Notifications.permission?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+        if(OneSignal.Notifications.permission){localStorage.setItem('notif_done','1');document.querySelector('.notif').style.display='none';alert('تم تفعيل الإشعارات ✅');}else{alert('لم يتم تفعيل الإشعارات');}
       } catch(e) { alert('تعذّر التفعيل: '+(e && e.message ? e.message : e)); }
     });
   };
