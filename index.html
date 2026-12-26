@@ -47,6 +47,8 @@
   @media (hover:hover) { .card:hover { transform:translateY(-3px); } }
   .card .icon { font-size:2.6rem; line-height:1; margin-bottom:12px; }
   .card .title { font-size:1.1rem; font-weight:700; margin-bottom:5px; }
+  .card .info{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-weight:800;font-size:.95rem;color:var(--text);line-height:1.6}
+  .card .info .sub{display:block;font-weight:600;font-size:.82rem;color:var(--muted)}
   .card .desc { font-size:.85rem; color:var(--muted); line-height:1.5; }
   .card.soon { opacity:.55; pointer-events:none; }
   .rates {
@@ -116,10 +118,10 @@
   // ===== الخدمات =====
   // لإضافة خدمة جديدة: انسخ سطراً من الأسطر التالية وعدّل الأيقونة والعنوان والوصف والرابط
   const services = [
-    { icon:"💊", title:"الصيدليات المناوبة", desc:"جدول مناوبات صيدليات حارم وصيدلية اليوم", href:"pharmacy.html" },
-    { icon:"🧮", title:"الحاسبة", desc:"احسب السعر بسعر صرف إدلب: سوري وتركي ودولار", href:"calculator.html" },
-    { icon:"🌤️", title:"الطقس في حارم", desc:"حرارة اليوم والأيام الجاية واحتمال المطر", href:"weather.html" },
-    { icon:"🕌", title:"مواقيت الصلاة", desc:"مواقيت الصلاة في حارم مع عدّاد للصلاة الجاية", href:"prayer.html" },
+    { id:"pharmacy", icon:"💊", title:"الصيدليات المناوبة", desc:"جدول مناوبات صيدليات حارم وصيدلية اليوم", href:"pharmacy.html" },
+    { id:"calculator", icon:"🧮", title:"الحاسبة", desc:"احسب السعر بسعر صرف إدلب: سوري وتركي ودولار", href:"calculator.html" },
+    { id:"weather", icon:"🌤️", title:"الطقس في حارم", desc:"حرارة اليوم والأيام الجاية واحتمال المطر", href:"weather.html" },
+    { id:"prayer", icon:"🕌", title:"مواقيت الصلاة", desc:"مواقيت الصلاة في حارم مع عدّاد للصلاة الجاية", href:"prayer.html" },
     // { icon:"🛒", title:"خدمة جديدة", desc:"وصف قصير للخدمة", href:"page.html" },
   ];
 
@@ -128,7 +130,7 @@
     const a = document.createElement('a');
     a.className = 'card';
     a.href = s.href;
-    a.innerHTML = `<div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div>`;
+    a.innerHTML = `<div class="icon">${s.icon}</div><div class="title">${s.title}</div><div class="desc">${s.desc}</div><div class="info" id="info-${s.id}">…</div>`;
     grid.appendChild(a);
   });
 
@@ -190,6 +192,35 @@
     if(navigator.share){try{await navigator.share(data)}catch(e){}}
     else{try{await navigator.clipboard.writeText(data.text+'\n'+data.url);alert('تم نسخ الرابط، الصقه وين ما بدك ✅')}catch(e){prompt('انسخ الرابط:',data.url)}}
   });
+
+  // معلومات ضرورية على غلاف كل خدمة
+  const dutySchedule={"2026-12-01": ["صيدلية العريس", "مقابل مجمع السلام"], "2026-12-02": ["صيدلية القاسم", "الشارع العام مقابل أنس السلقيني"], "2026-12-03": ["صيدلية علاء الدين", "مقابل الكراج"], "2026-12-04": ["صيدلية القصي - صيدلية فاطمة الحجار - صيدلية عبد الرحمن - صيدلية الراغب", "مناوبة طوال اليوم"], "2026-12-05": ["صيدلية فاطمة", "الشارع العام"], "2026-12-06": ["صيدلية عبد الرحمن", "دوار الساعة"], "2026-12-07": ["صيدلية قصي", "الشارع العام"], "2026-12-08": ["صيدلية هبة الله الحسيان", "مقابل بوظة الشام"], "2026-12-09": ["صيدلية حارم", "مقابل الصراف الحمصي"], "2026-12-10": ["صيدلية محمد العريس", "مقابل مجمع السلام"], "2026-12-11": ["صيدلية العريس - صيدلية هبة بيازيد - صيدلية ريم - صيدلية هبة الله الحسيان", "مناوبة طوال اليوم"], "2026-12-12": ["صيدلية علاء الدين", "مقابل الكراج"], "2026-12-13": ["صيدلية عبد الرحمن", "دوار الساعة"], "2026-12-14": ["صيدلية الراغب", "مقابل مشفى الحياة"], "2026-12-15": ["صيدلية ريم", "مقابل سوبر ماركت الراجي"], "2026-12-16": ["صيدلية قصي", "الشارع العام"], "2026-12-17": ["صيدلية اليسوف", "الشارع العام"], "2026-12-18": ["صيدلية اليسوف - صيدلية عمار محسن - صيدلية علاء الدين - صيدلية حارم - صيدلية القاسم", "مناوبة طوال اليوم"], "2026-12-19": ["صيدلية حارم", "مقابل الصراف الحمصي"], "2026-12-20": ["صيدلية هبة بيازيد", "الشارع العام جانب مطعم نكمة"], "2026-12-21": ["صيدلية العريس", "مقابل مجمع السلام"], "2026-12-22": ["صيدلية القاسم", "الشارع العام مقابل أنس السلقيني"], "2026-12-23": ["صيدلية علاء الدين", "مقابل الكراج"], "2026-12-24": ["صيدلية فاطمة", "الشارع العام"], "2026-12-25": ["صيدلية قصي - صيدلية فاطمة الحجار - صيدلية عبد الرحمن - صيدلية الراغب", "مناوبة طوال اليوم"], "2026-12-26": ["صيدلية عبد الرحمن", "دوار الساعة"], "2026-12-27": ["صيدلية قصي", "الشارع العام"], "2026-12-28": ["صيدلية هبة الله الحسيان", "مقابل بوظة الشام"], "2026-12-29": ["صيدلية حارم", "مقابل الصراف الحمصي"], "2026-12-30": ["صيدلية محمد العريس", "مقابل مجمع السلام"], "2026-12-31": ["صيدلية علاء الدين", "مقابل الكراج"]};
+  (function(){
+    const now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    const el=document.getElementById('info-pharmacy'),d=dutySchedule[key];
+    el.innerHTML=d?('مناوبة اليوم: '+d[0]+'<span class="sub">📍 '+d[1]+'</span>'):'لا توجد مناوبة مسجلة اليوم';
+  })();
+  fetch('rates.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    document.getElementById('info-calculator').innerHTML='الدولار شراء '+d.usd.buy+' · مبيع '+d.usd.sell+'<span class="sub">التركي شراء '+d.try.buy+' · مبيع '+d.try.sell+'</span>';
+  }).catch(()=>{});
+  const WICON={0:'☀️ صافي',1:'🌤️ غائم جزئياً',2:'⛅ غائم جزئياً',3:'☁️ غائم',45:'🌫️ ضباب',48:'🌫️ ضباب',51:'🌦️ رذاذ',53:'🌦️ رذاذ',55:'🌦️ رذاذ',61:'🌧️ مطر خفيف',63:'🌧️ مطر',65:'🌧️ مطر غزير',71:'🌨️ ثلج',73:'🌨️ ثلج',75:'❄️ ثلج',80:'🌦️ زخات مطر',81:'🌧️ زخات مطر',82:'⛈️ زخات غزيرة',95:'⛈️ عاصفة رعدية'};
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDamascus&forecast_days=1')
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('info-weather').innerHTML=Math.round(d.current.temperature_2m)+'° '+(WICON[d.current.weather_code]||'')+'<span class="sub">اليوم: '+Math.round(d.daily.temperature_2m_max[0])+'° / '+Math.round(d.daily.temperature_2m_min[0])+'° · مطر '+(d.daily.precipitation_probability_max[0]??0)+'%</span>';
+  }).catch(()=>{});
+  (function(){
+    const today=new Date(),dd=String(today.getDate()).padStart(2,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+today.getFullYear();
+    fetch('https://api.aladhan.com/v1/timings/'+dd+'?latitude=36.22&longitude=36.52&method=3').then(r=>r.json()).then(d=>{
+      const t=d.data.timings,P=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+      const fmt=s=>{let[h,m]=s.split(':').map(Number);const ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+      let next=null;
+      for(const[k,nm]of P){const dt=new Date(today);const[h,m]=t[k].split(':').map(Number);dt.setHours(h,m,0,0);if(dt>today){next=[nm,t[k],dt];break}}
+      if(!next)next=['الفجر',t.Fajr,null];
+      let sub='';
+      if(next[2]){const diff=next[2]-today,hh=Math.floor(diff/3600000),mm=Math.floor(diff%3600000/60000);sub='بعد '+(hh?hh+' ساعة و ':'')+mm+' دقيقة';}
+      document.getElementById('info-prayer').innerHTML='الصلاة الجاية: '+next[0]+' '+fmt(next[1])+(sub?'<span class="sub">'+sub+'</span>':'');
+    }).catch(()=>{});
+  })();
 </script>
 </body>
 </html>
