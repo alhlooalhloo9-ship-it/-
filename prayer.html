@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مواقيت الصلاة في حارم | مركز الحلو</title>
+<meta name="theme-color" content="#121212">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px}
+a{color:#FFD700;text-decoration:none}
+.back{display:inline-block;margin-bottom:12px;font-size:16px}
+header{text-align:center;padding:10px 0 18px}
+h1{font-size:28px}.sub{color:#bbb;margin-top:4px}
+.next{background:linear-gradient(160deg,#14532d,#0b3520);border:1px solid #1f6b3d;border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
+.next .lbl{color:#bbf7d0;font-size:16px}
+.next .nm{font-size:38px;font-weight:800;margin:4px 0}
+.next .cd{font-size:26px;color:#FFD700;font-weight:700}
+.rows{display:grid;gap:10px}
+.row{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px}
+.row .ic{font-size:30px}.row .nm{flex:1;font-size:19px;font-weight:700}
+.row .tm{font-size:21px;font-weight:800;direction:ltr}
+.row.active{border-color:#FFD700;background:#2a2410}
+.upd{text-align:center;color:#888;font-size:13px;margin-top:16px;line-height:1.8}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← رجوع لخدمات حارم</a>
+<header><h1>🕌 مواقيت الصلاة في حارم</h1><div class="sub" id="dateLine"></div></header>
+<main>
+<section class="next"><div class="lbl">الصلاة الجاية</div><div class="nm" id="nextName">…</div><div class="cd" id="countdown"></div></section>
+<section class="rows" id="rows"></section>
+<div class="upd">المواقيت بتتحدّث لحالها كل يوم · قد تختلف دقائق بسيطة عن مسجدك، اعتمد أذان المسجد القريب</div>
+</main>
+<script>
+const P=[['Fajr','الفجر','🌅'],['Sunrise','الشروق','☀️'],['Dhuhr','الظهر','🌞'],['Asr','العصر','🌤️'],['Maghrib','المغرب','🌇'],['Isha','العشاء','🌙']];
+const fmt=t=>{let[h,m]=t.split(':').map(Number);const ap=h>=12?'م':'ص';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+let times=[];
+function render(){
+ const now=new Date();let next=null;
+ times.forEach(([k,nm,ic,t])=>{
+  const d=new Date(now);const[h,m]=t.split(':').map(Number);d.setHours(h,m,0,0);
+  if(k!=='Sunrise'&&d>now&&!next)next={nm,d};
+ });
+ if(!next){const f=times[0];const d=new Date(now);const[h,m]=f[3].split(':').map(Number);d.setDate(d.getDate()+1);d.setHours(h,m,0,0);next={nm:f[1],d};}
+ nextName.textContent=next.nm+' · '+fmt(next.d.getHours()+':'+String(next.d.getMinutes()).padStart(2,'0'));
+ const diff=next.d-now,hh=Math.floor(diff/3600000),mm=Math.floor(diff%3600000/60000),ss=Math.floor(diff%60000/1000);
+ countdown.textContent='بعد '+(hh?hh+' ساعة و ':'')+mm+' دقيقة و '+ss+' ثانية';
+ document.querySelectorAll('.row').forEach(r=>r.classList.toggle('active',r.dataset.nm===next.nm));
+}
+const today=new Date(),dd=String(today.getDate()).padStart(2,'0')+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+today.getFullYear();
+fetch('https://api.aladhan.com/v1/timings/'+dd+'?latitude=36.22&longitude=36.52&method=3')
+.then(r=>r.json()).then(d=>{
+ const t=d.data.timings,h=d.data.date.hijri;
+ dateLine.textContent=today.toLocaleDateString('ar-SY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+h.day+' '+h.month.ar+' '+h.year+' هـ';
+ const box=document.getElementById('rows');
+ P.forEach(([k,nm,ic])=>{times.push([k,nm,ic,t[k]]);
+  const el=document.createElement('div');el.className='row';el.dataset.nm=nm;
+  el.innerHTML=`<div class="ic">${ic}</div><div class="nm">${nm}</div><div class="tm">${fmt(t[k])}</div>`;
+  box.appendChild(el);});
+ render();setInterval(render,1000);
+}).catch(()=>{nextName.textContent='ما قدرنا نجيب المواقيت، تأكد من الإنترنت وحدّث الصفحة';});
+</script>
+</body>
+</html>
