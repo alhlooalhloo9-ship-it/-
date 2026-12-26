@@ -42,6 +42,7 @@ svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-or
 .btn{border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer}
 .btn-main{background:#FFD700;color:#121212}
 .btn-main:disabled{opacity:.55;cursor:default}
+#compassBtn{width:100%;padding:20px 16px;font-size:21px;margin:8px 0 12px;box-shadow:0 4px 16px rgba(255,215,0,.35)}
 .btn-sec{background:#2e1065;color:#ede9fe;border:2px solid #7c3aed}
 .note{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:16px;line-height:1.9;font-size:16px}
 .note b{color:#fbbf24}
@@ -92,7 +93,8 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
 <div class="status" id="status">البوصلة عم تشتغل تلقائياً… دوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
 <div class="live-heading" id="liveHeading">اتجاه جوالك الآن: —°</div>
 <div class="approx" id="approxNote" style="display:none">⚠️ حساس جوالك عم يعطي اتجاهاً تقريبياً، فالاتجاه المعروض تقريبي ويحتاج معايرة بحركة شكل 8 بعيداً عن المعادن.</div>
-<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟</b><br>اسمح بحساسات الحركة لهذا الموقع من إعدادات المتصفح (إعدادات الموقع ← حساسات الحركة)، أو افتح رابط التطبيق بمتصفح <b>كروم</b> بدل المتصفح الداخلي، وبعدها اضغط زر «إعادة محاولة تفعيل البوصلة». وإذا ما اشتغلت، استخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
+<button class="btn btn-main" id="compassBtn" type="button" style="display:none">🧭 اضغط هنا لتفعيل البوصلة</button>
+<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟</b><br>اسمح بحساسات الحركة لهذا الموقع من إعدادات المتصفح (إعدادات الموقع ← حساسات الحركة)، أو افتح رابط التطبيق بمتصفح <b>كروم</b> بدل المتصفح الداخلي، وبعدها اضغط زر «اضغط هنا لتفعيل البوصلة». وإذا ما اشتغلت، استخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
 <section class="info">
   <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
   <div class="ang" id="angVal">168°</div>
@@ -100,13 +102,12 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
   <div class="dist" id="distVal">المسافة إلى مكة المكرمة تقريباً 1,674 كم</div>
 </section>
 <div class="btns">
-  <button class="btn btn-main" id="compassBtn" type="button" style="display:none">🧭 اضغط لتفعيل البوصلة</button>
   <button class="btn btn-sec" id="locBtn" type="button">📍 استخدم موقعي الحالي</button>
   <button class="btn btn-sec" id="resetBtn" type="button" style="display:none">↩️ الرجوع لحساب حارم</button>
 </div>
 <div class="note">
   <b>كيف تستخدمها؟</b><br>
-  1) البوصلة بتتحرك تلقائياً أول ما تفتح الصفحة. إذا ظهر زر «اضغط لتفعيل البوصلة» (ببعض الجوالات) اضغطو واسمح بالحساس إذا طلب الجوال إذن.<br>
+  1) البوصلة بتتحرك تلقائياً أول ما تفتح الصفحة. إذا ظهر زر «اضغط هنا لتفعيل البوصلة» (ببعض الجوالات) اضغطو واسمح بالحساس إذا طلب الجوال إذن.<br>
   2) امسك الجوال بشكل أفقي مسطّح ودوّره ببطء حتى تصير علامة الكعبة 🕋 عند السهم الأصفر أعلى القرص، هيك بيكون أعلى جوالك باتجاه القبلة تماماً.<br>
   3) إذا ما اشتغل الحساس: وجّه أعلى الجوال نحو الشمال، ثم انحرف بمقدار زاوية القبلة المعروضة فوق باتجاه عقارب الساعة (نحو الشرق).<br>
   <b>معايرة:</b> إذا حسيت الاتجاه مو دقيق، حرّك الجوال بالهواء على شكل رقم 8 كم مرة، وابتعد عن المعادن والمغناطيس وأغطية الجوال المغناطيسية.
@@ -151,12 +152,12 @@ for(let d=0;d<360;d+=15){
   }
 }
 [['شمال',0,'north'],['شرق',90,''],['جنوب',180,''],['غرب',270,'']].forEach(([nm,d,cls])=>{
-  const [tx,ty]=polar(d,108);
+  const [tx,ty]=polar(d,98);
   const t=document.createElementNS(NS,'text');
   t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','card-lbl '+cls);
-  t.setAttribute('transform','rotate('+d+' '+tx+' '+ty+')');
+  // بدون rotate: أسماء الاتجاهات قائمة ومقروءة دائماً
   t.textContent=nm;ticks.appendChild(t);
-  const [dx,dy]=polar(d,82);
+  const [dx,dy]=polar(d,72);
   const dt=document.createElementNS(NS,'text');
   dt.setAttribute('x',dx);dt.setAttribute('y',dy);dt.setAttribute('class','deg');
   dt.textContent=d+'°';ticks.appendChild(dt);
@@ -171,13 +172,13 @@ function drawDial(){
   // تدوير القرص كله عبر CSS transform على عنصر svg نفسه (أوثق بصرياً على الجوالات
   // من سمة transform داخل SVG)، والسهم الأصفر الثابت خارج الـsvg فبيضل ثابتاً
   dialSvg.style.transform='rotate('+dialRot+'deg)';
-  const [kx,ky]=polar(qibla,128);
+  const [kx,ky]=polar(qibla,138);
   kaabaMark.setAttribute('x',kx);kaabaMark.setAttribute('y',ky);
   kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kx+' '+ky+')');
   const [nx,ny]=polar(qibla,100),[tx,ty]=polar(qibla+180,82);
   needleLine.setAttribute('x2',nx);needleLine.setAttribute('y2',ny);
   tailLine.setAttribute('x2',tx);tailLine.setAttribute('y2',ty);
-  const [hx,hy]=polar(qibla,132),[h1x,h1y]=polar(qibla-9,100),[h2x,h2y]=polar(qibla+9,100);
+  const [hx,hy]=polar(qibla,136),[h1x,h1y]=polar(qibla-9,104),[h2x,h2y]=polar(qibla+9,104);
   needleHead.setAttribute('points',hx+','+hy+' '+h1x+','+h1y+' '+h2x+','+h2y);
 }
 function refresh(){
@@ -200,7 +201,7 @@ const compassBtn=document.getElementById('compassBtn');
 const liveHeadingEl=document.getElementById('liveHeading');
 const approxNote=document.getElementById('approxNote');
 const sensorHelp=document.getElementById('sensorHelp');
-let sensorTimer=null;
+let sensorTimer=null,permissionAttempted=false;
 function screenAngle(){
   if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
   return window.orientation||0;
@@ -285,13 +286,16 @@ function armSensorTimer(){
   clearTimeout(sensorTimer);
   sensorTimer=setTimeout(()=>{
     if(heading===null){
-      statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك بعد. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8 بعيداً عن المعادن.';
-      compassBtn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
+      // ما وصلت قراءة بعد: اعرض زر التفعيل فقط، بدون رسالة رفض إذن
+      // (الإذن لم يُطلب أصلاً بعد). رسالة الإذن/كروم تظهر فقط إذا
+      // ضغط المستخدم الزر فعلاً ولم تصل قراءة بعدها.
+      statusEl.textContent='اضغط زر «اضغط هنا لتفعيل البوصلة» تحت واسمح بالحساس إذا طلب جوالك إذن، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
+      compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
       compassBtn.disabled=false;
       compassBtn.style.display='block';
-      sensorHelp.style.display='block';
+      if(permissionAttempted)sensorHelp.style.display='block';
     }
-  },3000);
+  },2000);
 }
 function startListening(){
   if(!listening){
@@ -306,40 +310,43 @@ function startListening(){
   }
 }
 function showFallbackBtn(){
-  compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
+  compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
   compassBtn.disabled=false;
   compassBtn.style.display='block';
-  statusEl.textContent='اضغط «تفعيل البوصلة» واسمح بالحساس، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
+  statusEl.textContent='اضغط زر «اضغط هنا لتفعيل البوصلة» تحت واسمح بالحساس إذا طلب جوالك إذن، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
 }
+// طلب إذن الحساس يصير فقط عند ضغطة المستخدم على الزر، أبداً تلقائياً عند
+// فتح الصفحة: الطلب بدون ضغطة يُرفض/يفشل، وكان يمنع بدء الاستماع أصلاً
+// فتبقى البوصلة ثابتة. عند الفتح نبدأ الاستماع مباشرة مهما كان.
 async function enableCompass(){
+  permissionAttempted=true;
+  compassBtn.disabled=true;
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const res=await DeviceOrientationEvent.requestPermission();
       if(res!=='granted'){
         statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
-        compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
+        compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
         compassBtn.disabled=false;
         compassBtn.style.display='block';
         sensorHelp.style.display='block';
         return;
       }
     }
-    startListening();
   }catch(err){
-    // طلب الإذن التلقائي فشل (آيفون بيطلب ضغطة): ابدأ الاستماع واعرض الزر احتياطياً
-    startListening();
-    if(heading===null)showFallbackBtn();
+    statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+    compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
+    compassBtn.disabled=false;
+    compassBtn.style.display='block';
+    sensorHelp.style.display='block';
+    return;
   }
+  compassBtn.style.display='none';
+  startListening();
 }
 compassBtn.addEventListener('click',enableCompass);
-// ===== تشغيل تلقائي فور فتح الصفحة، بدون ضغط زر =====
-(function autoStartCompass(){
-  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    enableCompass();
-  }else{
-    startListening();
-  }
-})();
+// ===== بدء الاستماع فور فتح الصفحة دائماً، بدون طلب إذن تلقائياً =====
+startListening();
 
 // ===== موقع المستخدم (اختياري، ما بينحفظ ولا بينبعت) =====
 document.getElementById('locBtn').addEventListener('click',()=>{
