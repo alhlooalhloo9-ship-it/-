@@ -119,11 +119,14 @@
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "1f622e0a-2f43-4db0-a895-57447fabec74",
-      serviceWorkerPath: "/-/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/-/" }
-    });
+    try {
+      await OneSignal.init({
+        appId: "1f622e0a-2f43-4db0-a895-57447fabec74",
+        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/-/" }
+      });
+      window.__osReady = true;
+    } catch(e) { window.__osError = e && e.message ? e.message : String(e); }
   });
 </script>
 </head>
@@ -304,8 +307,11 @@
   document.getElementById('navPlus').onclick=()=>document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
   document.getElementById('notifBtn').onclick=()=>{
     window.OneSignalDeferred.push(async function(OneSignal){
-      await OneSignal.Notifications.requestPermission();
-      alert(OneSignal.Notifications.permission?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+      try {
+        if(window.__osError) throw new Error(window.__osError);
+        await OneSignal.Notifications.requestPermission();
+        alert(OneSignal.Notifications.permission?'تم تفعيل الإشعارات ✅':'لم يتم تفعيل الإشعارات');
+      } catch(e) { alert('تعذّر التفعيل: '+(e && e.message ? e.message : e)); }
     });
   };
 </script>
