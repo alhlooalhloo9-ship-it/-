@@ -32,7 +32,12 @@ h2{font-size:20px;margin:18px 0 10px}
 .upd{text-align:center;color:#888;font-size:13px;margin-top:16px}
 .back{display:inline-block;margin-bottom:12px;font-size:16px}
 </style>
-</head>
+<style id="autoThemeCss">
+body.light-mode{background:#f8f9fa!important;color:#1f2937!important}
+body.light-mode .detail,body.light-mode .day,body.light-mode .row{background:#fff!important;border-color:#e5e7eb!important;color:#1f2937!important}
+body.light-mode .sub,body.light-mode .upd,body.light-mode .detail .k,body.light-mode .day .nm span{color:#4b5563!important}
+body.light-mode .row.active{background:#fff7d6!important}
+</style></head>
 <body>
 <a class="back" href="index.html">← رجوع لخدمات حارم</a>
 <header><h1>🌤️ الطقس في حارم</h1><div class="sub" id="dateLine"></div></header>
@@ -69,5 +74,5 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&cur
  upd.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'})+' · يتحدّث عند فتح الصفحة';
 }).catch(()=>{nowDesc.textContent='ما قدرنا نجيب الطقس، تأكد من الإنترنت وحدّث الصفحة';});
 </script>
-</body>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script></body>
 </html>

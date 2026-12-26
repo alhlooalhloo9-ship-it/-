@@ -173,7 +173,13 @@
         .close-admin { background: #dc2626; color: white; }
         @media (max-width: 550px) { .center-title { font-size: 0.9rem; white-space: normal; } .brand-right { font-size: 1rem; } }
     </style>
-</head>
+<style id="autoThemeCss">
+body.dark-mode{background:#121212!important;color:#f1f5f9!important}
+body.dark-mode .card,body.dark-mode .day-card,body.dark-mode table,body.dark-mode .pharmacy-card{background:#1e1e1e!important;color:#f1f5f9!important;border-color:#334155!important}
+body.dark-mode input,body.dark-mode select{background:#1e1e1e!important;color:#f1f5f9!important;border-color:#334155!important}
+body.dark-mode td,body.dark-mode th{border-color:#334155!important;color:#f1f5f9!important}
+body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;color:#e7f6ec!important}
+</style></head>
 <body>
     <div class="splash-screen" id="splashScreen"><div class="splash-content"><div class="splash-icon">💊🏥</div><div class="splash-title">مركز الحلو</div><div class="loading-spinner"></div></div></div>
 
@@ -487,5 +493,5 @@
         refreshUI();
         setTimeout(()=>{document.getElementById('splashScreen').style.display='none';},2300);
     </script>
-</body>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('dark-mode',h>=18||h<6)}a();setInterval(a,60000)})();</script></body>
 </html>

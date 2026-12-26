@@ -140,7 +140,10 @@
     btn.textContent = dark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
     localStorage.setItem('hub_dark_mode', dark ? '1' : '0');
   }
-  applyTheme(localStorage.getItem('hub_dark_mode') === '1');
+  // الوضع التلقائي: فاتح من 6 صباحاً إلى 6 مساءً، وداكن من 6 مساءً إلى 6 صباحاً
+  function autoDark(){ const hr=new Date().getHours(); return hr>=18||hr<6; }
+  function applyAuto(){ applyTheme(autoDark()); }
+  applyAuto(); setInterval(applyAuto,60000);
   btn.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark-mode')));
 
   // تثبيت تطبيق خدمات حارم كاملاً

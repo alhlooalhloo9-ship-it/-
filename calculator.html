@@ -48,7 +48,13 @@
   button.install{width:100%;padding:15px;border:none;border-radius:14px;background:#0f5132;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:12px;display:none}
   .installhint{text-align:center;font-size:13px;color:#5b6b61;line-height:1.8;margin:-4px 0 12px;display:none}
 </style>
-</head>
+<style id="autoThemeCss">
+body.dark-mode{background:#121212!important;color:#f1f5f9!important}
+body.dark-mode .card,body.dark-mode .day-card,body.dark-mode table,body.dark-mode .pharmacy-card{background:#1e1e1e!important;color:#f1f5f9!important;border-color:#334155!important}
+body.dark-mode input,body.dark-mode select{background:#1e1e1e!important;color:#f1f5f9!important;border-color:#334155!important}
+body.dark-mode td,body.dark-mode th{border-color:#334155!important;color:#f1f5f9!important}
+body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;color:#e7f6ec!important}
+</style></head>
 <body>
 <div class="wrap">
   <h1>حاسبة الصرف</h1>
@@ -335,5 +341,5 @@ document.querySelectorAll("input").forEach(el=>{
 });
 setInterval(()=>document.querySelectorAll("#syp,#try,#usd").forEach(fitField),300);
 </script>
-</body>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('dark-mode',h>=18||h<6)}a();setInterval(a,60000)})();</script></body>
 </html>
