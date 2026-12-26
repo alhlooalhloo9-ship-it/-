@@ -86,7 +86,7 @@ body.dark-mode input::placeholder{color:#94a3b8!important}
 <body>
 <div class="wrap">
   <h1>حاسبة الصرف</h1>
-  <div class="sub">بسعر صرف إدلب · سوري جديد · تركي · دولار</div>
+  <div class="sub">بسعر صرف إدلب · سوري جديد · دولار · تركي</div>
   <div class="card ratebox" id="idlibBanner" style="text-align:center;font-size:16px"></div>
 
 
@@ -97,12 +97,12 @@ body.dark-mode input::placeholder{color:#94a3b8!important}
       <div class="old" id="oldLira"></div>
     </div>
     <div class="field">
-      <label for="try">ليرة تركية</label>
-      <div class="row"><input id="try" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">₺</span></div>
-    </div>
-    <div class="field">
       <label for="usd">دولار أمريكي</label>
       <div class="row"><input id="usd" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">$</span></div>
+    </div>
+    <div class="field">
+      <label for="try">ليرة تركية</label>
+      <div class="row"><input id="try" type="number" inputmode="decimal" min="0" placeholder="0"><span class="sym">₺</span></div>
     </div>
     <div class="old" id="netNote" style="display:none">بخيار الصرّاف: العمولة محسوبة داخل السعر، فالحقول بتطابق بعضها بالاتجاهين (200 تركي = 500 سوري، و100 سوري = 40 تركي تقريباً).</div>
     <div class="net" id="netBox"></div>
