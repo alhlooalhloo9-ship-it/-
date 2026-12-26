@@ -1,1 +1,19 @@
-{"city":"إدلب","official":{"tryBuy":2.6,"trySell":2.63,"usdBuy":134,"usdSell":135},"source":"غولد ماستر GM تقريبياً (ليرتي +2)","try":{"buy":2.7,"sell":2.72},"updated":"26 كانون الأول 2026","usd":{"buy":141.5,"sell":142.5}}
+{
+  "city": "إدلب",
+  "source": "غولد ماستر GM تقريبياً (ليرتي +2)",
+  "updated": "26 كانون الأول 2026",
+  "usd": {
+    "buy": 143,
+    "sell": 144
+  },
+  "try": {
+    "buy": 2.73,
+    "sell": 2.75
+  },
+  "official": {
+    "tryBuy": 2.6,
+    "trySell": 2.63,
+    "usdBuy": 134,
+    "usdSell": 135
+  }
+}
