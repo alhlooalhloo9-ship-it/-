@@ -1,7 +1,7 @@
 (function(){
 var URL_='https://mqocqecocoyppevcugvef.supabase.co/rest/v1/stats_events';
 var KEY='sb_publishable_4bckjZSwEJXkbxr9VwbBYg_gziRgQem';
-var H={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+var H={'apikey':KEY,'Content-Type':'application/json'};
 var device=localStorage.getItem('stats_device');
 if(!device){device='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('stats_device',device);}
 function send(type){
