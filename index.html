@@ -228,10 +228,9 @@
       const buy=Math.round(gram21usd*d.usd.buy), sell=Math.round(gram21usd*d.usd.sell);
       gold=' &nbsp;&nbsp; 🥇 ذهب عيار 21: <span class="buy">شراء '+buy.toLocaleString('en-US')+'</span> · <span class="sell">مبيع '+sell.toLocaleString('en-US')+'</span>';
     }
-    const p=d.previous||{};
     document.getElementById('tickerText').innerHTML =
-      '💱 سعر الصرف في إدلب &nbsp; 🇺🇸 الدولار: <span class="buy">شراء '+d.usd.buy+'</span>'+chg(d.usd.buy,p.usd&&p.usd.buy)+' · <span class="sell">مبيع '+d.usd.sell+'</span>'+chg(d.usd.sell,p.usd&&p.usd.sell) +
-      ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span>'+chg(d.try.buy,p.try&&p.try.buy)+' · <span class="sell">مبيع '+d.try.sell+'</span>'+chg(d.try.sell,p.try&&p.try.sell) + gold +
+      '💱 سعر الصرف في إدلب &nbsp; 🇺🇸 الدولار: <span class="buy">شراء '+d.usd.buy+'</span> · <span class="sell">مبيع '+d.usd.sell+'</span>' +
+      ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span> · <span class="sell">مبيع '+d.try.sell+'</span>' + gold +
       ' &nbsp;&nbsp; ليرة سورية جديدة · '+(d.source||'')+' · آخر تحديث: '+(d.updated||'');
   }).catch(()=>{});
 
