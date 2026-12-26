@@ -109,7 +109,6 @@
     <button data-theme="dark">🌙 داكن</button>
   </div>
   <div class="lbl">التلقائي: فاتح 6 صباحاً – 6 مساءً، داكن 6 مساءً – 6 صباحاً</div>
-  <button class="item" id="closeDrawer">✖ إغلاق</button>
 </aside>
 <footer><p>مركز الحلو - حارم | يعمل بدون إنترنت</p></footer>
 
@@ -162,10 +161,11 @@
   document.querySelectorAll('.drawer .seg button').forEach(b=>b.addEventListener('click',()=>{themeMode=b.dataset.theme;localStorage.setItem('hub_theme_mode',themeMode);applyMode();}));
   const drawer=document.getElementById('drawer'),overlay=document.getElementById('overlay');
   function setDrawer(o){drawer.classList.toggle('open',o);overlay.classList.toggle('open',o);}
-  document.getElementById('menuBtn').addEventListener('click',()=>setDrawer(true));
-  document.getElementById('closeDrawer').addEventListener('click',()=>setDrawer(false));
-  overlay.addEventListener('click',()=>setDrawer(false));
-  document.getElementById('installBtn2').addEventListener('click',()=>{setDrawer(false);const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
+  // زر رجوع الجوال يغلق اللوحة الجانبية ويرجع للصفحة الرئيسية
+  document.getElementById('menuBtn').addEventListener('click',()=>{setDrawer(true);history.pushState({drawer:true},'');});
+  overlay.addEventListener('click',()=>history.back());
+  window.addEventListener('popstate',()=>setDrawer(false));
+  document.getElementById('installBtn2').addEventListener('click',()=>{history.back();const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
 
   // تثبيت تطبيق خدمات حارم كاملاً
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('app-sw.js').catch(()=>{}); }
