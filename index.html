@@ -236,7 +236,6 @@
   document.getElementById('installBtn2').addEventListener('click',()=>{history.back();const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
 
   // تثبيت تطبيق خدمات حارم كاملاً
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('app-sw.js').catch(()=>{}); }
   let deferredPrompt=null;
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(!standalone) document.getElementById('installHint').style.display='block';
