@@ -104,7 +104,7 @@ const FALLBACK = {
   idlib:    {usdBuy:142, usdSell:144, tryBuy:2.751, trySell:2.79, label:"سعر سوق إدلب"},
   updated: "25 كانون الأول 2026"
 };
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id) || {value:'',textContent:'',innerHTML:'',style:{},addEventListener(){},classList:{toggle(){},add(){},remove(){}}};
 const store = {
   get(k,d){ try{ const v=localStorage.getItem("sarf_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("sarf_"+k, JSON.stringify(v)); }catch(e){} }
