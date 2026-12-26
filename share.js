@@ -2,7 +2,7 @@
 var btn=document.createElement('button');
 btn.innerHTML='🔗 شارك معلومة الصفحة';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='position:fixed;left:8px;top:45%;z-index:9999;padding:10px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';
+btn.style.cssText='position:fixed;left:0;top:40%;z-index:99999;padding:12px 8px;border-radius:0 14px 14px 0;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:13px;font-weight:700;writing-mode:vertical-rl;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer';
 document.body.appendChild(btn);
 var APP='https://alhlooalhloo9-ship-it.github.io/-/';
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
