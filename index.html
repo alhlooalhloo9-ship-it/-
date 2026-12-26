@@ -62,34 +62,55 @@
   .rates .buy b { color:#198754; } .rates .sell b { color:#dc2626; }
   .rates .upd { margin-top:10px; font-size:.8rem; color:var(--muted); }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 26px; }
+
+  .menu-btn{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:6px 14px;font-size:1.2rem;cursor:pointer}
+  .ticker{background:#1a1a1a;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;border-bottom:2px solid var(--primary)}
+  .ticker-inner{display:inline-block;padding-right:100%;animation:tick 22s linear infinite;font-weight:700;font-size:.95rem}
+  .ticker .buy{color:#4ade80}.ticker .sell{color:#f87171}
+  @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(100%)}}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(300px,85vw);background:var(--surface);color:var(--text);z-index:50;transform:translateX(105%);transition:transform .3s;box-shadow:-6px 0 24px rgba(0,0,0,.3);padding:20px 16px;overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49;display:none}
+  .overlay.open{display:block}
+  .drawer h2{font-size:1.2rem;margin-bottom:16px}
+  .drawer .item{display:block;width:100%;text-align:right;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:10px;font-family:inherit}
+  .drawer .lbl{color:var(--muted);font-size:.85rem;margin:14px 0 8px;font-weight:700}
+  .drawer .seg{display:flex;gap:8px}
+  .drawer .seg button{flex:1;padding:11px 4px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-weight:700;cursor:pointer;font-family:inherit;font-size:.9rem}
+  .drawer .seg button.on{border-color:var(--primary);background:var(--primary);color:#121212}
 </style>
 </head>
 <body>
 <header>
-  <button class="theme-btn" id="themeBtn" type="button">🌙 الوضع الليلي</button>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="الإعدادات">☰</button>
   <h1>🏘️ مركز <span class="gold">الحلو</span></h1>
   <p>خدمات مدينة حارم في مكان واحد</p>
   <div class="clock-line"><span id="dateDisplay"></span> · <span id="clock">--:--:--</span></div>
 </header>
+<div class="ticker"><div class="ticker-inner" id="tickerText">💱 سعر الصرف في إدلب: عم نجيب الأسعار…</div></div>
 
 <main>
   <button id="installBtn" style="display:none;width:100%;padding:15px;border:none;border-radius:14px;background:#FFD700;color:#121212;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:14px">📲 ثبّت تطبيق خدمات حارم على جوالك</button>
-  <button id="shareBtn" style="width:100%;padding:14px;border:2px solid #FFD700;border-radius:14px;background:transparent;color:#FFD700;font-size:17px;font-weight:800;cursor:pointer;margin-bottom:14px">🔗 شارك التطبيق مع أهلك وأصحابك</button>
   <div id="installHint" style="display:none;text-align:center;font-size:13px;color:#aaa;line-height:1.8;margin:-6px 0 14px">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
-  <section class="rates" id="ratesBox">
-    <h2>💱 سعر الصرف في إدلب اليوم</h2>
-    <div class="cols">
-      <div class="cur"><div class="name">🇺🇸 الدولار $</div>
-        <div class="bs"><span class="buy">شراء<b id="usdBuy">…</b></span><span class="sell">مبيع<b id="usdSell">…</b></span></div></div>
-      <div class="cur"><div class="name">🇹🇷 التركي ₺</div>
-        <div class="bs"><span class="buy">شراء<b id="tryBuy">…</b></span><span class="sell">مبيع<b id="trySell">…</b></span></div></div>
-    </div>
-    <div class="upd" id="ratesUpdated">ليرة سورية جديدة · يتحدّث تلقائياً</div>
-  </section>
   <h2 style="text-align:center;margin:18px 0 12px;font-size:24px">🏠 خدمات حارم</h2>
   <div class="grid" id="servicesGrid"></div>
 </main>
 
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <h2>⚙️ الإعدادات</h2>
+  <button class="item" id="shareBtn">🔗 مشاركة التطبيق</button>
+  <button class="item" id="installBtn2">📲 تثبيت التطبيق على الجوال</button>
+  <div class="lbl">الوضع الفاتح / الداكن</div>
+  <div class="seg">
+    <button data-theme="auto">تلقائي</button>
+    <button data-theme="light">☀️ فاتح</button>
+    <button data-theme="dark">🌙 داكن</button>
+  </div>
+  <div class="lbl">التلقائي: فاتح 6 صباحاً – 6 مساءً، داكن 6 مساءً – 6 صباحاً</div>
+  <button class="item" id="closeDrawer">✖ إغلاق</button>
+</aside>
 <footer><p>مركز الحلو - حارم | يعمل بدون إنترنت</p></footer>
 
 <script>
@@ -112,17 +133,13 @@
     grid.appendChild(a);
   });
 
-  // سعر الصرف (يتحدّث تلقائياً من rates.json)
+  // شريط سعر الصرف المتحرك
   fetch('rates.json', { cache:'no-store' }).then(r => r.json()).then(d => {
-    document.getElementById('usdBuy').textContent = d.usd.buy;
-    document.getElementById('usdSell').textContent = d.usd.sell;
-    document.getElementById('tryBuy').textContent = d.try.buy;
-    document.getElementById('trySell').textContent = d.try.sell;
-    document.getElementById('ratesUpdated').textContent =
-      'ليرة سورية جديدة · المصدر: ' + (d.source || 'إدلب') + ' · آخر تحديث: ' + d.updated;
-  }).catch(() => {
-    document.getElementById('ratesUpdated').textContent = 'تعذّر تحميل السعر الآن';
-  });
+    document.getElementById('tickerText').innerHTML =
+      '💱 سعر الصرف في إدلب &nbsp; 🇺🇸 الدولار: <span class="buy">شراء '+d.usd.buy+'</span> · <span class="sell">مبيع '+d.usd.sell+'</span>' +
+      ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span> · <span class="sell">مبيع '+d.try.sell+'</span>' +
+      ' &nbsp;&nbsp; ليرة سورية جديدة · '+(d.source||'')+' · آخر تحديث: '+(d.updated||'');
+  }).catch(()=>{});
 
   // الساعة والتاريخ
   function tick() {
@@ -133,18 +150,22 @@
   }
   tick(); setInterval(tick, 1000);
 
-  // الوضع الليلي
-  const btn = document.getElementById('themeBtn');
-  function applyTheme(dark) {
-    document.body.classList.toggle('dark-mode', dark);
-    btn.textContent = dark ? '☀️ الوضع النهاري' : '🌙 الوضع الليلي';
-    localStorage.setItem('hub_dark_mode', dark ? '1' : '0');
+  // الإعدادات: الوضع تلقائي/فاتح/داكن
+  let themeMode=localStorage.getItem('hub_theme_mode')||'auto';
+  function applyTheme(dark){document.body.classList.toggle('dark-mode',dark);}
+  function autoDark(){const hr=new Date().getHours();return hr>=18||hr<6;}
+  function applyMode(){
+    applyTheme(themeMode==='dark'||(themeMode==='auto'&&autoDark()));
+    document.querySelectorAll('.drawer .seg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===themeMode));
   }
-  // الوضع التلقائي: فاتح من 6 صباحاً إلى 6 مساءً، وداكن من 6 مساءً إلى 6 صباحاً
-  function autoDark(){ const hr=new Date().getHours(); return hr>=18||hr<6; }
-  function applyAuto(){ applyTheme(autoDark()); }
-  applyAuto(); setInterval(applyAuto,60000);
-  btn.addEventListener('click', () => applyTheme(!document.body.classList.contains('dark-mode')));
+  applyMode(); setInterval(applyMode,60000);
+  document.querySelectorAll('.drawer .seg button').forEach(b=>b.addEventListener('click',()=>{themeMode=b.dataset.theme;localStorage.setItem('hub_theme_mode',themeMode);applyMode();}));
+  const drawer=document.getElementById('drawer'),overlay=document.getElementById('overlay');
+  function setDrawer(o){drawer.classList.toggle('open',o);overlay.classList.toggle('open',o);}
+  document.getElementById('menuBtn').addEventListener('click',()=>setDrawer(true));
+  document.getElementById('closeDrawer').addEventListener('click',()=>setDrawer(false));
+  overlay.addEventListener('click',()=>setDrawer(false));
+  document.getElementById('installBtn2').addEventListener('click',()=>{setDrawer(false);const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
 
   // تثبيت تطبيق خدمات حارم كاملاً
   if('serviceWorker' in navigator){ navigator.serviceWorker.register('app-sw.js').catch(()=>{}); }
