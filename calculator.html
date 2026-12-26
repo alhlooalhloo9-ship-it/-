@@ -274,7 +274,7 @@ async function loadSiteRates(){
       rates = {
         official:{usdBuy:d.official.usdBuy,usdSell:d.official.usdSell,tryBuy:d.official.tryBuy,trySell:d.official.trySell,label:"سعر مصرف سورية المركزي الرسمي"},
         idlib:{usdBuy:d.usd.buy,usdSell:d.usd.sell,tryBuy:d.try.buy,trySell:d.try.sell,label:"سعر سوق إدلب"},
-        updated:d.updated
+        updated:d.updated+(d.updated_time?" · الساعة "+d.updated_time:"")
       };
       store.set("rates_2026_12_25", rates);
       render(); showBanner();

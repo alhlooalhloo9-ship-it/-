@@ -18,6 +18,7 @@ data={
  "city":"إدلب",
  "source":"غولد ماستر GM تقريبياً (ليرتي +2)",
  "updated":f"{now.day} {months[now.month-1]} {now.year}",
+ "updated_time":now.strftime("%H:%M"),
  "usd":{"buy":round(usd_buy+2,2),"sell":round(usd_sell+2,2)},
  "try":{"buy":round(try_buy,2),"sell":round(try_sell,2)},
  "official":old.get("official",{"usdBuy":134,"usdSell":135,"tryBuy":2.6,"trySell":2.63})
