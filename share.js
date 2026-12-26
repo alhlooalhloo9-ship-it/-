@@ -8,8 +8,8 @@ btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var
  var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
  if(!nav){
   nav=document.createElement('div');
-  nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(20,20,30,.96);border-top:1px solid rgba(255,255,255,.12);font-size:12px';
-  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML=icon+'<br>'+label;a.style.cssText='color:#cbd5e1;text-decoration:none;text-align:center;min-width:56px;line-height:1.5';return a;}
+  nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML=icon+'<br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;min-width:56px;line-height:1.5';return a;}
   nav.appendChild(item('🏠','الرئيسية','index.html'));
   nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
   var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:11px;line-height:1.4';
@@ -18,7 +18,7 @@ btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var
   nav.appendChild(item('♡','المفضلة','index.html'));
   nav.appendChild(item('👤','حسابي','index.html'));
   document.body.appendChild(nav);
-  document.body.style.paddingBottom='96px';
+  document.body.style.paddingBottom='112px';
  }else{
   var center=nav.querySelector('button,a');
   var buttons=nav.querySelectorAll('button,a');
