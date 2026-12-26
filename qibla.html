@@ -30,6 +30,10 @@ svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-or
 .status{text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:28px;color:#fbbf24}
 .status.ok{color:#4ade80}
 .live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc}
+.sensor-diag{text-align:center;font-size:15px;font-weight:700;margin:0 0 8px;color:#c3cedd;line-height:1.7}
+.sensor-help ol{margin:6px 22px 10px 0;line-height:2}
+.btn-chrome{display:block;text-align:center;background:#1d4ed8;color:#fff!important;margin:10px 0 8px}
+.sensor-help .plain-link{display:block;text-align:center;font-weight:800;color:#fde68a;text-decoration:underline;margin:4px 0 2px}
 .approx{text-align:center;font-size:15px;font-weight:700;color:#fbbf24;margin:0 0 8px;line-height:1.7}
 .sensor-help{background:#3b0764;border:2px solid #a855f7;border-radius:14px;padding:16px;line-height:1.9;font-size:16px;margin:0 0 14px;color:#f5f3ff}
 .sensor-help b{color:#fde68a}
@@ -64,6 +68,8 @@ body.light-mode .needle-head{fill:#b45309;stroke:#fff}
 body.light-mode .status{color:#92400e}
 body.light-mode .status.ok{color:#15803d}
 body.light-mode .live-heading{color:#075985}
+body.light-mode .sensor-diag{color:#374151}
+body.light-mode .sensor-help .plain-link{color:#92400e}
 body.light-mode .approx{color:#92400e}
 body.light-mode .sensor-help{background:#f5f3ff;color:#2e1065}
 body.light-mode .sensor-help b{color:#92400e}
@@ -92,9 +98,18 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
 </div>
 <div class="status" id="status">البوصلة عم تشتغل تلقائياً… دوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
 <div class="live-heading" id="liveHeading">اتجاه جوالك الآن: —°</div>
+<div class="sensor-diag" id="sensorDiag">تشخيص الحساس: الإذن: لم يُطلب بعد · قراءات الاتجاه: لسا لا</div>
 <div class="approx" id="approxNote" style="display:none">⚠️ حساس جوالك عم يعطي اتجاهاً تقريبياً، فالاتجاه المعروض تقريبي ويحتاج معايرة بحركة شكل 8 بعيداً عن المعادن.</div>
 <button class="btn btn-main" id="compassBtn" type="button" style="display:none">🧭 اضغط هنا لتفعيل البوصلة</button>
-<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟</b><br>اسمح بحساسات الحركة لهذا الموقع من إعدادات المتصفح (إعدادات الموقع ← حساسات الحركة)، أو افتح رابط التطبيق بمتصفح <b>كروم</b> بدل المتصفح الداخلي، وبعدها اضغط زر «اضغط هنا لتفعيل البوصلة». وإذا ما اشتغلت، استخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
+<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟ جرّب هيك:</b>
+<ol>
+<li>افتح البوصلة بمتصفح <b>كروم</b> (الزر تحت بيفتحها فيه مباشرة).</li>
+<li>بكروم: كبس ⋮ ← <b>إعدادات</b> ← <b>إعدادات الموقع</b> ← <b>حساسات الحركة</b> ← <b>سماح</b>.</li>
+<li>ارجع لصفحة البوصلة واكبس زر «🧭 اضغط هنا لتفعيل البوصلة» ودوّر جوالك وهو أفقي.</li>
+</ol>
+<a class="btn btn-chrome" id="chromeBtn" href="intent://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=6#Intent;scheme=https;package=com.android.chrome;end">🌐 فتح البوصلة في كروم</a>
+<a class="plain-link" href="https://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=6">إذا ما فتح زر كروم، افتح الرابط العادي من هنا</a>
+وإذا ضلّت واقفة، ابعت صورة شاشة فيها سطر «تشخيص الحساس» فوق حتى نعرف السبب بالضبط. وبانتظار هيك فيك تستخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
 <section class="info">
   <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
   <div class="ang" id="angVal">168°</div>
@@ -201,7 +216,17 @@ const compassBtn=document.getElementById('compassBtn');
 const liveHeadingEl=document.getElementById('liveHeading');
 const approxNote=document.getElementById('approxNote');
 const sensorHelp=document.getElementById('sensorHelp');
+const sensorDiag=document.getElementById('sensorDiag');
+const chromeBtn=document.getElementById('chromeBtn');
 let sensorTimer=null,permissionAttempted=false;
+// تشخيص صريح يظهر للمستخدم حتى نعرف من صورة الشاشة ليش الحساس واقف
+let permState='لم يُطلب بعد',readingsArrived=false;
+function updateDiag(){
+  sensorDiag.textContent='تشخيص الحساس: الإذن: '+permState+' · قراءات الاتجاه: '+(readingsArrived?'نعم، عم توصل ✅':'لسا لا');
+}
+// زر فتح كروم (intent) لأندرويد فقط، وبيظهر مع صندوق المساعدة عند الحاجة بس
+if(chromeBtn)chromeBtn.style.display=(typeof navigator!=='undefined'&&/Android/i.test(navigator.userAgent||''))?'block':'none';
+updateDiag();
 function screenAngle(){
   if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
   return window.orientation||0;
@@ -212,6 +237,7 @@ function applyHeading(h,rank){
   if(rank>sourceRank)sourceRank=rank;
   h=(h+360)%360;
   heading=h;
+  if(!readingsArrived){readingsArrived=true;updateDiag();}
   targetHeading=h; // حلقة requestAnimationFrame بتحرّك القرص نحو هالهدف بسلاسة
   compassBtn.style.display='none';
   sensorHelp.style.display='none';
@@ -324,6 +350,7 @@ async function enableCompass(){
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const res=await DeviceOrientationEvent.requestPermission();
+      permState=(res==='granted')?'مسموح':'مرفوض';updateDiag();
       if(res!=='granted'){
         statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
         compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
@@ -334,12 +361,16 @@ async function enableCompass(){
       }
     }
   }catch(err){
+    permState='خطأ';updateDiag();
     statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
     compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
     compassBtn.disabled=false;
     compassBtn.style.display='block';
     sensorHelp.style.display='block';
     return;
+  }
+  if(typeof DeviceOrientationEvent==='undefined'||typeof DeviceOrientationEvent.requestPermission!=='function'){
+    permState='غير مطلوب بهالمتصفح';updateDiag();
   }
   compassBtn.style.display='none';
   startListening();
