@@ -1,9 +1,31 @@
 (function(){
 var btn=document.createElement('button');
-btn.innerHTML='🔗 شارك معلومة الصفحة';
+btn.innerHTML='🔗';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='position:fixed;left:0;top:40%;z-index:99999;padding:12px 8px;border-radius:0 14px 14px 0;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:13px;font-weight:700;writing-mode:vertical-rl;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer';
-document.body.appendChild(btn);
+btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-28px;flex:none';
+(function(){
+ var page=location.pathname.split('/').pop()||'index.html';
+ var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
+ if(!nav){
+  nav=document.createElement('div');
+  nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(20,20,30,.96);border-top:1px solid rgba(255,255,255,.12);font-size:12px';
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML=icon+'<br>'+label;a.style.cssText='color:#cbd5e1;text-decoration:none;text-align:center;min-width:56px;line-height:1.5';return a;}
+  nav.appendChild(item('🏠','الرئيسية','index.html'));
+  nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
+  var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:11px;line-height:1.4';
+  wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='شارك معلومة الصفحة';wrap.appendChild(cap);
+  nav.appendChild(wrap);
+  nav.appendChild(item('♡','المفضلة','index.html'));
+  nav.appendChild(item('👤','حسابي','index.html'));
+  document.body.appendChild(nav);
+  document.body.style.paddingBottom='96px';
+ }else{
+  var center=nav.querySelector('button,a');
+  var buttons=nav.querySelectorAll('button,a');
+  var mid=buttons[Math.floor(buttons.length/2)];
+  if(mid){mid.replaceWith(btn);}
+ }
+})();
 var APP='https://alhlooalhloo9-ship-it.github.io/-/';
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function stamp(){var d=new Date();return d.toLocaleDateString('ar-SY')+' · '+d.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});}
@@ -69,6 +91,6 @@ btn.onclick=async function(){
    alert('انحفظت الصورة واننسخ النص ✅');
   }
  }catch(e){}
- btn.innerHTML='🔗 شارك معلومة الصفحة';
+ btn.innerHTML='🔗';
 };
 })();
