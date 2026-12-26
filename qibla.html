@@ -28,6 +28,10 @@ svg.dial{display:block;width:100%;height:auto}
 .kaaba{font-size:34px;text-anchor:middle;dominant-baseline:central}
 .status{text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:28px;color:#fbbf24}
 .status.ok{color:#4ade80}
+.live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc}
+.approx{text-align:center;font-size:15px;font-weight:700;color:#fbbf24;margin:0 0 8px;line-height:1.7}
+.sensor-help{background:#3b0764;border:2px solid #a855f7;border-radius:14px;padding:16px;line-height:1.9;font-size:16px;margin:0 0 14px;color:#f5f3ff}
+.sensor-help b{color:#fde68a}
 .info{background:linear-gradient(160deg,#14532d,#0b3520);border:1px solid #1f6b3d;border-radius:20px;padding:20px;text-align:center;margin:14px 0}
 .info .lbl{color:#bbf7d0;font-size:16px}
 .info .ang{font-size:44px;font-weight:800;color:#FFD700;direction:ltr;line-height:1.2}
@@ -56,6 +60,10 @@ body.light-mode .card-lbl.north{fill:#b91c1c}
 body.light-mode .needle{stroke:#b45309}
 body.light-mode .status{color:#92400e}
 body.light-mode .status.ok{color:#15803d}
+body.light-mode .live-heading{color:#075985}
+body.light-mode .approx{color:#92400e}
+body.light-mode .sensor-help{background:#f5f3ff;color:#2e1065}
+body.light-mode .sensor-help b{color:#92400e}
 body.light-mode .note{background:#fff;border-color:#e5e7eb;color:#1f2937}
 body.light-mode .note b{color:#92400e}
 body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
@@ -79,6 +87,9 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
   </svg>
 </div>
 <div class="status" id="status">البوصلة عم تشتغل تلقائياً… دوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
+<div class="live-heading" id="liveHeading">اتجاه جوالك الآن: —°</div>
+<div class="approx" id="approxNote" style="display:none">⚠️ حساس جوالك عم يعطي اتجاهاً تقريبياً، فالاتجاه المعروض تقريبي ويحتاج معايرة بحركة شكل 8 بعيداً عن المعادن.</div>
+<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟</b><br>اسمح بحساسات الحركة لهذا الموقع من إعدادات المتصفح (إعدادات الموقع ← حساسات الحركة)، أو افتح رابط التطبيق بمتصفح <b>كروم</b> بدل المتصفح الداخلي، وبعدها اضغط زر «إعادة محاولة تفعيل البوصلة». وإذا ما اشتغلت، استخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
 <section class="info">
   <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
   <div class="ang" id="angVal">168°</div>
@@ -175,30 +186,34 @@ function refresh(){
 refresh();
 
 // ===== حساس اتجاه الجوال =====
-let heading=null,smooth=null,listening=false;
+// مصادر الحساس بالأولوية: 1=نسبي (alpha فقط) 2=مطلق/webkit 3=Generic Sensor
+// إذا وصل مصدر أعلى أولوية منجاهل الأدنى حتى ما يتنازعوا على القرص.
+let heading=null,smooth=null,listening=false,sourceRank=0,genericSensor=null;
+const compassBtn=document.getElementById('compassBtn');
+const liveHeadingEl=document.getElementById('liveHeading');
+const approxNote=document.getElementById('approxNote');
+const sensorHelp=document.getElementById('sensorHelp');
+let sensorTimer=null;
 function screenAngle(){
   if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
   return window.orientation||0;
 }
-function onOrient(e){
-  let h=null;
-  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){
-    h=e.webkitCompassHeading;
-  }else if(e.absolute&&typeof e.alpha==='number'&&e.alpha!==null){
-    h=360-e.alpha;
-  }else if(typeof e.alpha==='number'&&e.alpha!==null&&e.type==='deviceorientationabsolute'){
-    h=360-e.alpha;
-  }
-  if(h===null)return;
-  h=(h+screenAngle()+360)%360;
-  if(heading===null)compassBtn.style.display='none';
+function applyHeading(h,rank){
+  if(typeof h!=='number'||isNaN(h))return;
+  if(rank<sourceRank)return; // مصدر أدنى من الحالي: تجاهل
+  if(rank>sourceRank){sourceRank=rank;smooth=null;} // تبديل مصدر: صفّر التنعيم حتى ما يقفز
+  h=(h+360)%360;
   heading=h;
+  compassBtn.style.display='none';
+  sensorHelp.style.display='none';
+  approxNote.style.display=(sourceRank===1)?'block':'none';
+  clearTimeout(sensorTimer);
   if(smooth===null)smooth=h;
-  // تنعيم دائري حتى ما يقفز القرص
   let diff=((h-smooth+540)%360)-180;
-  smooth=(smooth+diff*0.18+360)%360;
+  smooth=(smooth+diff*0.25+360)%360;
   dialRot=-smooth;
   drawDial();
+  liveHeadingEl.textContent='اتجاه جوالك الآن: '+Math.round(smooth)+'°';
   let dev=((qibla-smooth+540)%360)-180;
   if(Math.abs(dev)<=3){
     statusEl.textContent='✅ أنت باتجاه القبلة الآن، أعلى جوالك نحو الكعبة 🕋';
@@ -208,30 +223,63 @@ function onOrient(e){
     statusEl.textContent='دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
   }
 }
-const compassBtn=document.getElementById('compassBtn');
-let sensorTimer=null;
+function onOrient(e){
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){
+    applyHeading(e.webkitCompassHeading,2); // آيفون: اتجاه مطلق جاهز من الشمال
+    return;
+  }
+  if(typeof e.alpha!=='number'||e.alpha===null||isNaN(e.alpha))return;
+  const isAbs=(e.type==='deviceorientationabsolute'||e.absolute===true);
+  // alpha تنقص باتجاه عقارب الساعة، فالاتجاه من الشمال = 360-alpha
+  // النسبي (rank 1) بيحرّك القرص كاحتياط إذا ما وصل مطلق أبداً
+  applyHeading(360-e.alpha+screenAngle(),isAbs?2:1);
+}
+function startGenericSensor(){
+  // مصدر إضافي: AbsoluteOrientationSensor إن توفر، وأخطاؤه بصمت
+  try{
+    if(typeof AbsoluteOrientationSensor==='undefined')return;
+    if(genericSensor){try{genericSensor.start();}catch(_){}return;}
+    const sensor=new AbsoluteOrientationSensor({frequency:30});
+    sensor.addEventListener('reading',()=>{
+      const q=sensor.quaternion;
+      if(!q||q.length<4)return;
+      const x=q[0],y=q[1],z=q[2],w=q[3];
+      // متجه أعلى الجوال (0,1,0) بإحداثيات الأرض (شرق، شمال):
+      // شرق=2(xy-zw) ، شمال=1-2(x²+z²) ، والاتجاه من الشمال باتجاه عقارب الساعة=atan2(شرق،شمال)
+      const east=2*(x*y-z*w),north=1-2*(x*x+z*z);
+      const h=Math.atan2(east,north)*180/Math.PI;
+      applyHeading(h+screenAngle(),3);
+    });
+    sensor.addEventListener('error',()=>{/* بصمت: منضل على أحداث الاتجاه */});
+    genericSensor=sensor;
+    sensor.start();
+  }catch(_){/* غير مدعوم أو ممنوع: أحداث الاتجاه بتكفي */}
+}
+function armSensorTimer(){
+  clearTimeout(sensorTimer);
+  sensorTimer=setTimeout(()=>{
+    if(heading===null){
+      statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك بعد. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8 بعيداً عن المعادن.';
+      compassBtn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
+      compassBtn.disabled=false;
+      compassBtn.style.display='block';
+      sensorHelp.style.display='block';
+    }
+  },3000);
+}
 function startListening(){
   if(!listening){
     window.addEventListener('deviceorientationabsolute',onOrient,true);
     window.addEventListener('deviceorientation',onOrient,true);
     listening=true;
   }
-  compassBtn.style.display='none';
+  startGenericSensor();
   if(heading===null){
     statusEl.textContent='البوصلة عم تشتغل تلقائياً… امسك الجوال أفقي مسطّح ودوّره ببطء حتى تصير الكعبة 🕋 عند السهم الأصفر فوق';
+    armSensorTimer();
   }
-  clearTimeout(sensorTimer);
-  sensorTimer=setTimeout(()=>{
-    if(heading===null){
-      statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8 بعيداً عن المعادن.';
-      compassBtn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
-      compassBtn.disabled=false;
-      compassBtn.style.display='block';
-    }
-  },5000);
 }
 function showFallbackBtn(){
-  // يظهر فقط إذا تعذّر التشغيل التلقائي (مثل آيفون اللي بيطلب ضغطة لطلب إذن الحساس)
   compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
   compassBtn.disabled=false;
   compassBtn.style.display='block';
@@ -242,26 +290,27 @@ async function enableCompass(){
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const res=await DeviceOrientationEvent.requestPermission();
       if(res!=='granted'){
-        statusEl.textContent='ما انعطى إذن الحساس. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+        statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
         compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
         compassBtn.disabled=false;
         compassBtn.style.display='block';
+        sensorHelp.style.display='block';
         return;
       }
     }
     startListening();
   }catch(err){
-    showFallbackBtn();
+    // طلب الإذن التلقائي فشل (آيفون بيطلب ضغطة): ابدأ الاستماع واعرض الزر احتياطياً
+    startListening();
+    if(heading===null)showFallbackBtn();
   }
 }
 compassBtn.addEventListener('click',enableCompass);
 // ===== تشغيل تلقائي فور فتح الصفحة، بدون ضغط زر =====
 (function autoStartCompass(){
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    // آيفون/سفاري: جرّب تلقائياً أولاً، وإذا طلب ضغطة بيظهر الزر كحل احتياطي
     enableCompass();
   }else{
-    // أندرويد/كروم وغيرها: ابدأ الاستماع مباشرة
     startListening();
   }
 })();
