@@ -1,4 +1,4 @@
-const CACHE='khadamat-harem-v2';
+const CACHE='khadamat-harem-v3';
 const FILES=['./','index.html','pharmacy.html','calculator.html','weather.html','prayer.html','qibla.html','share.js','stats.js','app.webmanifest','app-icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

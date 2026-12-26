@@ -78,7 +78,7 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
     <circle class="hub" cx="180" cy="180" r="12"/>
   </svg>
 </div>
-<div class="status" id="status">اضغط «تفعيل البوصلة» ودوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
+<div class="status" id="status">البوصلة عم تشتغل تلقائياً… دوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
 <section class="info">
   <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
   <div class="ang" id="angVal">168°</div>
@@ -86,13 +86,13 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
   <div class="dist" id="distVal">المسافة إلى مكة المكرمة تقريباً 1,674 كم</div>
 </section>
 <div class="btns">
-  <button class="btn btn-main" id="compassBtn" type="button">🧭 تفعيل البوصلة</button>
+  <button class="btn btn-main" id="compassBtn" type="button" style="display:none">🧭 اضغط لتفعيل البوصلة</button>
   <button class="btn btn-sec" id="locBtn" type="button">📍 استخدم موقعي الحالي</button>
   <button class="btn btn-sec" id="resetBtn" type="button" style="display:none">↩️ الرجوع لحساب حارم</button>
 </div>
 <div class="note">
   <b>كيف تستخدمها؟</b><br>
-  1) اضغط «تفعيل البوصلة» واسمح بالحساس إذا طلب الجوال إذن.<br>
+  1) البوصلة بتتحرك تلقائياً أول ما تفتح الصفحة. إذا ظهر زر «اضغط لتفعيل البوصلة» (ببعض الجوالات) اضغطو واسمح بالحساس إذا طلب الجوال إذن.<br>
   2) امسك الجوال بشكل أفقي مسطّح ودوّره ببطء حتى تصير علامة الكعبة 🕋 عند السهم الأصفر أعلى القرص، هيك بيكون أعلى جوالك باتجاه القبلة تماماً.<br>
   3) إذا ما اشتغل الحساس: وجّه أعلى الجوال نحو الشمال، ثم انحرف بمقدار زاوية القبلة المعروضة فوق باتجاه عقارب الساعة (نحو الشرق).<br>
   <b>معايرة:</b> إذا حسيت الاتجاه مو دقيق، حرّك الجوال بالهواء على شكل رقم 8 كم مرة، وابتعد عن المعادن والمغناطيس وأغطية الجوال المغناطيسية.
@@ -191,6 +191,7 @@ function onOrient(e){
   }
   if(h===null)return;
   h=(h+screenAngle()+360)%360;
+  if(heading===null)compassBtn.style.display='none';
   heading=h;
   if(smooth===null)smooth=h;
   // تنعيم دائري حتى ما يقفز القرص
@@ -207,36 +208,63 @@ function onOrient(e){
     statusEl.textContent='دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
   }
 }
+const compassBtn=document.getElementById('compassBtn');
+let sensorTimer=null;
+function startListening(){
+  if(!listening){
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    listening=true;
+  }
+  compassBtn.style.display='none';
+  if(heading===null){
+    statusEl.textContent='البوصلة عم تشتغل تلقائياً… امسك الجوال أفقي مسطّح ودوّره ببطء حتى تصير الكعبة 🕋 عند السهم الأصفر فوق';
+  }
+  clearTimeout(sensorTimer);
+  sensorTimer=setTimeout(()=>{
+    if(heading===null){
+      statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8 بعيداً عن المعادن.';
+      compassBtn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
+      compassBtn.disabled=false;
+      compassBtn.style.display='block';
+    }
+  },5000);
+}
+function showFallbackBtn(){
+  // يظهر فقط إذا تعذّر التشغيل التلقائي (مثل آيفون اللي بيطلب ضغطة لطلب إذن الحساس)
+  compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
+  compassBtn.disabled=false;
+  compassBtn.style.display='block';
+  statusEl.textContent='اضغط «تفعيل البوصلة» واسمح بالحساس، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
+}
 async function enableCompass(){
-  const btn=document.getElementById('compassBtn');
   try{
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       const res=await DeviceOrientationEvent.requestPermission();
       if(res!=='granted'){
         statusEl.textContent='ما انعطى إذن الحساس. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+        compassBtn.textContent='🧭 اضغط لتفعيل البوصلة';
+        compassBtn.disabled=false;
+        compassBtn.style.display='block';
         return;
       }
     }
-    if(!listening){
-      window.addEventListener('deviceorientationabsolute',onOrient,true);
-      window.addEventListener('deviceorientation',onOrient,true);
-      listening=true;
-    }
-    btn.textContent='🧭 البوصلة شغالة، دوّر جوالك ببطء';
-    btn.disabled=true;
-    statusEl.textContent='عم نستنى إشارة الحساس… امسك الجوال أفقي ودوّره ببطء';
-    setTimeout(()=>{
-      if(heading===null){
-        statusEl.textContent='ما وصلت إشارة من حساس الاتجاه بجوالك. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة (نحو الشرق)، وجرّب معايرة شكل 8.';
-        btn.textContent='🧭 إعادة محاولة تفعيل البوصلة';
-        btn.disabled=false;
-      }
-    },4000);
+    startListening();
   }catch(err){
-    statusEl.textContent='تعذّر تفعيل الحساس. القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+    showFallbackBtn();
   }
 }
-document.getElementById('compassBtn').addEventListener('click',enableCompass);
+compassBtn.addEventListener('click',enableCompass);
+// ===== تشغيل تلقائي فور فتح الصفحة، بدون ضغط زر =====
+(function autoStartCompass(){
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    // آيفون/سفاري: جرّب تلقائياً أولاً، وإذا طلب ضغطة بيظهر الزر كحل احتياطي
+    enableCompass();
+  }else{
+    // أندرويد/كروم وغيرها: ابدأ الاستماع مباشرة
+    startListening();
+  }
+})();
 
 // ===== موقع المستخدم (اختياري، ما بينحفظ ولا بينبعت) =====
 document.getElementById('locBtn').addEventListener('click',()=>{
@@ -246,7 +274,7 @@ document.getElementById('locBtn').addEventListener('click',()=>{
     origin={lat:pos.coords.latitude,lon:pos.coords.longitude,name:'موقعك الحالي'};
     document.getElementById('resetBtn').style.display='block';
     refresh();
-    statusEl.textContent='تم الحساب من موقعك الحالي ✅ فعّل البوصلة ودوّر جوالك حتى تصير الكعبة عند السهم.';
+    statusEl.textContent='تم الحساب من موقعك الحالي ✅ دوّر جوالك حتى تصير الكعبة عند السهم.';
   },()=>{
     statusEl.textContent='ما قدرنا نحدد موقعك أو رفضت الإذن، وضل الحساب على حارم متل ما هو.';
   },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
