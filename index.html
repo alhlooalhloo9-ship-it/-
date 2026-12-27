@@ -410,7 +410,7 @@ header{padding:10px 14px 2px!important}
   })();
   fetch('rates.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
     const p=d.previous||{};
-    document.getElementById('info-calculator').innerHTML='الدولار شراء '+d.usd.buy+chg(d.usd.buy,p.usd&&p.usd.buy)+' · مبيع '+d.usd.sell+chg(d.usd.sell,p.usd&&p.usd.sell)+'<span class="sub">التركي شراء '+d.try.buy+chg(d.try.buy,p.try&&p.try.buy)+' · مبيع '+d.try.sell+chg(d.try.sell,p.try&&p.try.sell)+'</span>';
+    document.getElementById('info-calculator').innerHTML='💵 '+d.usd.buy+' / '+d.usd.sell+'<span class="sub">₺ '+d.try.buy+' / '+d.try.sell+'</span>';
   }).catch(()=>{});
   const WICON={0:'☀️ صافي',1:'🌤️ غائم جزئياً',2:'⛅ غائم جزئياً',3:'☁️ غائم',45:'🌫️ ضباب',48:'🌫️ ضباب',51:'🌦️ رذاذ',53:'🌦️ رذاذ',55:'🌦️ رذاذ',61:'🌧️ مطر خفيف',63:'🌧️ مطر',65:'🌧️ مطر غزير',71:'🌨️ ثلج',73:'🌨️ ثلج',75:'❄️ ثلج',80:'🌦️ زخات مطر',81:'🌧️ زخات مطر',82:'⛈️ زخات غزيرة',95:'⛈️ عاصفة رعدية'};
   fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDamascus&forecast_days=1')
