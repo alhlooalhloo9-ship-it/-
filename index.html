@@ -176,6 +176,19 @@ footer{color:#94a3b8!important}
 .card .title{font-size:1.05rem!important;color:#f8fafc!important;min-height:1.5em}
 .card .desc{display:none!important}
 .card .info{margin-top:auto!important;width:100%!important;box-sizing:border-box!important;background:rgba(10,17,40,.55)!important;border:1px solid rgba(212,175,55,.3)!important;border-radius:14px!important;padding:8px 6px!important;font-size:.88rem!important;min-height:3.2em;display:flex!important;flex-direction:column!important;justify-content:center!important}
+
+.grid{grid-template-columns:repeat(6,1fr)!important;gap:12px!important}
+.grid .card:nth-child(-n+3){grid-column:span 2!important}
+.grid .card:nth-child(n+4){grid-column:span 3!important}
+.card{animation:cardIn .6s ease both}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}
+.card:nth-child(4){animation-delay:.24s}.card:nth-child(5){animation-delay:.32s}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.card .icon{width:84px!important;height:84px!important;font-size:2.6rem!important;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.card:active{transform:scale(.96)!important}
+.hero{animation:cardIn .7s ease both}
+.ticker-inner{animation:tickerMove 18s linear infinite}
 </style>
 </head>
 <body>
