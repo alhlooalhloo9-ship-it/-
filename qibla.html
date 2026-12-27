@@ -51,6 +51,8 @@ svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-or
 .note{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:16px;line-height:1.9;font-size:16px}
 .note b{color:#fbbf24}
 .upd{text-align:center;color:#b6c2d2;font-size:13px;margin-top:16px;line-height:1.8}
+.flat-note{background:#451a03;border:2px solid #f59e0b;border-radius:14px;padding:14px 16px;text-align:center;font-size:18px;font-weight:800;line-height:1.8;color:#fef3c7;margin:0 0 14px}
+.flat-note small{display:block;font-size:15px;font-weight:700;color:#fde68a}
 </style>
 <style id="autoThemeCss">
 body.light-mode{background:#f8f9fa!important;color:#1f2937!important}
@@ -76,11 +78,14 @@ body.light-mode .sensor-help b{color:#92400e}
 body.light-mode .note{background:#fff;border-color:#e5e7eb;color:#1f2937}
 body.light-mode .note b{color:#92400e}
 body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
+body.light-mode .flat-note{background:#fffbeb;border-color:#d97706;color:#78350f}
+body.light-mode .flat-note small{color:#92400e}
 </style></head>
 <body>
 <a class="back" href="index.html">← رجوع لخدمات حارم</a>
 <header><h1>🧭 بوصلة القبلة</h1><div class="sub" id="fromLine">اتجاه القبلة من حارم</div></header>
 <main>
+<div class="flat-note" role="alert">📱 ضع الجهاز على الأرض بشكل مسطّح ومستوٍ<small>حتى تحدد البوصلة الاتجاه الصحيح، وابتعد عن المعادن والمغناطيس</small></div>
 <div class="compass-wrap">
   <div class="pointer"></div>
   <svg class="dial" viewBox="0 0 360 360" role="img" aria-label="قرص بوصلة يدل على اتجاه القبلة">
@@ -107,8 +112,8 @@ body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
 <li>بكروم: كبس ⋮ ← <b>إعدادات</b> ← <b>إعدادات الموقع</b> ← <b>حساسات الحركة</b> ← <b>سماح</b>.</li>
 <li>ارجع لصفحة البوصلة واكبس زر «🧭 اضغط هنا لتفعيل البوصلة» ودوّر جوالك وهو أفقي.</li>
 </ol>
-<a class="btn btn-chrome" id="chromeBtn" href="intent://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=6#Intent;scheme=https;package=com.android.chrome;end">🌐 فتح البوصلة في كروم</a>
-<a class="plain-link" href="https://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=6">إذا ما فتح زر كروم، افتح الرابط العادي من هنا</a>
+<a class="btn btn-chrome" id="chromeBtn" href="intent://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=7#Intent;scheme=https;package=com.android.chrome;end">🌐 فتح البوصلة في كروم</a>
+<a class="plain-link" href="https://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=7">إذا ما فتح زر كروم، افتح الرابط العادي من هنا</a>
 وإذا ضلّت واقفة، ابعت صورة شاشة فيها سطر «تشخيص الحساس» فوق حتى نعرف السبب بالضبط. وبانتظار هيك فيك تستخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
 <section class="info">
   <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
