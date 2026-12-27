@@ -286,6 +286,28 @@ header{background:transparent!important}
 .card .info .sub{color:#52706a!important}
 .card .title{color:#134e4a!important}
 </style>
+<style id="darkfix">
+body.dark-mode{background:linear-gradient(180deg,#0c1a1a,#122626)!important;color:#e6fff8!important}
+body.dark-mode .brand h1{color:#f0c987!important}
+body.dark-mode .brand p{color:#a7c4bc!important}
+body.dark-mode .clock-line{color:#5eead4!important}
+body.dark-mode .loc{background:#173030!important;border-color:#2a4a4a!important;color:#e6fff8!important}
+body.dark-mode .searchbar{background:#173030!important;border-color:#2a4a4a!important}
+body.dark-mode .searchbar input{color:#e6fff8!important}
+body.dark-mode .grid .card{background:#173030!important;border-color:#2a4a4a!important}
+body.dark-mode .card .title{color:#e6fff8!important}
+body.dark-mode .card .info{color:#ccfbf1!important}
+body.dark-mode .card .info .sub{color:#8fb8ad!important}
+body.dark-mode .bottom-nav{background:#0c1a1a!important;border-top-color:#2a4a4a!important}
+body.dark-mode .bottom-nav a,body.dark-mode .bottom-nav button{color:#a7c4bc!important}
+body.dark-mode .bottom-nav .on{color:#5eead4!important}
+body.dark-mode .drawer{background:#122626!important;color:#e6fff8!important}
+body.dark-mode .drawer .item{background:#173030!important;border-color:#2a4a4a!important;color:#e6fff8!important}
+body.dark-mode footer{color:#8fb8ad!important}
+body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!important;color:#e6fff8!important}
+.ticker-inner{animation:tick3 40s linear infinite!important}
+@keyframes tick3{from{transform:translateX(0)}to{transform:translateX(50%)}}
+</style>
 </head>
 <body>
 <header>
@@ -372,10 +394,11 @@ header{background:transparent!important}
       const buy=Math.round(gram21usd*d.usd.buy), sell=Math.round(gram21usd*d.usd.sell);
       gold=' &nbsp;&nbsp; 🥇 ذهب عيار 21: <span class="buy">شراء '+buy.toLocaleString('en-US')+'</span> · <span class="sell">مبيع '+sell.toLocaleString('en-US')+'</span>';
     }
-    document.getElementById('tickerText').innerHTML =
+    var _tt=document.getElementById('tickerText');_tt.innerHTML =
       '💱 سعر الصرف في إدلب &nbsp; 🇺🇸 الدولار: <span class="buy">شراء '+d.usd.buy+'</span> · <span class="sell">مبيع '+d.usd.sell+'</span>' +
       ' &nbsp;&nbsp; 🇹🇷 التركي: <span class="buy">شراء '+d.try.buy+'</span> · <span class="sell">مبيع '+d.try.sell+'</span>' + gold +
       ' &nbsp;&nbsp; ليرة سورية جديدة · '+(d.source||'')+' · آخر تحديث: '+(d.updated||'');
+    _tt.innerHTML+=_tt.innerHTML;
   }).catch(()=>{});
 
   // الساعة والتاريخ
