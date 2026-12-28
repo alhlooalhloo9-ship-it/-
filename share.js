@@ -1,3 +1,21 @@
+// عند الخروج من التطبيق والعودة إليه: الرجوع للصفحة الرئيسية دائماً
+(function(){
+  var path=location.pathname;
+  var isHome=/\/$/.test(path)||/index\.html$/.test(path);
+  try{
+    if(isHome){sessionStorage.setItem('harem_in_app','1');localStorage.removeItem('harem_left_at');}
+    else{
+      if(!sessionStorage.getItem('harem_in_app')){location.replace('./index.html');return;}
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden){localStorage.setItem('harem_left_at',String(Date.now()));}
+        else{
+          var left=Number(localStorage.getItem('harem_left_at')||0);
+          if(left&&Date.now()-left>2000){localStorage.removeItem('harem_left_at');location.replace('./index.html');}
+        }
+      });
+    }
+  }catch(e){}
+})();
 (function(){
 var btn=document.createElement('button');
 btn.innerHTML='🔗';
