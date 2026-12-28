@@ -13,7 +13,8 @@ header{text-align:center;padding:10px 0 18px}
 h1{font-size:28px}
 .sub{color:#bbb;margin-top:4px}
 .now{background:linear-gradient(160deg,#1d3a5f,#12263f);border:1px solid #2c4a6e;border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
-.now .icon{font-size:72px;line-height:1}
+.now .icon{font-size:72px;line-height:1;display:inline-block;animation:weatherFloat 2.6s ease-in-out infinite}
+@keyframes weatherFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
 .now .temp{font-size:56px;font-weight:800}
 .now .desc{font-size:20px;color:#cfe3ff}
 .details{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
@@ -32,14 +33,16 @@ h2{font-size:20px;margin:18px 0 10px}
 .upd{text-align:center;color:#b6c2d2;font-size:13px;margin-top:16px}
 .back{display:inline-block;margin-bottom:12px;font-size:16px}
 
-.bulletin{background:#1e1e1e;border:1px solid #2c4a6e;border-radius:16px;padding:16px;margin-bottom:12px;white-space:pre-line;line-height:1.9;font-size:16px}
-.bulletin .bdate{color:#8ab4f8;font-size:13px;margin-bottom:8px}
+.bulletin{background:#1e1e1e;color:#ffffff;border:1px solid #2c4a6e;border-radius:16px;padding:16px;margin-bottom:12px;white-space:pre-line;line-height:1.9;font-size:16px}
+.bulletin .bdate{color:#bfdbfe;font-size:13px;margin-bottom:8px}
 .src-links{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
-.src-links a{background:#1d3a5f;border:1px solid #2c4a6e;border-radius:999px;padding:9px 16px;font-size:15px}
+.src-links a{color:#ffffff;background:#1d3a5f;border:1px solid #2c4a6e;border-radius:999px;padding:9px 16px;font-size:15px}
 </style>
 <style id="autoThemeCss">
 body.light-mode{background:#f8f9fa!important;color:#1f2937!important}
 body.light-mode .detail,body.light-mode .day,body.light-mode .row,body.light-mode .bulletin{background:#fff!important;border-color:#e5e7eb!important;color:#1f2937!important}
+body.light-mode .bulletin .bdate{color:#1d4ed8!important}
+body.light-mode .src-links a{color:#ffffff!important}
 body.light-mode .sub,body.light-mode .upd,body.light-mode .detail .k,body.light-mode .day .nm span{color:#4b5563!important}
 body.light-mode .row.active{background:#fff7d6!important}
 body.light-mode a{color:#92400e!important}
@@ -57,11 +60,11 @@ body{padding-bottom:110px}
 <div class="detail"><div class="v" id="wind">…</div><div class="k">الرياح كم/ساعة</div></div>
 <div class="detail"><div class="v" id="rain">…</div><div class="k">احتمال المطر اليوم</div></div>
 </section>
+<h2>📅 الأيام الجاية</h2>
+<section class="days" id="days"></section>
 <h2>🔴 نشرة الراصد الجوي علاء الدين الإسماعيل</h2>
 <div class="src-links"><a href="https://t.me/abuGaeth81" target="_blank" rel="noopener">قناته على تيليغرام</a><a href="https://www.facebook.com/share/15aZ1usv7n/" target="_blank" rel="noopener">صفحته على فيسبوك</a></div>
 <section id="bulletins"><div class="bulletin">عم نجيب آخر نشراته…</div></section>
-<h2>📅 الأيام الجاية</h2>
-<section class="days" id="days"></section>
 <div class="upd" id="upd"></div>
 </main>
 <script>
@@ -86,14 +89,28 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&cur
  upd.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'})+' · يتحدّث عند فتح الصفحة';
 }).catch(()=>{nowDesc.textContent='ما قدرنا نجيب الطقس، تأكد من الإنترنت وحدّث الصفحة';});
 fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Damascus'});
+ let posts=d.posts.filter(post=>new Date(post.date).toLocaleDateString('en-CA',{timeZone:'Asia/Damascus'})===today);
+ if(!posts.length&&d.posts.length)posts=[d.posts[0]];
  const box=document.getElementById('bulletins');box.innerHTML='';
- d.posts.forEach(post=>{
+ posts.forEach(post=>{
   const el=document.createElement('div');el.className='bulletin';
   const dt=new Date(post.date);
   el.innerHTML='<div class="bdate">'+dt.toLocaleDateString('ar-SY',{weekday:'long',day:'numeric',month:'long'})+' · '+dt.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'})+'</div>';
   el.appendChild(document.createTextNode(post.text));
   box.appendChild(el);
  });
+ // أيقونة البنر الأساسي حسب توقع علاء الدين الإسماعيل
+ if(posts.length){
+  const t=posts[0].text;let ic=null,ds=null;
+  if(/ثلج|ثلوج/.test(t)){ic='❄️';ds='ثلج متوقع';}
+  else if(/مطر|أمطار|هطول|زخات|سيول/.test(t)){ic='🌧️';ds='مطر متوقع';}
+  else if(/صقيع|برد|بارد/.test(t)){ic='🥶';ds='برد وصقيع';}
+  else if(/رياح|عاصف/.test(t)){ic='💨';ds='رياح نشطة';}
+  else if(/مشمس|شمس|صحو/.test(t)){ic='☀️';ds='مشمس';}
+  else if(/غائم|غيوم|سحب/.test(t)){ic='☁️';ds='غائم';}
+  if(ic){nowIcon.textContent=ic;nowDesc.textContent=ds+' · حسب علاء الدين الإسماعيل';}
+ }
 }).catch(()=>{document.getElementById('bulletins').innerHTML='<div class="bulletin">ما قدرنا نجيب النشرة هلق، افتح قناته من الرابط فوق.</div>';});
 </script>
 <script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=8"></script><script src="stats.js?v=3"></script></body>
