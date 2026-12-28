@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5132">
-<title>حاسبة الصرف</title>
+<title>أسعار الدولار</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="حاسبة الصرف">
+<meta name="apple-mobile-web-app-title" content="أسعار الدولار">
 <link rel="icon" type="image/svg+xml" href="calculator-icon.svg">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -86,7 +86,7 @@ body.dark-mode input::placeholder{color:#cbd5e1!important;opacity:1}
 </style></head>
 <body>
 <div class="wrap">
-  <h1>حاسبة الصرف</h1>
+  <h1>أسعار الدولار</h1>
   <div class="sub">بسعر صرف إدلب · سوري جديد · دولار · تركي</div>
   <div class="card ratebox" id="idlibBanner" style="text-align:center;font-size:16px"></div>
 
@@ -258,7 +258,7 @@ $("gotSyp").addEventListener("input", derive);
 // Live fetch via SYPNow API if user provided a free key; graceful fallback otherwise.
 async function refreshRates(manual){
   const key = store.get("apiKey","");
-  if(!key){ if(manual) alert("ما في مفتاح SYPNow محفوظ، فالحاسبة عم تشتغل بآخر أسعار معروفة ("+rates.updated+"). فيك تجيب مفتاح مجاني من sypnow.com وتحطه بالإعدادات."); return; }
+  if(!key){ if(manual) alert("ما في مفتاح SYPNow محفوظ، فالصفحة عم تشتغل بآخر أسعار معروفة ("+rates.updated+"). فيك تجيب مفتاح مجاني من sypnow.com وتحطه بالإعدادات."); return; }
   try{
     const get = async type=>{
       const res = await fetch(`https://sypnow.com/api/v1/rates/latest?type=${type}&pairs=USD_SYP,TRY_SYP`, {headers:{"X-API-Key":key}});
@@ -277,7 +277,7 @@ async function refreshRates(manual){
       store.set("rates_2026_12_25",rates); render();
       if(manual) alert("تحدّثت الأسعار من SYPNow.");
     }
-  }catch(e){ if(manual) alert("ما قدرت حدّث الأسعار هلأ، عم تشتغل الحاسبة بآخر أسعار محفوظة."); }
+  }catch(e){ if(manual) alert("ما قدرت حدّث الأسعار هلأ، عم تشتغل الصفحة بآخر أسعار محفوظة."); }
 }
 $("refreshBtn").addEventListener("click", ()=>refreshRates(true));
 function chgChip(cur, prev){

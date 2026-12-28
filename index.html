@@ -355,7 +355,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
   // لإضافة خدمة جديدة: انسخ سطراً من الأسطر التالية وعدّل الأيقونة والعنوان والوصف والرابط
   const services = [
     { id:"pharmacy", icon:"💊", title:"الصيدليات المناوبة", desc:"جدول مناوبات صيدليات حارم وصيدلية اليوم", href:"pharmacy.html" },
-    { id:"calculator", icon:"🧮", title:"الحاسبة", desc:"احسب السعر بسعر صرف إدلب: سوري وتركي ودولار", href:"calculator.html" },
+    { id:"calculator", icon:"💵", title:"أسعار الدولار", desc:"احسب السعر بسعر صرف إدلب: سوري وتركي ودولار", href:"calculator.html" },
     { id:"weather", icon:"🌤️", title:"الطقس في حارم", desc:"حرارة اليوم والأيام الجاية واحتمال المطر", href:"weather.html" },
     { id:"prayer", icon:"🕌", title:"مواقيت الصلاة", desc:"مواقيت الصلاة في حارم مع عدّاد للصلاة الجاية", href:"prayer.html" },
     { id:"qibla", icon:"🧭", title:"البوصلة", desc:"بوصلة اتجاه القبلة من حارم مع حساس الجوال", href:"qibla.html?v=7" },
@@ -437,7 +437,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
   window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';document.getElementById('installHint').style.display='none';});
 
   document.getElementById('shareBtn').addEventListener('click',async()=>{
-    const data={title:'خدمات حارم | مركز الحلو',text:'تطبيق خدمات حارم: الصيدليات المناوبة، حاسبة سعر الصرف بسعر إدلب، والطقس في حارم. افتح الرابط وثبّته على جوالك 👇',url:'https://alhlooalhloo9-ship-it.github.io/-/'};
+    const data={title:'خدمات حارم | مركز الحلو',text:'تطبيق خدمات حارم: الصيدليات المناوبة، أسعار الدولار بسعر إدلب، والطقس في حارم. افتح الرابط وثبّته على جوالك 👇',url:'https://alhlooalhloo9-ship-it.github.io/-/'};
     if(navigator.share){try{await navigator.share(data)}catch(e){}}
     else{try{await navigator.clipboard.writeText(data.text+'\n'+data.url);alert('تم نسخ الرابط، الصقه وين ما بدك ✅')}catch(e){prompt('انسخ الرابط:',data.url)}}
   });

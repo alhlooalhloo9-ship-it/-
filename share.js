@@ -62,7 +62,7 @@ async function info(){
    if(m){var sch=JSON.parse(m[1]);var e=sch[today()];
     if(e)return {title:'💊 الصيدلية المناوبة اليوم في حارم',lines:[e[0],e[1]||'','المناوبة حتى الساعة 12 ليلاً']};}
   }catch(e){}
-  return {title:'🏠 خدمات حارم',lines:['الصيدليات المناوبة · حاسبة الصرف','الطقس · مواقيت الصلاة']};
+  return {title:'🏠 خدمات حارم',lines:['الصيدليات المناوبة · أسعار الدولار','الطقس · مواقيت الصلاة']};
  }
  if(page.indexOf('weather')>-1){
   var w=await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FDamascus')).json();
