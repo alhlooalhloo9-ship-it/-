@@ -12,11 +12,11 @@ a{color:#FFD700;text-decoration:none}
 header{text-align:center;padding:10px 0 18px}
 h1{font-size:28px}
 .sub{color:#bbb;margin-top:4px}
-.now{background:linear-gradient(160deg,#1d3a5f,#12263f);border:1px solid #2c4a6e;border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
+.now{color:#ffffff;background:linear-gradient(160deg,#1d3a5f,#12263f);border:1px solid #2c4a6e;border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
 .now .icon{font-size:72px;line-height:1;display:inline-block;animation:weatherFloat 2.6s ease-in-out infinite}
 @keyframes weatherFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
-.now .temp{font-size:56px;font-weight:800}
-.now .desc{font-size:20px;color:#cfe3ff}
+.now .temp{font-size:56px;font-weight:800;color:#ffffff}
+.now .desc{font-size:20px;color:#e0f2fe;font-weight:700}
 .details{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 .detail{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
 .detail .v{font-size:22px;font-weight:700}
@@ -76,6 +76,7 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&cur
 .then(r=>r.json()).then(d=>{
  const c=d.current;let [ic,ds]=info(c.weather_code);
  if((c.precipitation||0)>0||(c.rain||0)>0){ic='🌧️';ds=(c.precipitation>=2?'مطر غزير الآن':c.precipitation>=0.5?'مطر الآن':'مطر خفيف الآن');}
+ if(window.__forecastIcon){ic=window.__forecastIcon;ds=window.__forecastDesc;}
  nowIcon.textContent=ic;nowTemp.textContent=Math.round(c.temperature_2m)+'°';nowDesc.textContent=ds;
  feels.textContent=Math.round(c.apparent_temperature)+'°';hum.textContent=c.relative_humidity_2m+'%';
  wind.textContent=Math.round(c.wind_speed_10m);rain.textContent=(d.daily.precipitation_probability_max[0]??0)+'%';
@@ -109,7 +110,7 @@ fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   else if(/رياح|عاصف/.test(t)){ic='💨';ds='رياح نشطة';}
   else if(/مشمس|شمس|صحو/.test(t)){ic='☀️';ds='مشمس';}
   else if(/غائم|غيوم|سحب/.test(t)){ic='☁️';ds='غائم';}
-  if(ic){nowIcon.textContent=ic;nowDesc.textContent=ds+' · حسب علاء الدين الإسماعيل';}
+  if(ic){window.__forecastIcon=ic;window.__forecastDesc=ds+' · حسب علاء الدين الإسماعيل';nowIcon.textContent=ic;nowDesc.textContent=window.__forecastDesc;}
  }
 }).catch(()=>{document.getElementById('bulletins').innerHTML='<div class="bulletin">ما قدرنا نجيب النشرة هلق، افتح قناته من الرابط فوق.</div>';});
 </script>
