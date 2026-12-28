@@ -110,7 +110,9 @@ fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   else if(/رياح|عاصف/.test(t)){ic='💨';ds='رياح نشطة';}
   else if(/مشمس|شمس|صحو/.test(t)){ic='☀️';ds='مشمس';}
   else if(/غائم|غيوم|سحب/.test(t)){ic='☁️';ds='غائم';}
-  if(ic){window.__forecastIcon=ic;window.__forecastDesc=ds+' · حسب علاء الدين الإسماعيل';nowIcon.textContent=ic;nowDesc.textContent=window.__forecastDesc;}
+  const ageH=(Date.now()-new Date(posts[0].date))/3600000;
+ if(ic&&ageH<=24){window.__forecastIcon=ic;window.__forecastDesc=ds+' · حسب علاء الدين الإسماعيل';nowIcon.textContent=ic;nowDesc.textContent=window.__forecastDesc;}
+ // إذا النشرة أقدم من يوم، الأيقونة من الأرصاد العامة حتى لا تبقى عالقة على حالة قديمة
  }
 }).catch(()=>{document.getElementById('bulletins').innerHTML='<div class="bulletin">ما قدرنا نجيب النشرة هلق، افتح قناته من الرابط فوق.</div>';});
 </script>
