@@ -185,7 +185,16 @@ body.dark-mode input,body.dark-mode select{background:#1e1e1e!important;color:#f
 body.dark-mode td{border-color:#334155!important;color:#f1f5f9!important}
 body.dark-mode thead th{border-color:#b45309!important;color:#1a1200!important;background:#FFD700!important}
 body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;color:#e7f6ec!important}
-</style></head>
+</style><style id="contrastGuard">
+/* قاعدة ثابتة: النص فوق أي بانر ملوّن غامق أبيض دائماً بالفاتح والداكن */
+.next,.now,.ticker{color:#fff!important}
+.next .nm,.now .temp,.now .desc{color:#fff!important}
+.next .lbl{color:#bbf7d0!important}
+.next .cd{color:#FFD700!important}
+.hero{color:#fff!important}
+.hero p{color:#fef9c3!important}
+</style>
+</head>
 <body>
     <div class="splash-screen" id="splashScreen"><div class="splash-content"><div class="splash-icon">💊🏥</div><div class="splash-title">مركز الحلو</div><div class="loading-spinner"></div></div></div>
 

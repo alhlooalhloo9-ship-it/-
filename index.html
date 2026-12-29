@@ -308,6 +308,15 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
 .ticker-inner{animation:tick3 24s linear infinite!important}
 @keyframes tick3{from{transform:translateX(0)}to{transform:translateX(50%)}}
 </style>
+<style id="contrastGuard">
+/* قاعدة ثابتة: النص فوق أي بانر ملوّن غامق أبيض دائماً بالفاتح والداكن */
+.next,.now,.ticker{color:#fff!important}
+.next .nm,.now .temp,.now .desc{color:#fff!important}
+.next .lbl{color:#bbf7d0!important}
+.next .cd{color:#FFD700!important}
+.hero{color:#fff!important}
+.hero p{color:#fef9c3!important}
+</style>
 </head>
 <body>
 <header>

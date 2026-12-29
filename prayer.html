@@ -30,7 +30,16 @@ body.light-mode .sub,body.light-mode .upd,body.light-mode .detail .k,body.light-
 body.light-mode .row.active{background:#fff7d6!important}
 body.light-mode a{color:#92400e!important}
 body{padding-bottom:110px}
-</style></head>
+</style><style id="contrastGuard">
+/* قاعدة ثابتة: النص فوق أي بانر ملوّن غامق أبيض دائماً بالفاتح والداكن */
+.next,.now,.ticker{color:#fff!important}
+.next .nm,.now .temp,.now .desc{color:#fff!important}
+.next .lbl{color:#bbf7d0!important}
+.next .cd{color:#FFD700!important}
+.hero{color:#fff!important}
+.hero p{color:#fef9c3!important}
+</style>
+</head>
 <body>
 <a class="back" href="index.html">← رجوع لخدمات حارم</a>
 <header><h1>🕌 مواقيت الصلاة في حارم</h1><div class="sub" id="dateLine"></div></header>
