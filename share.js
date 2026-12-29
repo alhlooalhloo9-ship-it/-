@@ -1,3 +1,7 @@
+// حجم الخط المختار من الإعدادات يطبق على كل الصفحات
+(function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1;
+function a(){document.documentElement.style.fontSize=(16*v)+'px';if(document.body)document.body.style.zoom=v;}
+a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 // عند الخروج من التطبيق والعودة إليه: الرجوع للصفحة الرئيسية دائماً
 (function(){
   var path=location.pathname;
