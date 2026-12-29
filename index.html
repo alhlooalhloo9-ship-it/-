@@ -539,9 +539,14 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
  function show(){pop.style.display='flex';}
  function hide(){pop.style.display='none';localStorage.setItem('install_pop_dismissed',Date.now());}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
- setTimeout(show,2000);
+ setTimeout(show,preview?1500:6000);
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){document.getElementById('installPopBtn').textContent='اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»';setTimeout(show,1200);}
- document.getElementById('installPopBtn').onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;hide();}else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){hide();}else{this.textContent='من قائمة المتصفح ⋮ اختر «تثبيت التطبيق»';}};
+ document.getElementById('installPopBtn').onclick=async function(){
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)){hide();return;}
+ if(!deferred){this.textContent='لحظة... عم نجهّز التثبيت';for(var i=0;i<20&&!deferred;i++){await new Promise(function(r){setTimeout(r,500);});}}
+ if(deferred){deferred.prompt();var ch=await deferred.userChoice;deferred=null;if(ch&&ch.outcome==='accepted'){hide();}else{this.textContent='تثبيت التطبيق';}}
+ else{this.textContent='من قائمة المتصفح ⋮ اختر «تثبيت التطبيق»';}
+};
  document.getElementById('installPopLater').onclick=hide;
  pop.addEventListener('click',function(e){if(e.target===pop)hide();});
 })();
