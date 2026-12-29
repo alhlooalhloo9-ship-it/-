@@ -37,6 +37,16 @@ btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var
   nav.appendChild(item('👤','حسابي','index.html'));
   document.body.appendChild(nav);
   document.body.style.paddingBottom='112px';
+  // ألوان البنر السفلي تتكيف تلقائياً مع الوضع الفاتح/الداكن حتى لا تتضارب
+  function navTheme(){
+   var h=new Date().getHours();
+   var light=document.body.classList.contains('light-mode')||(h>=6&&h<18);
+   nav.style.background=light?'#ffffff':'#17171f';
+   nav.style.borderTop=light?'1px solid #e5e7eb':'1px solid rgba(255,255,255,.18)';
+   nav.querySelectorAll('a').forEach(function(a){a.style.setProperty('color',light?'#1f2937':'#f1f5f9','important');});
+   wrap.style.color=light?'#4b5563':'#c4b5fd';
+  }
+  navTheme();setInterval(navTheme,60000);
  }else{
   var center=nav.querySelector('button,a');
   var buttons=nav.querySelectorAll('button,a');
