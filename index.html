@@ -533,7 +533,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
  var pop=document.getElementById('installPop'),deferred=null;
  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
  var dismissed=+localStorage.getItem('install_pop_dismissed')||0;
- if(Date.now()-dismissed<7*24*3600*1000)return;
+ if(Date.now()-dismissed<48*3600*1000)return;
  function show(){pop.style.display='flex';}
  function hide(){pop.style.display='none';localStorage.setItem('install_pop_dismissed',Date.now());}
  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
