@@ -535,9 +535,10 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
  if(Date.now()-dismissed<7*24*3600*1000)return;
  function show(){pop.style.display='flex';}
  function hide(){pop.style.display='none';localStorage.setItem('install_pop_dismissed',Date.now());}
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;setTimeout(show,1200);});
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+ setTimeout(show,2000);
  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){document.getElementById('installPopBtn').textContent='اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»';setTimeout(show,1200);}
- document.getElementById('installPopBtn').onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}hide();};
+ document.getElementById('installPopBtn').onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;hide();}else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){hide();}else{alert('من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');hide();}};
  document.getElementById('installPopLater').onclick=hide;
  pop.addEventListener('click',function(e){if(e.target===pop)hide();});
 })();
