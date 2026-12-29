@@ -9,7 +9,7 @@ function send(type){
 }
 var today=new Date().toISOString().slice(0,10);
 if(localStorage.getItem('stats_visit_day')!==today){send('visit');localStorage.setItem('stats_visit_day',today);}
-send('online');setInterval(function(){send('online');},30000);
+send('online');setInterval(function(){if(!document.hidden)send('online');},60000);
 window.addEventListener('appinstalled',function(){send('install');});
 var page=location.pathname.split('/').pop();
 if(page===''||page==='index.html'){
@@ -29,6 +29,6 @@ if(page===''||page==='index.html'){
    document.getElementById('statsLine').textContent='👥 زاروا الموقع: '+count(visits)+' · 📲 ثبّتوا التطبيق: '+count(installs);
   }catch(e){document.getElementById('statsLine').textContent='👥 زاروا الموقع: '+count(visits)+' · 📲 ثبّتوا التطبيق: '+count(installs);}
  }
- load();setInterval(load,30000);
+ load();setInterval(function(){if(!document.hidden)load();},60000);
 }
 })();
