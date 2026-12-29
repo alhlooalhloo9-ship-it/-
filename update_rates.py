@@ -61,7 +61,7 @@ def build_data(old, usd_buy, usd_sell, try_buy, try_sell, now):
     }
     return {
         "city": "إدلب",
-        "source": "غولد ماستر GM تقريبياً (ليرتي +2)",
+        "source": "ليرتي – سوق إدلب",
         "updated": updated,
         "updated_time": updated_time,
         "usd": new_rates['usd'],
@@ -73,8 +73,8 @@ def build_data(old, usd_buy, usd_sell, try_buy, try_sell, now):
 
 
 def main():
-    home = fetch('https://liraty.com/')
-    m = re.search(r'"usd":\{"sell":([0-9.]+),"buy":([0-9.]+)', home)
+    usd_page = fetch('https://liraty.com/currency/usd/idlib')
+    m = re.search(r'مبيع ([0-9.]+) وشراء ([0-9.]+)', usd_page)
     usd_sell, usd_buy = float(m.group(1)), float(m.group(2))
     try_page = fetch('https://liraty.com/currency/try/idlib')
     m2 = re.search(r'مبيع ([0-9.]+) وشراء ([0-9.]+)', try_page)

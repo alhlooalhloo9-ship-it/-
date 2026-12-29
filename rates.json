@@ -1,11 +1,11 @@
 {
   "city": "إدلب",
-  "source": "غولد ماستر GM تقريبياً (ليرتي +2)",
+  "source": "ليرتي – سوق إدلب",
   "updated": "29 كانون الأول 2026",
-  "updated_time": "05:48",
+  "updated_time": "06:50",
   "usd": {
-    "buy": 143.5,
-    "sell": 144.5
+    "buy": 141.5,
+    "sell": 142.5
   },
   "try": {
     "buy": 2.74,
@@ -13,20 +13,20 @@
   },
   "previous": {
     "usd": {
-      "buy": 143,
-      "sell": 144
+      "buy": 143.5,
+      "sell": 144.5
     },
     "try": {
-      "buy": 2.73,
-      "sell": 2.75
+      "buy": 2.74,
+      "sell": 2.76
     },
-    "updated": "28 كانون الأول 2026",
-    "updated_time": "15:25"
+    "updated": "29 كانون الأول 2026",
+    "updated_time": "05:48"
   },
   "official": {
     "tryBuy": 2.6,
     "trySell": 2.63,
-    "usdBuy": 134,
-    "usdSell": 135
+    "usdBuy": 137.5,
+    "usdSell": 138.5
   }
 }
