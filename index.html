@@ -530,7 +530,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
 </div>
 <script>
 (function(){
- if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(function(){});}
  var pop=document.getElementById('installPop'),deferred=null;
  var preview=new URLSearchParams(location.search).get('preview')==='install';
  if(!preview&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone))return;
