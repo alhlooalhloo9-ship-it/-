@@ -17,6 +17,12 @@ h1{font-size:28px}
 @keyframes weatherFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
 .now .temp{font-size:56px;font-weight:800;color:#ffffff}
 .now .desc{font-size:20px;color:#e0f2fe;font-weight:700}
+.now .phase{font-size:52px;margin-inline-start:10px;vertical-align:top}
+.now .phase-label{font-size:15px;color:#bfdbfe;margin-top:6px;font-weight:700}
+.now.phase-day{background:linear-gradient(160deg,#2563eb,#0ea5e9);border-color:#38bdf8}
+.now.phase-sunrise{background:linear-gradient(160deg,#7c2d12,#f59e0b);border-color:#fbbf24}
+.now.phase-sunset{background:linear-gradient(160deg,#581c87,#ea580c);border-color:#fb923c}
+.now.phase-night{background:linear-gradient(160deg,#0f172a,#1e293b);border-color:#334155}
 .details{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 .detail{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
 .detail .v{font-size:22px;font-weight:700}
@@ -53,7 +59,7 @@ body{padding-bottom:110px}
 <a class="back" href="index.html">← رجوع لخدمات حارم</a>
 <header><h1>🌤️ الطقس في حارم</h1><div class="sub" id="dateLine"></div></header>
 <main>
-<section class="now"><div class="icon" id="nowIcon">⏳</div><div class="temp" id="nowTemp">…</div><div class="desc" id="nowDesc">عم نجيب الطقس…</div></section>
+<section class="now" id="nowBanner"><div class="icon" id="nowIcon">⏳</div><div class="icon phase" id="phaseIcon" title=""></div><div class="temp" id="nowTemp">…</div><div class="desc" id="nowDesc">عم نجيب الطقس…</div><div class="phase-label" id="phaseLabel"></div></section>
 <section class="details">
 <div class="detail"><div class="v" id="feels">…</div><div class="k">الإحساس بالحرارة</div></div>
 <div class="detail"><div class="v" id="hum">…</div><div class="k">الرطوبة</div></div>
@@ -73,9 +79,34 @@ const W={0:['☀️','صافي'],1:['🌤️','غائم جزئياً'],2:['⛅',
 const info=c=>W[c]||['🌡️','—'];
 const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 document.getElementById('dateLine').textContent=new Date().toLocaleDateString('ar-SY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,rain&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FDamascus&forecast_days=7')
+
+// أيقونة وقت اليوم بجانب أيقونة الطقس: شروق/نهار/غروب/ليل حسب شروق الشمس وغروبها في حارم
+function setPhase(sunrise,sunset){
+ const now=new Date();let key,icon,label;
+ if(sunrise&&sunset){
+  const sr=new Date(sunrise),ss=new Date(sunset),half=30*60000;
+  if(now>=new Date(sr-half)&&now<=new Date(+sr+half)){key='sunrise';icon='🌅';label='وقت الشروق في حارم';}
+  else if(now>new Date(+sr+half)&&now<new Date(ss-half)){key='day';icon='☀️';label='نهار في حارم';}
+  else if(now>=new Date(ss-half)&&now<=new Date(+ss+half)){key='sunset';icon='🌇';label='وقت الغروب في حارم';}
+  else{key='night';icon='🌙';label='ليل في حارم';}
+ }else{
+  const h=now.getHours();
+  if(h>=5&&h<7){key='sunrise';icon='🌅';label='وقت الشروق في حارم';}
+  else if(h>=7&&h<17){key='day';icon='☀️';label='نهار في حارم';}
+  else if(h>=17&&h<19){key='sunset';icon='🌇';label='وقت الغروب في حارم';}
+  else{key='night';icon='🌙';label='ليل في حارم';}
+ }
+ const b=document.getElementById('nowBanner');
+ b.classList.remove('phase-day','phase-sunrise','phase-sunset','phase-night');
+ b.classList.add('phase-'+key);
+ document.getElementById('phaseIcon').textContent=icon;
+ document.getElementById('phaseLabel').textContent=icon+' '+label;
+}
+setPhase();
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,rain&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FDamascus&forecast_days=7')
 .then(r=>r.json()).then(d=>{
  const c=d.current;let [ic,ds]=info(c.weather_code);
+ setPhase(d.daily.sunrise&&d.daily.sunrise[0],d.daily.sunset&&d.daily.sunset[0]);
  if((c.precipitation||0)>0||(c.rain||0)>0){ic='🌧️';ds=(c.precipitation>=2?'مطر غزير الآن':c.precipitation>=0.5?'مطر الآن':'مطر خفيف الآن');}
  if(window.__forecastIcon){ic=window.__forecastIcon;ds=window.__forecastDesc;}
  nowIcon.textContent=ic;nowTemp.textContent=Math.round(c.temperature_2m)+'°';nowDesc.textContent=ds;
