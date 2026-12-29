@@ -23,11 +23,11 @@ if(page===''||page==='index.html'){
    var start=new Date();start.setHours(0,0,0,0);
    var since=new Date(Date.now()-90000).toISOString();
    var q=function(f){return fetch(URL_+'?select=device_id&'+f,{headers:H}).then(function(r){return r.json();});};
-   var visits=await q('event_type=eq.visit&created_at=gte.'+start.toISOString());
+   var visits=await q('event_type=eq.visit');
    var installs=await q('event_type=eq.install');
    var online=await q('event_type=eq.online&created_at=gte.'+since);
-   document.getElementById('statsLine').textContent='👥 زوار اليوم: '+count(visits)+' · 📲 ثبّتوا التطبيق: '+count(installs)+' · 🟢 متصل الآن: '+count(online);
-  }catch(e){document.getElementById('statsLine').textContent='الإحصائيات غير متاحة حالياً';}
+   document.getElementById('statsLine').textContent='👥 زاروا الموقع: '+count(visits)+' · 📲 ثبّتوا التطبيق: '+count(installs);
+  }catch(e){document.getElementById('statsLine').textContent='👥 زاروا الموقع: '+count(visits)+' · 📲 ثبّتوا التطبيق: '+count(installs);}
  }
  load();setInterval(load,30000);
 }
