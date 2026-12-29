@@ -17,7 +17,7 @@ h1{font-size:28px}
 @keyframes weatherFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.07)}}
 .now .temp{font-size:56px;font-weight:800;color:#ffffff}
 .now .desc{font-size:20px;color:#e0f2fe;font-weight:700}
-.now .phase{font-size:52px;margin-inline-start:10px;vertical-align:top}
+.now .phase{position:absolute;top:12px;right:14px;font-size:30px;line-height:1;z-index:3;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
 .now .phase-label{font-size:15px;color:#bfdbfe;margin-top:6px;font-weight:700}
 .now.phase-day{border-color:#38bdf8}
 .now.phase-sunrise{border-color:#fbbf24}
@@ -194,5 +194,21 @@ fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  }
 }).catch(()=>{document.getElementById('bulletins').innerHTML='<div class="bulletin">ما قدرنا نجيب النشرة هلق، افتح قناته من الرابط فوق.</div>';});
 </script>
-<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=9"></script><script src="stats.js?v=3"></script></body>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=9"></script><script src="stats.js?v=3"></script>
+<script>
+// معاينة كل الحالات دفعة واحدة: أضف ?preview=1 لرابط الصفحة
+if(new URLSearchParams(location.search).has('preview')){
+ const bar=document.createElement('div');
+ bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0';
+ const states=[['نهار مشمس','phase-day','clear','☀️','مشمس'],['نهار مطر','phase-day','rain','🌧️','مطر'],['شروق','phase-sunrise','clear','🌅','شروق'],['غروب','phase-sunset','clouds','🌇','غروب'],['ليل','phase-night','clear','🌙','ليل'],['ضباب','phase-day','fog','🌫️','ضباب'],['ثلج','phase-day','snow','❄️','ثلج'],['غائم','phase-day','clouds','☁️','غائم']];
+ states.forEach(([label,phase,fx,icon,desc])=>{
+  const b=document.createElement('button');b.textContent=label;
+  b.style.cssText='padding:8px 12px;border-radius:999px;border:1px solid #999;background:#fff;color:#111;font-size:14px';
+  b.onclick=()=>{const bn=document.getElementById('nowBanner');bn.classList.remove('phase-day','phase-sunrise','phase-sunset','phase-night');bn.classList.add(phase);fxMode=fx;document.getElementById('phaseIcon').textContent=icon;document.getElementById('nowIcon').textContent=icon;document.getElementById('phaseLabel').textContent=icon+' '+label+' في حارم';document.getElementById('nowDesc').textContent=desc;};
+  bar.appendChild(b);
+ });
+ document.querySelector('main').prepend(bar);
+}
+</script>
+</body>
 </html>
