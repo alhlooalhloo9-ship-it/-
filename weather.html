@@ -63,6 +63,7 @@ body{padding-bottom:110px}
 <h2>📅 الأيام الجاية</h2>
 <section class="days" id="days"></section>
 <h2>🔴 نشرة الراصد الجوي علاء الدين الإسماعيل</h2>
+<p class="sub">درجات الحرارة والتوقعات أعلاه من المصدر الرئيسي Open-Meteo، والنشرات التالية من قناة الراصد الجوي علاء الدين الإسماعيل مع حفظ المصدر.</p>
 <div class="src-links"><a href="https://t.me/abuGaeth81" target="_blank" rel="noopener">قناته على تيليغرام</a><a href="https://www.facebook.com/share/15aZ1usv7n/" target="_blank" rel="noopener">صفحته على فيسبوك</a></div>
 <section id="bulletins"><div class="bulletin">عم نجيب آخر نشراته…</div></section>
 <div class="upd" id="upd"></div>
@@ -92,7 +93,8 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=36.22&longitude=36.52&cur
 fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Damascus'});
  let posts=d.posts.filter(post=>new Date(post.date).toLocaleDateString('en-CA',{timeZone:'Asia/Damascus'})===today);
- if(!posts.length&&d.posts.length)posts=[d.posts[0]];
+ // إذا ما في نشرة اليوم، اعرض آخر ٣ نشرات جوية مع تاريخها بدل إخفائها
+ if(!posts.length&&d.posts.length)posts=d.posts.slice(0,3);
  const box=document.getElementById('bulletins');box.innerHTML='';
  posts.forEach(post=>{
   const el=document.createElement('div');el.className='bulletin';

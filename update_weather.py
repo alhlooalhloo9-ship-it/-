@@ -14,7 +14,10 @@ for b in blocks:
     t = re.sub(r"<[^>]+>", "", t)
     t = html.unescape(t).strip()
     t = re.split(r"رابط صفحتنا الرسمية", t)[0].strip()
-    if len(t) < 40 or "facebook.com/share" in t:
+    # تخطي منشورات الروابط والترويج للحسابات، وإبقاء النشرات الجوية فقط
+    if len(t) < 40 or "facebook.com/share" in t or "instagram.com" in t or "tiktok.com" in t:
+        continue
+    if not re.search(r"مطر|أمطار|منخفض|ضباب|صقيع|حرارة|رياح|ثلج|نشرة|تنبيه|جوي|طقس|غيوم|غائم|مشمس", t):
         continue
     posts.append({"date": dt.group(1) if dt else "", "text": t})
 posts = posts[-5:][::-1]
