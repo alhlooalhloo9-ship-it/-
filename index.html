@@ -518,5 +518,29 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     });
   };
 </script>
-<script src="share.js?v=8"></script><script src="stats.js?v=3"></script></body>
+<script src="share.js?v=8"></script><script src="stats.js?v=3"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+ <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+  <div style="font-size:44px">📲</div>
+  <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>
+  <p style="margin:0 0 18px;line-height:1.7;color:#445">ثبّت التطبيق ليظهر على شاشة هاتفك بين التطبيقات، وتصل إلى الصيدليات والطقس وأسعار الدولار ومواقيت الصلاة بضغطة واحدة.</p>
+  <button id="installPopBtn" style="width:100%;padding:14px;border:0;border-radius:14px;background:#0b7a55;color:#fff;font-size:17px;font-weight:800;cursor:pointer">تثبيت التطبيق</button>
+  <button id="installPopLater" style="width:100%;padding:12px;border:0;background:transparent;color:#667;font-size:15px;cursor:pointer;margin-top:6px">لاحقاً</button>
+ </div>
+</div>
+<script>
+(function(){
+ var pop=document.getElementById('installPop'),deferred=null;
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+ var dismissed=+localStorage.getItem('install_pop_dismissed')||0;
+ if(Date.now()-dismissed<7*24*3600*1000)return;
+ function show(){pop.style.display='flex';}
+ function hide(){pop.style.display='none';localStorage.setItem('install_pop_dismissed',Date.now());}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;setTimeout(show,1200);});
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent)){document.getElementById('installPopBtn').textContent='اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية»';setTimeout(show,1200);}
+ document.getElementById('installPopBtn').onclick=async function(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;}hide();};
+ document.getElementById('installPopLater').onclick=hide;
+ pop.addEventListener('click',function(e){if(e.target===pop)hide();});
+})();
+</script>
+</body>
 </html>
