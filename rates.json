@@ -1,27 +1,27 @@
 {
   "city": "إدلب",
   "source": "ليرتي – سوق إدلب",
-  "updated": "30 كانون الأول 2026",
-  "updated_time": "23:15",
+  "updated": "31 كانون الأول 2026",
+  "updated_time": "04:15",
   "usd": {
     "buy": 144,
     "sell": 144.75
   },
   "try": {
-    "buy": 2.75,
+    "buy": 2.74,
     "sell": 2.76
   },
   "previous": {
     "usd": {
       "buy": 144,
-      "sell": 145
+      "sell": 144.75
     },
     "try": {
       "buy": 2.75,
-      "sell": 2.77
+      "sell": 2.76
     },
     "updated": "30 كانون الأول 2026",
-    "updated_time": "08:21"
+    "updated_time": "23:15"
   },
   "official": {
     "tryBuy": 2.6,
