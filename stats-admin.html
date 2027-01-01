@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إحصائيات خدمات حارم</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#0b3d2e;color:#fff;margin:0;padding:24px 16px 60px}
+h1{font-size:24px;text-align:center}.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:18px;margin:14px auto;max-width:480px;text-align:center}
+.num{font-size:40px;font-weight:800;color:#ffd700}.lbl{font-size:17px;opacity:.9}
+button{background:#17b57e;color:#fff;border:0;border-radius:14px;padding:14px 28px;font-size:18px;font-weight:800;cursor:pointer;display:block;margin:18px auto}
+a{color:#9fe8c9;display:block;text-align:center;margin-top:16px;font-size:17px}
+table{width:100%;max-width:480px;margin:0 auto;border-collapse:collapse}td{padding:8px;border-bottom:1px solid rgba(255,255,255,.15);font-size:16px}</style></head><body>
+<h1>📊 إحصائيات خدمات حارم</h1>
+<div id="box"><p style="text-align:center">عم نعدّ…</p></div>
+<button onclick="load()">🔄 تحديث الأرقام</button>
+<a href="./index.html">← رجوع للرئيسية</a>
+<script>
+var NS='alhloo-harem-9f3k7';
+function get(k){return fetch('https://abacus.jasoncameron.dev/get/'+NS+'/'+k).then(function(r){return r.json()}).then(function(j){return Math.max(0,j.value||0)}).catch(function(){return 0})}
+function day(offset){var d=new Date();d.setDate(d.getDate()-offset);return d.toISOString().slice(0,10)}
+async function load(){
+ var box=document.getElementById('box');box.innerHTML='<p style="text-align:center">عم نعدّ…</p>';
+ var downloads=await get('downloads'),devices=await get('devices'),opens=await get('opens');
+ var rows='';
+ for(var i=0;i<7;i++){var v=await get('active-'+day(i));rows+='<tr><td>'+(i===0?'اليوم':day(i))+'</td><td style="text-align:left;font-weight:800">'+v+' جهاز</td></tr>'}
+ box.innerHTML=
+ '<div class="card"><div class="num">'+downloads+'</div><div class="lbl">📲 مرة نزل التطبيق من رابط التثبيت</div></div>'+
+ '<div class="card"><div class="num">'+devices+'</div><div class="lbl">👥 جهاز فتح التطبيق (مستخدمون)</div></div>'+
+ '<div class="card"><div class="num">'+opens+'</div><div class="lbl">🔓 مرة فُتح التطبيق</div></div>'+
+ '<div class="card"><div class="lbl" style="margin-bottom:8px">📅 النشاط اليومي (أجهزة نشطة)</div><table>'+rows+'</table></div>';
+}
+if(sessionStorage.getItem('harem_stats_ok')==='1'){load()}
+else{
+ var code=prompt('أدخل الرمز');
+ if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');load()}
+ else{document.getElementById('box').innerHTML='<p style="text-align:center">رمز غير صحيح</p>'}
+}
+</script></body></html>

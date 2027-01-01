@@ -10,6 +10,7 @@ p{line-height:1.9;font-size:17px}</style></head><body>
 <p>بعد التنزيل اضغط على الملف لتثبيته. إذا طلب الهاتف السماح بالتثبيت من المتصفح، وافق مرة واحدة.</p>
 <script>
 async function download(){
+ try{fetch('https://abacus.jasoncameron.dev/hit/alhloo-harem-9f3k7/downloads',{keepalive:true}).catch(function(){});}catch(e){}
  var msg=document.getElementById('msg');msg.textContent='عم ينزّل التطبيق…';
  try{
   var b64=await (await fetch('harem-services.apk.b64',{cache:'no-store'})).text();
