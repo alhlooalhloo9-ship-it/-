@@ -1,7 +1,7 @@
 {
- "versionCode": 14,
- "versionName": "1.13",
- "notes": "• إصلاح حجم الواجهة: تظهر الآن بنفس الحجم عند جميع المستخدمين مهما كانت إعدادات حجم العرض أو الخط في الهاتف، مع خط واضح ومريح.",
+ "versionCode": 15,
+ "versionName": "1.14",
+ "notes": "• رجع حجم الواجهة طبيعياً بلا تضخم.\n• الشريط السفلي وزر المشاركة ثابتان لا يتحركان عند دخول الخانات.\n• صورة حارم أسفل الرئيسية تظهر كاملة ويمكن السحب لنهايتها.\n• فتح الخانات (الصيدليات وغيرها) أسرع.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"

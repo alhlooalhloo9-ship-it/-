@@ -10,14 +10,31 @@ a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 var btn=document.createElement('button');
 btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-30px;flex:none';
+btn.style.cssText='width:60px;height:60px;box-sizing:border-box;margin-inline:auto;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-30px;flex:none';
 (function(){
  var page=location.pathname.split('/').pop()||'index.html';
  var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
+ // شريط سفلي ثابت تماماً: شبكة خمسة أعمدة متساوية بعرض الشاشة، فلا ينزاح
+ // الشريط ولا زر المشاركة الأوسط عند دخول خانة والرجوع، ولا يتأثر بعرض
+ // الصفحة أو شريط التمرير أو اتجاه RTL.
+ function fixNav(n){
+  n.style.position='fixed';n.style.left='0';n.style.right='0';n.style.bottom='0';
+  n.style.width='auto';n.style.maxWidth='none';n.style.margin='0';
+  n.style.boxSizing='border-box';n.style.display='grid';
+  n.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';n.style.alignItems='end';
+  n.style.padding='8px 4px calc(8px + env(safe-area-inset-bottom))';
+  n.style.transform='translateZ(0)';n.style.direction='rtl';
+  Array.prototype.forEach.call(n.children,function(c){
+   c.style.boxSizing='border-box';c.style.width='100%';c.style.minWidth='0';
+   c.style.marginInline='0';c.style.textAlign='center';c.style.justifySelf='stretch';});
+  document.documentElement.style.scrollbarGutter='stable';
+  document.body.style.overflowX='hidden';
+  document.body.style.paddingBottom='calc(124px + env(safe-area-inset-bottom))';
+ }
  if(!nav){
   nav=document.createElement('div');
-  nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
-  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:23px;line-height:1.25">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;min-width:60px;line-height:1.45;font-size:14px';return a;}
+  nav.style.cssText='z-index:99999;background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:23px;line-height:1.25">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;line-height:1.45;font-size:14px';return a;}
   nav.appendChild(item('🏠','الرئيسية','index.html'));
   nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
   var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:12.5px;font-weight:700;line-height:1.4';
@@ -25,9 +42,8 @@ btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border
   nav.appendChild(wrap);
   nav.appendChild(item('♡','المفضلة','index.html'));
   nav.appendChild(item('👤','حسابي','index.html'));
-  nav.style.transform='translateZ(0)';
   document.body.appendChild(nav);
-  document.body.style.paddingBottom='112px';
+  fixNav(nav);
   // ألوان البنر السفلي تتكيف تلقائياً مع الوضع الفاتح/الداكن حتى لا تتضارب
   function navTheme(){
    var h=new Date().getHours();
@@ -39,10 +55,10 @@ btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border
   }
   navTheme();setInterval(navTheme,60000);
  }else{
-  var center=nav.querySelector('button,a');
   var buttons=nav.querySelectorAll('button,a');
   var mid=buttons[Math.floor(buttons.length/2)];
   if(mid){mid.replaceWith(btn);}
+  fixNav(nav);
  }
 })();
 var APP='https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk'; // رابط APK مباشر: ينزّل ملف التطبيق نفسه بلا صفحات وسيطة
