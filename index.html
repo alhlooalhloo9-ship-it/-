@@ -365,7 +365,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
 </aside>
 <script>
 (function(){
- function applyFont(v){document.documentElement.style.fontSize=(16*v)+'px';document.body.style.zoom=v;
+ function applyFont(v){document.documentElement.style.fontSize=(16*v)+'px';/* تكبير خط فقط، بلا zoom للجسم */
   document.querySelectorAll('#fontSeg button').forEach(function(b){b.classList.toggle('on',+b.dataset.font===v);});}
  var v=parseFloat(localStorage.getItem('font_scale'))||1.08;applyFont(v);
  document.querySelectorAll('#fontSeg button').forEach(function(b){b.onclick=function(){var nv=parseFloat(b.dataset.font);localStorage.setItem('font_scale',nv);applyFont(nv);};});
@@ -535,7 +535,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     });
   };
 </script>
-<script src="share.js?v=12"></script><script src="stats.js?v=5"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=13"></script><script src="stats.js?v=5"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>

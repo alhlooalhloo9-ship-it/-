@@ -1,6 +1,6 @@
 // حجم الخط المختار من الإعدادات يطبق على كل الصفحات
 (function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1.08;
-function a(){document.documentElement.style.fontSize=(16*v)+'px';if(document.body)document.body.style.zoom=v;}
+function a(){document.documentElement.style.fontSize=(16*v)+'px';/* لا zoom على الجسم: كان يفيض بالبانر الثابت عن الشاشة ويحرّك النصوص والبانرات */}
 a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 // عند الخروج من التطبيق والعودة إليه: الرجوع للصفحة الرئيسية دائماً
 (function(){
@@ -39,8 +39,6 @@ btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border
   nav.appendChild(wrap);
   nav.appendChild(item('♡','المفضلة','index.html'));
   nav.appendChild(item('👤','حسابي','index.html'));
-  // zoom الجسم (تكبير الخط) كان يكبّر البانر السفلي الثابت فيفيض عن الشاشة ويتحرك؛ نعاكسه هنا فيبقى ثابتاً بحجمه
-  try{var _v=parseFloat(localStorage.getItem('font_scale'))||1.08;if(_v&&_v!==1)nav.style.zoom=(1/_v);}catch(e){}
   nav.style.transform='translateZ(0)';
   document.body.appendChild(nav);
   document.body.style.paddingBottom='112px';
