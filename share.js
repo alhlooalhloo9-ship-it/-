@@ -192,8 +192,9 @@ btn.onclick=async function(){
     var row=document.createElement('div');
     row.style.cssText='display:flex;gap:8px;margin-top:10px';
     var btn=document.createElement('a');
-    // صفحة التثبيت عبر وسيط خارجي حتى يفتحها التطبيق في المتصفح وينزّل الملف فعلاً
-    btn.href='https://cdn.jsdelivr.net/gh/alhlooalhloo9-ship-it/-@6329a570de9be511119ac27c144fa3694081d654/install.html';
+    // صفحة التثبيت على GitHub Pages نفسها مع كسر ذاكرة برقم النسخة؛
+    // إن فُتحت داخل التطبيق تحوّل نفسها للمتصفح الخارجي (انظر install.html)
+    btn.href='https://alhlooalhloo9-ship-it.github.io/-/install.html?v='+(v.versionName||Date.now());
     btn.textContent='تحديث الآن ⬇️';
     btn.style.cssText='flex:1;text-align:center;background:#17b57e;color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:800;font-size:15px';
     var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
