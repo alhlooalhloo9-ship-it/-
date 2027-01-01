@@ -45,7 +45,7 @@ btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border
   if(mid){mid.replaceWith(btn);}
  }
 })();
-var APP='https://alhlooalhloo9-ship-it.github.io/-/install.html';
+var APP='https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk'; // رابط APK مباشر: ينزّل ملف التطبيق نفسه بلا صفحات وسيطة
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function stamp(){var d=new Date();return d.toLocaleDateString('ar-SY')+' · '+d.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});}
 async function info(){
@@ -199,9 +199,8 @@ btn.onclick=async function(){
     var row=document.createElement('div');
     row.style.cssText='display:flex;gap:8px;margin-top:10px';
     var btn=document.createElement('a');
-    // صفحة التثبيت على GitHub Pages نفسها مع كسر ذاكرة برقم النسخة؛
-    // إن فُتحت داخل التطبيق تحوّل نفسها للمتصفح الخارجي (انظر install.html)
-    btn.href='https://alhlooalhloo9-ship-it.github.io/-/install.html?v='+(v.versionName||Date.now());
+    // رابط مباشر لملف APK بنوعه الصحيح: ينزّله الهاتف ويضغطه المستخدم فيثبّت فوق القديم
+    btn.href=(v.apkUrl||'https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk'); // ملف APK مباشر: كأن المستخدم ضغط على APK
     btn.textContent='تحديث الآن ⬇️';
     btn.onclick=function(){btn.textContent='عم ينزّل التحديث… ⏳';hint.textContent='انتظر لحظة، سيبدأ تنزيل ملف التحديث ثم اضغط عليه لتثبيته فوق القديم دون حذف.';};
     btn.style.cssText='flex:1;text-align:center;background:#17b57e;color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:800;font-size:15px';

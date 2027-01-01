@@ -3,5 +3,6 @@
  "versionName": "1.13",
  "notes": "• إصلاح حجم الواجهة: تظهر الآن بنفس الحجم عند جميع المستخدمين مهما كانت إعدادات حجم العرض أو الخط في الهاتف، مع خط واضح ومريح.",
  "apkB64": "harem-services.apk.b64",
- "installUrl": "https://alhlooalhloo9-ship-it.github.io/-/install.html"
+ "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
+ "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
 }
