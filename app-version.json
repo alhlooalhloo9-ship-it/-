@@ -1,7 +1,7 @@
 {
- "versionCode": 17,
- "versionName": "1.16",
- "notes": "• إصلاح تكرار رسالة التحديث: من حدّث لآخر نسخة لا تظهر له الرسالة.\n• زر «لاحقاً» يؤجل الرسالة 12 ساعة.\n• التحديث من داخل التطبيق مباشرة دون صفحات.",
+ "versionCode": 18,
+ "versionName": "1.17",
+ "notes": "• التحديث الآن من داخل التطبيق مباشرة: تنزيل داخل التطبيق ثم شاشة التثبيت، دون متصفح ودون قائمة تنزيلات.\n• شريط تقدّم التنزيل يظهر النسبة المئوية أثناء التحديث.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
