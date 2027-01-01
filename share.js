@@ -186,13 +186,16 @@ btn.onclick=async function(){
    function build(){
     if(!document.body||document.getElementById('haremUpdateBar'))return;
     var bar=document.createElement('div');bar.id='haremUpdateBar';bar.dir='rtl';
-    // ثابت أعلى الشاشة حتى يظهر مهما كان موضع التمرير أو الخانة المفتوحة
-    bar.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:99999;padding:12px;border-radius:14px;background:linear-gradient(135deg,#0B3D2E,#127a55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:14px;line-height:1.7';
+    // حوار داخل التطبيق يظهر عند كل فتح/عودة حتى يتم التحديث
+    bar.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+    var card=document.createElement('div');
+    card.style.cssText='width:100%;max-width:420px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#0B3D2E,#127a55);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;line-height:1.7';
+    bar.appendChild(card);
     var title=document.createElement('div');
     title.style.cssText='font-weight:800;font-size:16px';
     title.textContent='⬆️ يوجد تحديث جديد لخدمات حارم'+(v.versionName?' (نسخة '+v.versionName+')':'');
-    bar.appendChild(title);
-    if(v.notes){var notes=document.createElement('div');notes.style.cssText='white-space:pre-line;opacity:.95';notes.textContent=v.notes;bar.appendChild(notes);}
+    card.appendChild(title);
+    if(v.notes){var notes=document.createElement('div');notes.style.cssText='white-space:pre-line;opacity:.95';notes.textContent=v.notes;card.appendChild(notes);}
     var row=document.createElement('div');
     row.style.cssText='display:flex;gap:8px;margin-top:10px';
     var btn=document.createElement('a');
@@ -200,6 +203,7 @@ btn.onclick=async function(){
     // إن فُتحت داخل التطبيق تحوّل نفسها للمتصفح الخارجي (انظر install.html)
     btn.href='https://alhlooalhloo9-ship-it.github.io/-/install.html?v='+(v.versionName||Date.now());
     btn.textContent='تحديث الآن ⬇️';
+    btn.onclick=function(){btn.textContent='عم ينزّل التحديث… ⏳';hint.textContent='انتظر لحظة، سيبدأ تنزيل ملف التحديث ثم اضغط عليه لتثبيته فوق القديم دون حذف.';};
     btn.style.cssText='flex:1;text-align:center;background:#17b57e;color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:800;font-size:15px';
     var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
     later.style.cssText='background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer';
@@ -207,11 +211,11 @@ btn.onclick=async function(){
      // إخفاء لهذه المشاهدة فقط؛ يعود الشريط عند فتح التطبيق أو عودته للمقدمة
      bar.remove();
     };
-    row.appendChild(btn);row.appendChild(later);bar.appendChild(row);
+    row.appendChild(btn);row.appendChild(later);card.appendChild(row);
     var hint=document.createElement('div');
     hint.style.cssText='margin-top:8px;font-size:12.5px;opacity:.9';
-    hint.textContent='سيفتح المتصفح وينزّل التطبيق، ثبّته فوق القديم دون حذف. هذه آخر مرة يدوية: بعدها يصلك التحديث من داخل التطبيق.';
-    bar.appendChild(hint);
+    hint.textContent='اضغط تحديث الآن وسيبدأ التنزيل، ثم ثبّته فوق القديم دون حذف. بعد هذا التحديث تصلك كل التحديثات من داخل التطبيق مباشرة.';
+    card.appendChild(hint);
     document.body.insertBefore(bar,document.body.firstChild);
    }
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
