@@ -1,7 +1,7 @@
 {
- "versionCode": 15,
- "versionName": "1.14",
- "notes": "• رجع حجم الواجهة طبيعياً بلا تضخم.\n• الشريط السفلي وزر المشاركة ثابتان لا يتحركان عند دخول الخانات.\n• صورة حارم أسفل الرئيسية تظهر كاملة ويمكن السحب لنهايتها.\n• فتح الخانات (الصيدليات وغيرها) أسرع.",
+ "versionCode": 16,
+ "versionName": "1.15",
+ "notes": "• رجع حجم الواجهة داخل الخانات طبيعياً مثل الرئيسية والمتصفح بلا تضخم.\n• الخط بقي واضحاً وكبيراً قليلاً.\n• الشريط السفلي وزر المشاركة ثابتان، وفتح الخانات سريع.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"

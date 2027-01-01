@@ -1,3 +1,31 @@
+// توحيد حجم الخانات مع الرئيسية والمتصفح: صفحات الخانات مصممة بعناوين
+// وبطاقات وخطوط أكبر من الرئيسية، فتبدو منتفخة. نطبّع أحجامها هنا لكل
+// المستخدمين، دون مساس بالشريط السفلي الثابت أو زر المشاركة أو الحوارات.
+(function(){try{
+ var page=location.pathname.split('/').pop()||'index.html';
+ if(page==='index.html'||page==='')return;
+ var st=document.createElement('style');st.id='section-size-normalize';
+ st.textContent=[
+  'body{font-size:15px!important}',
+  'h1{font-size:23px!important;margin-top:4px!important}',
+  'h2{font-size:18px!important}h3{font-size:16px!important}',
+  '.desc,.sub{font-size:14.5px!important}',
+  '.card,.panel,.day-card,.pharmacy-card{padding:13px!important}',
+  '.note,.bulletin,.sensor-help,.flat-note,.net{font-size:14.5px!important;line-height:1.7!important;padding:12px 14px!important}',
+  '.status,.live-heading{font-size:16.5px!important}',
+  '.curcard .price{font-size:14px!important}.curcard .price b{font-size:17px!important}',
+  '.curcard .curname,.chg{font-size:14.5px!important}',
+  '.tab{font-size:14.5px!important;padding:10px 2px!important}',
+  'input[type=number],input[type=text],select{font-size:16.5px!important}',
+  '.nm{font-size:16.5px!important}.tm{font-size:18px!important}',
+  '.v{font-size:19px!important}.t{font-size:16px!important}',
+  '.temp{font-size:46px!important}.icon{font-size:56px!important}',
+  '.ang{font-size:36px!important}',
+  'button.save,button.refresh,button.install{font-size:16px!important;padding:12px!important}',
+  'details summary{font-size:14.5px!important;padding:12px 14px!important}'
+ ].join('');
+ (document.head||document.documentElement).appendChild(st);
+}catch(e){}})();
 // حجم الخط المختار من الإعدادات يطبق على كل الصفحات
 (function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1.08;
 function a(){document.documentElement.style.fontSize=(16*v)+'px';/* لا zoom على الجسم: كان يفيض بالبانر الثابت عن الشاشة ويحرّك النصوص والبانرات */}
