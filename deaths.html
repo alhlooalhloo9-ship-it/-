@@ -15,6 +15,8 @@ h1{font-size:1.5rem;margin:6px 0 2px;color:#f3d9a4}
 .post .photo{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin:0 0 12px}
 .post .dua{background:rgba(243,217,164,.1);border:1px solid rgba(243,217,164,.35);border-radius:14px;padding:12px 14px;margin-top:12px;color:#f7e8c8}
 .post .expire{font-size:.78rem;color:#7fa89c;margin-top:10px}
+.post .sharebtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:linear-gradient(135deg,#17b57e,#0e7a5f);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+.post .sharebtn:active{transform:scale(.97)}
 .empty{background:#10322e;border-radius:18px;padding:22px;text-align:center;line-height:2}
 a{color:#8fd8c3}
 </style>
@@ -30,11 +32,49 @@ Promise.all([fetch('weather-source.json',{cache:'no-store'}).then(function(r){re
   var FIVE=5*24*60*60*1000,now=Date.now();
   var posts=(d.posts||[]).filter(function(p){var t=p.date?new Date(p.date).getTime():0;return t&&now-t<=FIVE;}),list=document.getElementById('list');
   if(!posts.length){list.innerHTML='<div class="empty">لا توجد إعلانات وفيات منشورة هنا حالياً.<br>يُعرض كل إعلان خمسة أيام ثم يختفي، وسيظهر الجديد تلقائياً عند نزوله في القناة إن شاء الله.</div>';return;}
-  function dua(p){if(p.dua)return p.dua;return /رحمها|انتقلت|المرحومة|الفقيدة/.test(p.text||'')?'🤲 اللهم اغفر لها وارحمها، وعافها واعفُ عنها، وأكرم نُزلها ووسّع مدخلها، واجعل قبرها روضةً من رياض الجنة، وألهم أهلها وذويها الصبر والسلوان. إنا لله وإنا إليه راجعون.':'🤲 اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نُزله ووسّع مدخله، واجعل قبره روضةً من رياض الجنة، وألهم أهله وذويه الصبر والسلوان. إنا لله وإنا إليه راجعون.';}
-  list.innerHTML=posts.map(function(p){
+  var DUAS_M=[
+   'اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نُزله ووسّع مدخله، واجعل قبره روضةً من رياض الجنة، وألهم أهله وذويه الصبر والسلوان.',
+   'اللهم ارحمه رحمةً واسعة، واغفر له ما تقدّم من ذنبه وما تأخّر، واجعل ما أصابه كفارةً ورفعةً لدرجاته، واجمعنا به في جنات النعيم.',
+   'اللهم نوّر قبره، وآنس وحشته، واجعل القرآن شفيعاً له، وثبّته عند السؤال، وارزق أهله الصبر والاحتساب.',
+   'اللهم اجعل قبره روضةً من رياض الجنة، وافتح له باباً إلى الجنة، واغسله بالماء والثلج والبرد، ونقّه من الذنوب والخطايا كما يُنقّى الثوب الأبيض من الدنس.',
+   'اللهم ارحمه تحت الأرض ويوم العرض عليك، ولا تُخزه يوم يُبعثون، واجعل مثواه الفردوس الأعلى مع النبيين والصديقين والشهداء والصالحين.',
+   'اللهم اجعل عمله الصالح رفيقاً له في قبره، وصدقةً جاريةً لا تنقطع، وارفع درجته في عليين، وألهم محبيه الصبر والسلوان.',
+   'اللهم تقبّله في الصالحين، واغفر له وارحمه، واجعل ما قدّم من خيرٍ في ميزان حسناته، واجمع أهله به في مستقر رحمتك.',
+   'اللهم ارحم روحاً صعدت إليك، ولم يعد بيننا وبينها إلا الدعاء، فاغفر له وارحمه واعفُ عنه، واجعل قبره نوراً وضياءً إلى يوم يُبعثون.'];
+  var DUAS_F=[
+   'اللهم اغفر لها وارحمها، وعافها واعفُ عنها، وأكرم نُزلها ووسّع مدخلها، واجعل قبرها روضةً من رياض الجنة، وألهم أهلها وذويها الصبر والسلوان.',
+   'اللهم ارحمها رحمةً واسعة، واغفر لها ما تقدّم من ذنبها وما تأخّر، واجعل ما أصابها كفارةً ورفعةً لدرجاتها، واجمعنا بها في جنات النعيم.',
+   'اللهم نوّر قبرها، وآنس وحشتها، واجعل القرآن شفيعاً لها، وثبّتها عند السؤال، وارزق أهلها الصبر والاحتساب.',
+   'اللهم اجعل قبرها روضةً من رياض الجنة، وافتح لها باباً إلى الجنة، واغسلها بالماء والثلج والبرد، ونقّها من الذنوب والخطايا كما يُنقّى الثوب الأبيض من الدنس.',
+   'اللهم ارحمها تحت الأرض ويوم العرض عليك، ولا تُخزها يوم يُبعثون، واجعل مثواها الفردوس الأعلى مع النبيين والصديقين والشهداء والصالحين.',
+   'اللهم اجعل عملها الصالح رفيقاً لها في قبرها، وصدقةً جاريةً لا تنقطع، وارفع درجتها في عليين، وألهم محبيها الصبر والسلوان.',
+   'اللهم تقبّلها في الصالحين، واغفر لها وارحمها، واجعل ما قدّمت من خيرٍ في ميزان حسناتها، واجمع أهلها بها في مستقر رحمتك.',
+   'اللهم ارحم روحاً صعدت إليك، ولم يعد بيننا وبينها إلا الدعاء، فاغفر لها وارحمها واعفُ عنها، واجعل قبرها نوراً وضياءً إلى يوم يُبعثون.'];
+  function isFemale(p){return /رحمها|انتقلت|المرحومة|الفقيدة|تُوفيت|توفيت/.test(p.text||'');}
+  var lastDua={};
+  function pickDua(p,key){var pool=isFemale(p)?DUAS_F:DUAS_M;var i;do{i=Math.floor(Math.random()*pool.length);}while(pool.length>1&&i===lastDua[key]);lastDua[key]=i;return '🤲 '+pool[i]+' إنا لله وإنا إليه راجعون.';}
+  list.innerHTML=posts.map(function(p,idx){
     var date=p.date?new Date(p.date).toLocaleString('ar-SY',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-    return '<div class="post">'+(p.photo?'<img class="photo" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+(date?'<div class="date">'+esc(date)+'</div>':'')+(p.name?'<div class="name">'+esc(p.name)+'</div>':'')+esc(p.text)+'<div class="dua">'+esc(dua(p))+'</div>'+'<div class="expire" data-expire="'+(new Date(p.date).getTime()+FIVE)+'">⏳ يختفي هذا المنشور بعد …</div>'+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
+    return '<div class="post">'+(p.photo?'<img class="photo" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+(date?'<div class="date">'+esc(date)+'</div>':'')+(p.name?'<div class="name">'+esc(p.name)+'</div>':'')+esc(p.text)+'<div class="dua" id="dua-'+idx+'">'+esc(pickDua(p,idx))+'</div>'+'<button type="button" class="sharebtn" data-share="'+idx+'">↗ مشاركة</button>'+'<div class="expire" data-expire="'+(new Date(p.date).getTime()+FIVE)+'">⏳ يختفي هذا المنشور بعد …</div>'+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
   }).join('');
+  list.querySelectorAll('[data-share]').forEach(function(btn){btn.addEventListener('click',function(){
+    var idx=+btn.getAttribute('data-share'),p=posts[idx];
+    var duaText=pickDua(p,idx); /* دعاء مختلف في كل مشاركة */
+    var box=document.getElementById('dua-'+idx);if(box)box.textContent=duaText;
+    var title='🕊️ وفيات حارم';
+    var text=title+'\n'+(p.name?p.name+'\n':'')+duaText;
+    if(window.HaremAndroid&&HaremAndroid.shareDeath){HaremAndroid.shareDeath(title,text,p.photo||'');return;}
+    if(p.photo&&navigator.canShare){
+      fetch(p.photo).then(function(r){return r.blob();}).then(function(b){
+        var f=new File([b],'wafat.jpg',{type:b.type||'image/jpeg'});
+        if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:title,text:text});
+        throw 0;
+      }).catch(function(){if(navigator.share)navigator.share({title:title,text:text+(p.photo?'\n'+p.photo:'')});});
+      return;
+    }
+    if(navigator.share){navigator.share({title:title,text:text+(p.photo?'\n'+p.photo:'')});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text);btn.textContent='✓ نُسخ النص';setTimeout(function(){btn.textContent='↗ مشاركة';},2000);}
+  });});
   function tick(){var n=Date.now();document.querySelectorAll('.expire').forEach(function(el){var left=+el.getAttribute('data-expire')-n;if(left<=0){var card=el.closest('.post');if(card)card.remove();return;}var dd=Math.floor(left/86400000),hh=Math.floor(left%86400000/3600000),mm=Math.floor(left%3600000/60000);el.textContent='⏳ يختفي هذا المنشور بعد '+(dd?dd+(dd==1?' يوم':' أيام')+' و ':'')+hh+(hh==1?' ساعة':' ساعات')+' و '+mm+(mm==1?' دقيقة':' دقائق');});}
   tick();setInterval(tick,30000);
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">تعذّر تحميل الإعلانات حالياً، حاول بعد قليل.</div>';});
