@@ -2,24 +2,10 @@
 (function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1.08;
 function a(){document.documentElement.style.fontSize=(16*v)+'px';/* لا zoom على الجسم: كان يفيض بالبانر الثابت عن الشاشة ويحرّك النصوص والبانرات */}
 a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
-// عند الخروج من التطبيق والعودة إليه: الرجوع للصفحة الرئيسية دائماً
-(function(){
-  var path=location.pathname;
-  var isHome=/\/$/.test(path)||/index\.html$/.test(path);
-  try{
-    if(isHome){sessionStorage.setItem('harem_in_app','1');localStorage.removeItem('harem_left_at');}
-    else{
-      if(!sessionStorage.getItem('harem_in_app')){location.replace('./index.html');return;}
-      document.addEventListener('visibilitychange',function(){
-        if(document.hidden){localStorage.setItem('harem_left_at',String(Date.now()));}
-        else{
-          var left=Number(localStorage.getItem('harem_left_at')||0);
-          if(left&&Date.now()-left>2000){localStorage.removeItem('harem_left_at');location.replace('./index.html');}
-        }
-      });
-    }
-  }catch(e){}
-})();
+// البقاء بنفس الصفحة عند الخروج المؤقت (زر الهاتف/المشاركة لواتساب) والعودة:
+// لا تحويل للرئيسية هنا أبداً. الرئيسية تظهر فقط عند إغلاق التطبيق بالكامل
+// ثم فتحه من جديد (التطبيق نفسه يحمّل الرئيسية عند الإنشاء الجديد).
+(function(){try{localStorage.removeItem('harem_left_at');}catch(e){}})();
 (function(){
 var btn=document.createElement('button');
 btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
