@@ -208,10 +208,10 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
     </header>
 
     <div class="container fade-in">
-        <section class="today-section"><div class="today-title">📆 الصيدلية المناوبة (اليوم)</div><div id="todayPharmacy" class="pharmacy-card"><div class="pharmacy-name">⏳ جاري التحميل...</div></div></section>
+        <section class="today-section"><div class="today-title">📆 الصيدلية المناوبة (اليوم)</div><div id="todayPharmacy" class="pharmacy-card"><div class="pharmacy-name">⏳ جاري التحميل...</div></div><div class="pharmacy-location" style="text-align:center;margin-top:8px;">🕘 تفتح جميع الصيدليات من 9 صباحاً حتى 8 مساءً، وتبقى الصيدلية المناوبة حتى 12 ليلاً، عدا يوم الجمعة فتفتح الصيدليات المناوبة طوال اليوم.</div></section>
         <section class="contact-section" id="contactSectionWrapper"><div class="contact-card" id="contactCard"><div class="contact-text" id="contactTextSpan">📢 للاستفسار أخوكم <strong>أبو خالد</strong> – مرصد حارم 📍</div><a href="https://wa.me/963947906568" target="_blank" class="whatsapp-icon-button" id="whatsappButton">📱 راسلنا على واتساب 💬</a></div></section>
         <section class="search-section"><input type="text" class="search-box" id="searchInput" placeholder="🔍 ابحث باسم الصيدلية، التاريخ أو الموقع ..."></section>
-        <section class="table-section"><h2 class="section-title" id="tableTitle">📅 جدول مناوبات كانون الأول 2026</h2><div class="table-wrapper"><table id="pharmacyTable"><thead><tr><th>التاريخ</th><th>اليوم</th><th>الصيدلية / المناوب</th><th>الموقع</th></tr></thead><tbody id="tableBody"></tbody></table><div id="noResults" class="no-results" style="display:none;">🔎 لا توجد نتائج</div></div></section>
+        <section class="table-section"><h2 class="section-title" id="tableTitle">📅 جدول مناوبات كانون الثاني 2027</h2><div class="table-wrapper"><table id="pharmacyTable"><thead><tr><th>التاريخ</th><th>اليوم</th><th>الصيدلية / المناوب</th><th>الموقع</th></tr></thead><tbody id="tableBody"></tbody></table><div id="noResults" class="no-results" style="display:none;">🔎 لا توجد نتائج</div></div></section>
     </div>
     <footer><p>🏘️ مركز الحلو - حارم | يعمل بدون إنترنت</p></footer>
 
@@ -221,45 +221,45 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
     <script>
         // ---------- بيانات افتراضية ----------
         let defaultPharmacies = [
-            {date:"2026-12-01", day:"الثلاثاء", name:"صيدلية العريس", location:"مقابل مجمع السلام"},
-            {date:"2026-12-02", day:"الأربعاء", name:"صيدلية القاسم", location:"الشارع العام مقابل أنس السلقيني"},
-            {date:"2026-12-03", day:"الخميس", name:"صيدلية علاء الدين", location:"مقابل الكراج"},
-            {date:"2026-12-04", day:"الجمعة", name:"صيدلية القصي - صيدلية فاطمة الحجار - صيدلية عبد الرحمن - صيدلية الراغب", location:"مناوبة طوال اليوم"},
-            {date:"2026-12-05", day:"السبت", name:"صيدلية فاطمة", location:"الشارع العام"},
-            {date:"2026-12-06", day:"الأحد", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
-            {date:"2026-12-07", day:"الإثنين", name:"صيدلية قصي", location:"الشارع العام"},
-            {date:"2026-12-08", day:"الثلاثاء", name:"صيدلية هبة الله الحسيان", location:"مقابل بوظة الشام"},
-            {date:"2026-12-09", day:"الأربعاء", name:"صيدلية حارم", location:"مقابل الصراف الحمصي"},
-            {date:"2026-12-10", day:"الخميس", name:"صيدلية محمد العريس", location:"مقابل مجمع السلام"},
-            {date:"2026-12-11", day:"الجمعة", name:"صيدلية العريس - صيدلية هبة بيازيد - صيدلية ريم - صيدلية هبة الله الحسيان", location:"مناوبة طوال اليوم"},
-            {date:"2026-12-12", day:"السبت", name:"صيدلية علاء الدين", location:"مقابل الكراج"},
-            {date:"2026-12-13", day:"الأحد", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
-            {date:"2026-12-14", day:"الإثنين", name:"صيدلية الراغب", location:"مقابل مشفى الحياة"},
-            {date:"2026-12-15", day:"الثلاثاء", name:"صيدلية ريم", location:"مقابل سوبر ماركت الراجي"},
-            {date:"2026-12-16", day:"الأربعاء", name:"صيدلية قصي", location:"الشارع العام"},
-            {date:"2026-12-17", day:"الخميس", name:"صيدلية اليسوف", location:"الشارع العام"},
-            {date:"2026-12-18", day:"الجمعة", name:"صيدلية اليسوف - صيدلية عمار محسن - صيدلية علاء الدين - صيدلية حارم - صيدلية القاسم", location:"مناوبة طوال اليوم"},
-            {date:"2026-12-19", day:"السبت", name:"صيدلية حارم", location:"مقابل الصراف الحمصي"},
-            {date:"2026-12-20", day:"الأحد", name:"صيدلية هبة بيازيد", location:"الشارع العام جانب مطعم نكمة"},
-            {date:"2026-12-21", day:"الإثنين", name:"صيدلية العريس", location:"مقابل مجمع السلام"},
-            {date:"2026-12-22", day:"الثلاثاء", name:"صيدلية القاسم", location:"الشارع العام مقابل أنس السلقيني"},
-            {date:"2026-12-23", day:"الأربعاء", name:"صيدلية علاء الدين", location:"مقابل الكراج"},
-            {date:"2026-12-24", day:"الخميس", name:"صيدلية فاطمة", location:"الشارع العام"},
-            {date:"2026-12-25", day:"الجمعة", name:"صيدلية قصي - صيدلية فاطمة الحجار - صيدلية عبد الرحمن - صيدلية الراغب", location:"مناوبة طوال اليوم"},
-            {date:"2026-12-26", day:"السبت", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
-            {date:"2026-12-27", day:"الأحد", name:"صيدلية قصي", location:"الشارع العام"},
-            {date:"2026-12-28", day:"الإثنين", name:"صيدلية هبة الله الحسيان", location:"مقابل بوظة الشام"},
-            {date:"2026-12-29", day:"الثلاثاء", name:"صيدلية هبة الله الحسيان", location:"مقابل بوظة الشام"},
-            {date:"2026-12-30", day:"الأربعاء", name:"صيدلية محمد العريس", location:"مقابل مجمع السلام"},
-            {date:"2026-12-31", day:"الخميس", name:"صيدلية علاء الدين", location:"مقابل الكراج"}
+            {date:"2027-01-01", day:"الجمعة", name:"صيدلية العريس - صيدلية هبة بيازيد - صيدلية ريم - صيدلية هبة الله الحسيان", location:"مناوبة طوال اليوم"},
+            {date:"2027-01-02", day:"السبت", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
+            {date:"2027-01-03", day:"الأحد", name:"صيدلية الراغب", location:"مقابل مشفى الحياة"},
+            {date:"2027-01-04", day:"الإثنين", name:"صيدلية ريم", location:"مقابل سوبر ماركت الراجي"},
+            {date:"2027-01-05", day:"الثلاثاء", name:"صيدلية قصي", location:"الشارع العام"},
+            {date:"2027-01-06", day:"الأربعاء", name:"صيدلية اليسوف", location:"الشارع العام"},
+            {date:"2027-01-07", day:"الخميس", name:"صيدلية حارم", location:"مقابل الصراف الحمصي"},
+            {date:"2027-01-08", day:"الجمعة", name:"صيدلية اليسوف - صيدلية عمار محسن - صيدلية علاء الدين - صيدلية حارم - صيدلية القاسم", location:"مناوبة طوال اليوم"},
+            {date:"2027-01-09", day:"السبت", name:"صيدلية هبة بيازيد", location:"الشارع العام جانب مطعم النكمة"},
+            {date:"2027-01-10", day:"الأحد", name:"صيدلية العريس", location:"مقابل مجمع السلام"},
+            {date:"2027-01-11", day:"الإثنين", name:"صيدلية القاسم", location:"الشارع العام مقابل أنس السلقيني"},
+            {date:"2027-01-12", day:"الثلاثاء", name:"صيدلية علاء الدين", location:"مقابل الكراج"},
+            {date:"2027-01-13", day:"الأربعاء", name:"صيدلية فاطمة", location:"الشارع العام"},
+            {date:"2027-01-14", day:"الخميس", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
+            {date:"2027-01-15", day:"الجمعة", name:"صيدلية قصي - صيدلية فاطمة الحجار - صيدلية عبد الرحمن - صيدلية الراغب", location:"مناوبة طوال اليوم"},
+            {date:"2027-01-16", day:"السبت", name:"صيدلية قصي", location:"الشارع العام"},
+            {date:"2027-01-17", day:"الأحد", name:"صيدلية هبة الله الحسيان", location:"مقابل بوظة الشام"},
+            {date:"2027-01-18", day:"الإثنين", name:"صيدلية حارم", location:"مقابل الصراف الحمصي"},
+            {date:"2027-01-19", day:"الثلاثاء", name:"صيدلية محمد العريس", location:"مقابل مجمع السلام"},
+            {date:"2027-01-20", day:"الأربعاء", name:"صيدلية علاء الدين", location:"مقابل الكراج"},
+            {date:"2027-01-21", day:"الخميس", name:"صيدلية عبد الرحمن", location:"دوار الساعة"},
+            {date:"2027-01-22", day:"الجمعة", name:"صيدلية العريس - صيدلية هبة بيازيد - صيدلية ريم - صيدلية هبة الله الحسيان", location:"مناوبة طوال اليوم"},
+            {date:"2027-01-23", day:"السبت", name:"صيدلية الراغب", location:"مقابل مشفى الحياة"},
+            {date:"2027-01-24", day:"الأحد", name:"صيدلية ريم", location:"مقابل سوبر ماركت الراجي"},
+            {date:"2027-01-25", day:"الإثنين", name:"صيدلية قصي", location:"الشارع العام"},
+            {date:"2027-01-26", day:"الثلاثاء", name:"صيدلية اليسوف", location:"الشارع العام"},
+            {date:"2027-01-27", day:"الأربعاء", name:"صيدلية حارم", location:"مقابل الصراف الحمصي"},
+            {date:"2027-01-28", day:"الخميس", name:"صيدلية هبة بيازيد", location:"الشارع العام جانب مطعم النكمة"},
+            {date:"2027-01-29", day:"الجمعة", name:"صيدلية اليسوف - صيدلية عمار محسن - صيدلية علاء الدين - صيدلية حارم - صيدلية القاسم", location:"مناوبة طوال اليوم"},
+            {date:"2027-01-30", day:"السبت", name:"صيدلية العريس", location:"مقابل مجمع السلام"},
+            {date:"2027-01-31", day:"الأحد", name:"صيدلية القاسم", location:"الشارع العام مقابل أنس السلقيني"}
         ];
 
         // تحميل البيانات المخزنة
-        let pharmacies = JSON.parse(localStorage.getItem('admin_pharmacies_2026_12')) || defaultPharmacies;
+        let pharmacies = JSON.parse(localStorage.getItem('admin_pharmacies_2027_01')) || defaultPharmacies;
         let customCenterTitle = localStorage.getItem('customCenterTitle') || "📋 مواعيد الصيدليات في حارم";
         let customContactText = localStorage.getItem('customContactText') || "📢 للاستفسار أخوكم <strong>أبو خالد</strong> – مرصد حارم 📍";
         let customWhatsappLink = localStorage.getItem('customWhatsappLink') || "https://wa.me/963947906568";
-        let customTableTitle = localStorage.getItem('customTableTitle_2026_12') || "📅 جدول مناوبات كانون الأول 2026";
+        let customTableTitle = localStorage.getItem('customTableTitle_2027_01') || "📅 جدول مناوبات كانون الثاني 2027";
 
         // إحصائيات
         let stats = JSON.parse(localStorage.getItem('app_stats')) || { totalOpens: 0, lastDate: null, activeSessions: {} };
@@ -355,11 +355,11 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
 
         // حفظ البيانات
         function saveAllData() {
-            localStorage.setItem('admin_pharmacies_2026_12', JSON.stringify(pharmacies));
+            localStorage.setItem('admin_pharmacies_2027_01', JSON.stringify(pharmacies));
             localStorage.setItem('customCenterTitle', customCenterTitle);
             localStorage.setItem('customContactText', customContactText);
             localStorage.setItem('customWhatsappLink', customWhatsappLink);
-            localStorage.setItem('customTableTitle_2026_12', customTableTitle);
+            localStorage.setItem('customTableTitle_2027_01', customTableTitle);
             refreshUI();
         }
 
@@ -415,7 +415,7 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
                 openAdminPanel(); // refresh admin view
             });
             document.getElementById('addNewPharmacyBtn').addEventListener('click', () => {
-                const newDate = prompt("أدخل التاريخ (2026-12-xx):");
+                const newDate = prompt("أدخل التاريخ (2027-01-xx):");
                 const newDay = prompt("اليوم:");
                 const newName = prompt("اسم الصيدلية:");
                 const newLoc = prompt("الموقع:");
@@ -431,7 +431,7 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
                     customCenterTitle = "📋 مواعيد الصيدليات في حارم";
                     customContactText = "📢 للاستفسار أخوكم <strong>أبو خالد</strong> – مرصد حارم 📍";
                     customWhatsappLink = "https://wa.me/963947906568";
-                    customTableTitle = "📅 جدول مناوبات كانون الأول 2026";
+                    customTableTitle = "📅 جدول مناوبات كانون الثاني 2027";
                     saveAllData();
                     openAdminPanel();
                 }
