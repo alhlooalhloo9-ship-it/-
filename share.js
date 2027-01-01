@@ -161,3 +161,55 @@ btn.onclick=async function(){
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
+
+
+// شريط تحديث لمستخدمي النسخ القديمة (قبل المحدّث الداخلي): يظهر داخل التطبيق فقط
+// إذا كانت نسخة المستخدم أقدم من المنشورة، ويقوده لتنزيل النسخة الجديدة مرة أخيرة.
+// من عنده المحدّث الداخلي (جسر appVersionCode) يصله الحوار من التطبيق نفسه فلا شريط.
+(function(){
+ try{
+  var m=/HaremAndroidApp\/([0-9]+(?:\.[0-9]+)*)/.exec(navigator.userAgent||'');
+  if(!m)return; // متصفح عادي: لا شريط
+  if(window.HaremAndroid&&typeof HaremAndroid.appVersionCode==='function')return;
+  var mine=m[1].split('.').map(Number);
+  function newer(a,b){for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y;}return false;}
+  fetch('app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+   var latest=String(v.versionName||'').split('.').map(Number);
+   if(!newer(latest,mine))return;
+   try{
+    var dismissed=JSON.parse(localStorage.getItem('harem_update_dismissed')||'{}');
+    if(dismissed.v===v.versionName&&Date.now()-dismissed.at<12*3600*1000)return;
+   }catch(e){}
+   function build(){
+    if(!document.body||document.getElementById('haremUpdateBar'))return;
+    var bar=document.createElement('div');bar.id='haremUpdateBar';bar.dir='rtl';
+    bar.style.cssText='margin:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#0B3D2E,#127a55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;line-height:1.7';
+    var title=document.createElement('div');
+    title.style.cssText='font-weight:800;font-size:16px';
+    title.textContent='⬆️ يوجد تحديث جديد لخدمات حارم'+(v.versionName?' (نسخة '+v.versionName+')':'');
+    bar.appendChild(title);
+    if(v.notes){var notes=document.createElement('div');notes.style.cssText='white-space:pre-line;opacity:.95';notes.textContent=v.notes;bar.appendChild(notes);}
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;margin-top:10px';
+    var btn=document.createElement('a');
+    // صفحة التثبيت عبر وسيط خارجي حتى يفتحها التطبيق في المتصفح وينزّل الملف فعلاً
+    btn.href='https://cdn.jsdelivr.net/gh/alhlooalhloo9-ship-it/-@main/install.html';
+    btn.textContent='تحديث الآن ⬇️';
+    btn.style.cssText='flex:1;text-align:center;background:#17b57e;color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:800;font-size:15px';
+    var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
+    later.style.cssText='background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer';
+    later.onclick=function(){
+     try{localStorage.setItem('harem_update_dismissed',JSON.stringify({v:v.versionName,at:Date.now()}));}catch(e){}
+     bar.remove();
+    };
+    row.appendChild(btn);row.appendChild(later);bar.appendChild(row);
+    var hint=document.createElement('div');
+    hint.style.cssText='margin-top:8px;font-size:12.5px;opacity:.9';
+    hint.textContent='سيفتح المتصفح وينزّل التطبيق، ثبّته فوق القديم دون حذف. هذه آخر مرة يدوية: بعدها يصلك التحديث من داخل التطبيق.';
+    bar.appendChild(hint);
+    document.body.insertBefore(bar,document.body.firstChild);
+   }
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+  }).catch(function(){});
+ }catch(e){}
+})();
