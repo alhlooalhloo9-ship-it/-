@@ -383,6 +383,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     { id:"weather", icon:"🌤️", title:"الطقس في حارم", desc:"حرارة اليوم والأيام الجاية واحتمال المطر", href:"weather.html" },
     { id:"prayer", icon:"🕌", title:"مواقيت الصلاة", desc:"مواقيت الصلاة في حارم مع عدّاد للصلاة الجاية", href:"prayer.html" },
     { id:"qibla", icon:"🧭", title:"البوصلة", desc:"بوصلة اتجاه القبلة من حارم مع حساس الجوال", href:"qibla.html?v=7" },
+    { id:"deaths", icon:"🕊️", title:"وفيات حارم", desc:"إعلانات وفيات حارم من قناة مدينة حارم الإخبارية", href:"deaths.html" },
     // { icon:"🛒", title:"خدمة جديدة", desc:"وصف قصير للخدمة", href:"page.html" },
   ];
 
@@ -501,7 +502,8 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     }).catch(()=>{});
   })();
 
-  document.getElementById('info-qibla').innerHTML='اتجاه القبلة من حارم: 168°<span class="sub">جنوب-جنوب شرق · اضغط لفتح البوصلة 🕋</span>';
+  fetch('deaths.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const p=(d.posts||[])[0];document.getElementById('info-deaths').innerHTML=p?('آخر إعلان: '+p.text.replace(/\s+/g,' ').slice(0,90)+'…<span class="sub">إنا لله وإنا إليه راجعون</span>'):'إعلانات الوفيات من قناة حارم الإخبارية<span class="sub">تتحدث تلقائياً</span>';}).catch(()=>{});
+   document.getElementById('info-qibla').innerHTML='اتجاه القبلة من حارم: 168°<span class="sub">جنوب-جنوب شرق · اضغط لفتح البوصلة 🕋</span>';
 
   document.getElementById('svcSearch').addEventListener('input',e=>{
     const q=e.target.value.trim();
