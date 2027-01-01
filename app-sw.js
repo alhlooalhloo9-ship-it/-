@@ -3,7 +3,7 @@
 // المتغيّر فقط يبقى طازجاً: app-version.json (حوار التحديث) وبيانات اليوم
 // (rates/weather/deaths) تُجلب من الشبكة أولاً مع رجوع للذاكرة دون إنترنت.
 const CACHE='khadamat-harem-v24';
-const FILES=['./','index.html','pharmacy.html','calculator.html','weather.html','prayer.html','qibla.html','deaths.html','share.js?v=24','stats.js','app.webmanifest','app-icon.svg'];
+const FILES=['./','index.html','pharmacy.html','calculator.html','weather.html','prayer.html','qibla.html','deaths.html','share.js?v=25','stats.js','app.webmanifest','app-icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'reload'}).then(r=>{if(r.ok)return c.put(f,r);}).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

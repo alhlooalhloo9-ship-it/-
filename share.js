@@ -214,11 +214,11 @@ btn.onclick=async function(){
  try{
   var m=/HaremAndroidApp\/([0-9]+(?:\.[0-9]+)*)/.exec(navigator.userAgent||'');
   if(!m)return; // متصفح عادي: لا شريط
-  if(window.HaremAndroid&&typeof HaremAndroid.appVersionCode==='function')return;
+  try{if(window.HaremAndroid&&HaremAndroid.appVersionCode&&HaremAndroid.appVersionCode()>0)return;}catch(e){}
   var mine=m[1].split('.').map(Number);
   function newer(a,b){for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y;}return false;}
-  // إلغاء إخفاء قديم: الشريط يجب أن يظهر عند كل فتح حتى يتم التحديث فعلياً
-  try{localStorage.removeItem('harem_update_dismissed');}catch(e){}
+  // فحص مرة واحدة في جلسة فتح التطبيق فقط، لا عند التنقل بين الخانات
+  try{if(sessionStorage.getItem('harem_update_checked'))return;sessionStorage.setItem('harem_update_checked','1');}catch(e){}
   var checking=false;
   function check(){
    if(checking||document.getElementById('haremUpdateBar'))return;
@@ -227,6 +227,9 @@ btn.onclick=async function(){
    checking=false;
    var latest=String(v.versionName||'').split('.').map(Number);
    if(!newer(latest,mine))return;
+   // «لاحقاً» يؤجل نفس النسخة 12 ساعة؛ نسخة أحدث من المؤجلة تظهر فوراً
+   try{var d=JSON.parse(localStorage.getItem('harem_update_dismissed_v2')||'null');
+    if(d&&d.vc>=(v.versionCode||0)&&Date.now()-d.at<12*3600*1000)return;}catch(e){}
    function build(){
     if(!document.body||document.getElementById('haremUpdateBar'))return;
     var bar=document.createElement('div');bar.id='haremUpdateBar';bar.dir='rtl';
@@ -251,7 +254,7 @@ btn.onclick=async function(){
     var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
     later.style.cssText='background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer';
     later.onclick=function(){
-     // إخفاء لهذه المشاهدة فقط؛ يعود الشريط عند فتح التطبيق أو عودته للمقدمة
+     try{localStorage.setItem('harem_update_dismissed_v2',JSON.stringify({vc:v.versionCode||0,at:Date.now()}));}catch(e){}
      bar.remove();
     };
     row.appendChild(btn);row.appendChild(later);card.appendChild(row);
@@ -264,10 +267,6 @@ btn.onclick=async function(){
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
   }).catch(function(){checking=false;});
   }
-  check();
-  // البقاء في نفس الخانة يعني لا إعادة تحميل عند العودة؛ أعد الفحص عند إظهار التطبيق
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
-  window.addEventListener('pageshow',check);
-  window.addEventListener('focus',check);
+  check(); // عند فتح التطبيق فقط
  }catch(e){}
 })();

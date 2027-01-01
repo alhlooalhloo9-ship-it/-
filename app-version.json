@@ -1,7 +1,7 @@
 {
- "versionCode": 16,
- "versionName": "1.15",
- "notes": "• رجع حجم الواجهة داخل الخانات طبيعياً مثل الرئيسية والمتصفح بلا تضخم.\n• الخط بقي واضحاً وكبيراً قليلاً.\n• الشريط السفلي وزر المشاركة ثابتان، وفتح الخانات سريع.",
+ "versionCode": 17,
+ "versionName": "1.16",
+ "notes": "• إصلاح تكرار رسالة التحديث: من حدّث لآخر نسخة لا تظهر له الرسالة.\n• زر «لاحقاً» يؤجل الرسالة 12 ساعة.\n• التحديث من داخل التطبيق مباشرة دون صفحات.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
