@@ -28,6 +28,29 @@ out = {
     "updated": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime("%Y-%m-%d %H:%M"),
     "posts": posts,
 }
+
+def _death_name(t):
+    tn=re.sub(r"[\u064b-\u0652]","",t)
+    lines=[l.strip(" .،:") for l in tn.splitlines() if l.strip()]
+    for i,l in enumerate(lines):
+        m=re.search(r"(?:في ذمة الله|انتقلت? إلى رحمة الله(?: تعالى)?|ننعى وفاة|ننعي وفاة)[:\s]*(.*)$",l)
+        if m:
+            rest=m.group(1).strip(" .،:")
+            if rest and len(rest)>2: return rest.split("،")[0].strip()
+            if i+1<len(lines): return lines[i+1].split("،")[0].strip()
+    return lines[0].split("،")[0].strip() if lines else ""
+def _death_dua(t):
+    if re.search(r"رحمها|انتقلت|المرحومة|الفقيدة",t):
+        return "🤲 اللهم اغفر لها وارحمها، وعافها واعفُ عنها، وأكرم نُزلها ووسّع مدخلها، واجعل قبرها روضةً من رياض الجنة، وألهم أهلها وذويها الصبر والسلوان. إنا لله وإنا إليه راجعون."
+    return "🤲 اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نُزله ووسّع مدخله، واجعل قبره روضةً من رياض الجنة، وألهم أهله وذويه الصبر والسلوان. إنا لله وإنا إليه راجعون."
+def _fresh(date_str):
+    # يبقى المنشور 5 أيام فقط ثم يختفي لتخفيف الذاكرة
+    try:
+        dt=datetime.datetime.fromisoformat(date_str.replace("Z","+00:00"))
+        if dt.tzinfo is None: dt=dt.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=3)))
+        return datetime.datetime.now(datetime.timezone.utc)-dt <= datetime.timedelta(days=5)
+    except Exception:
+        return False
 # ===== وفيات حارم: فلترة إعلانات الوفيات من قناة مدينة حارم الإخبارية =====
 deaths=[]
 try:
@@ -42,8 +65,9 @@ try:
         t=re.sub(r"<br\s*/?>","\n",m.group(1)); t=re.sub(r"<[^>]+>","",t); t=html.unescape(t).strip()
         tn=re.sub(r"[\u064b-\u0652]","",t)
         if len(t)<20 or not re.search(KEYS,tn): continue
-        deaths.append({"date":dt.group(1) if dt else "","text":t,"link":lk.group(1) if lk else "https://t.me/harimcity"})
-    deaths=deaths[::-1][:30]
+        ph=re.search(r'tgme_widget_message_photo_wrap[^>]*background-image:url\(\'([^\']+)\'\)',b)
+        deaths.append({"date":dt.group(1) if dt else "","text":t,"name":_death_name(t),"photo":ph.group(1) if ph else "","dua":_death_dua(t),"link":lk.group(1) if lk else "https://t.me/harimcity"})
+    deaths=[p for p in deaths[::-1] if _fresh(p.get("date",""))][:30]
 except Exception as e:
     print("deaths fetch failed",e)
 if not deaths:
@@ -52,6 +76,7 @@ if not deaths:
         deaths=json.load(open("weather-source.json",encoding="utf-8")).get("deaths",[])
     except Exception:
         deaths=[]
+deaths=[p for p in deaths if _fresh(p.get("date",""))]
 out["deaths"]=deaths
 out["deathsUpdated"]=out["updated"]
 with open("weather-source.json", "w", encoding="utf-8") as f:

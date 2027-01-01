@@ -11,6 +11,9 @@ h1{font-size:1.5rem;margin:6px 0 2px;color:#f3d9a4}
 .post{background:#10322e;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin:0 0 14px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
 .post .date{color:#8fd8c3;font-size:.85rem;margin-bottom:8px}
 .post a{color:#8fd8c3}
+.post .name{font-size:1.5rem;font-weight:800;color:#f3d9a4;line-height:1.5;margin:2px 0 6px}
+.post .photo{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin:0 0 12px}
+.post .dua{background:rgba(243,217,164,.1);border:1px solid rgba(243,217,164,.35);border-radius:14px;padding:12px 14px;margin-top:12px;color:#f7e8c8}
 .empty{background:#10322e;border-radius:18px;padding:22px;text-align:center;line-height:2}
 a{color:#8fd8c3}
 </style>
@@ -23,11 +26,13 @@ a{color:#8fd8c3}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 Promise.all([fetch('weather-source.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return{};}),fetch('deaths.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return{};})]).then(function(a){var d={updated:a[0].deathsUpdated||a[1].updated,posts:(a[0].deaths&&a[0].deaths.length?a[0].deaths:(a[1].posts||[]))};
   if(d.updated)document.getElementById('updated').textContent='آخر تحديث: '+d.updated;
-  var posts=d.posts||[],list=document.getElementById('list');
-  if(!posts.length){list.innerHTML='<div class="empty">لا توجد إعلانات وفيات منشورة هنا بعد.<br>ستظهر تلقائياً عند نزول إعلان جديد في القناة إن شاء الله.</div>';return;}
+  var FIVE=5*24*60*60*1000,now=Date.now();
+  var posts=(d.posts||[]).filter(function(p){var t=p.date?new Date(p.date).getTime():0;return t&&now-t<=FIVE;}),list=document.getElementById('list');
+  if(!posts.length){list.innerHTML='<div class="empty">لا توجد إعلانات وفيات منشورة هنا حالياً.<br>يُعرض كل إعلان خمسة أيام ثم يختفي، وسيظهر الجديد تلقائياً عند نزوله في القناة إن شاء الله.</div>';return;}
+  function dua(p){if(p.dua)return p.dua;return /رحمها|انتقلت|المرحومة|الفقيدة/.test(p.text||'')?'🤲 اللهم اغفر لها وارحمها، وعافها واعفُ عنها، وأكرم نُزلها ووسّع مدخلها، واجعل قبرها روضةً من رياض الجنة، وألهم أهلها وذويها الصبر والسلوان. إنا لله وإنا إليه راجعون.':'🤲 اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نُزله ووسّع مدخله، واجعل قبره روضةً من رياض الجنة، وألهم أهله وذويه الصبر والسلوان. إنا لله وإنا إليه راجعون.';}
   list.innerHTML=posts.map(function(p){
     var date=p.date?new Date(p.date).toLocaleString('ar-SY',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-    return '<div class="post">'+(date?'<div class="date">'+esc(date)+'</div>':'')+esc(p.text)+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
+    return '<div class="post">'+(p.photo?'<img class="photo" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+(date?'<div class="date">'+esc(date)+'</div>':'')+(p.name?'<div class="name">'+esc(p.name)+'</div>':'')+esc(p.text)+'<div class="dua">'+esc(dua(p))+'</div>'+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
   }).join('');
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">تعذّر تحميل الإعلانات حالياً، حاول بعد قليل.</div>';});
 </script>

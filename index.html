@@ -502,7 +502,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     }).catch(()=>{});
   })();
 
-  fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const p=(d.deaths||[])[0];document.getElementById('info-deaths').innerHTML=p?('آخر إعلان: '+p.text.replace(/\s+/g,' ').slice(0,90)+'…<span class="sub">إنا لله وإنا إليه راجعون</span>'):'إعلانات الوفيات من قناة حارم الإخبارية<span class="sub">تتحدث تلقائياً</span>';}).catch(()=>{});
+  fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const now=Date.now();const p=(d.deaths||[]).filter(x=>x.date&&now-new Date(x.date).getTime()<=5*24*60*60*1000)[0];const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));document.getElementById('info-deaths').innerHTML=p?('آخر إعلان: <b style="font-size:1.05rem">'+esc(p.name||p.text.replace(/\s+/g,' ').slice(0,60))+'</b><span class="sub">إنا لله وإنا إليه راجعون · يُعرض خمسة أيام</span>'):'إعلانات الوفيات من قناة حارم الإخبارية<span class="sub">تتحدث تلقائياً</span>';}).catch(()=>{});
    document.getElementById('info-qibla').innerHTML='اتجاه القبلة من حارم: 168°<span class="sub">جنوب-جنوب شرق · اضغط لفتح البوصلة 🕋</span>';
 
   document.getElementById('svcSearch').addEventListener('input',e=>{
