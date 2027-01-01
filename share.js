@@ -140,3 +140,38 @@ btn.onclick=async function(){
  btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 };
 })();
+
+// إشعارات منفصلة لكل خانة: زر صغير أعلى صفحة الخانة، تفعيل/إيقاف لهذه الصفحة فقط
+(function(){
+ var CATS={'pharmacy.html':['pharmacy','💊','الصيدليات'],'calculator.html':['dollar','💵','الدولار'],'weather.html':['weather','🌦️','الطقس'],'deaths.html':['deaths','🕊️','وفيات حارم']};
+ var page=location.pathname.split('/').pop()||'index.html';
+ var info=CATS[page];if(!info)return;
+ var cat=info[0];
+ function prefs(){try{return JSON.parse(localStorage.getItem('harem_notif_prefs')||'{}');}catch(e){return{};}}
+ function isOn(){
+  try{if(window.HaremAndroid&&HaremAndroid.getNotifPref)return HaremAndroid.getNotifPref(cat)!=='off';}catch(e){}
+  var p=prefs();return p[cat]!==false;
+ }
+ function save(on){
+  try{var p=prefs();p[cat]=on;localStorage.setItem('harem_notif_prefs',JSON.stringify(p));}catch(e){}
+  try{if(window.HaremAndroid&&HaremAndroid.setNotifPref)HaremAndroid.setNotifPref(cat,on);}catch(e){}
+ }
+ function build(){
+  if(!document.body||document.getElementById('haremNotifBar'))return;
+  var on=isOn();save(on);
+  var bar=document.createElement('div');bar.id='haremNotifBar';bar.dir='rtl';
+  bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px;padding:7px 12px;border-radius:12px;background:#0B3D2E;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)';
+  var label=document.createElement('span');label.textContent='🔔 إشعارات '+info[2]+' '+info[1];
+  var btn=document.createElement('button');btn.type='button';
+  btn.style.cssText='border:none;border-radius:999px;padding:5px 16px;font-size:13px;font-weight:800;cursor:pointer;color:#fff;flex:none';
+  function paint(){btn.textContent=on?'مفعّلة ✓':'موقوفة ✕';btn.style.background=on?'#17b57e':'#6b7280';btn.setAttribute('aria-pressed',on?'true':'false');}
+  paint();
+  btn.onclick=function(){
+   on=!on;save(on);paint();
+   if(on){try{if(window.HaremAndroid&&HaremAndroid.notificationStatus&&HaremAndroid.notificationStatus()!=='granted'&&HaremAndroid.requestNotifications)HaremAndroid.requestNotifications();}catch(e){}}
+  };
+  bar.appendChild(label);bar.appendChild(btn);
+  document.body.insertBefore(bar,document.body.firstChild);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
