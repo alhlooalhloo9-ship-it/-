@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تثبيت تطبيق معرض الحلو برو</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#563bee,#c7005f);color:#fff;text-align:center;padding:48px 20px;margin:0;min-height:100vh}
+.icon{width:92px;height:92px;margin:0 auto;border-radius:26px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+h1{font-size:34px;margin:16px 0 4px}
+.ver{opacity:.94;font-size:17px;margin:0 0 30px}
+button{background:#fff;color:#a80050;border:0;border-radius:18px;padding:20px 34px;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);width:100%;max-width:400px}
+button:disabled{opacity:.75;cursor:wait}
+p{line-height:1.9;font-size:17px;max-width:460px;margin:24px auto 0}
+#msg{font-weight:700;min-height:32px}
+.note{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:14px 18px}
+</style>
+</head>
+<body>
+<div class="icon" aria-hidden="true">🌸</div>
+<h1>معرض الحلو برو</h1>
+<p class="ver" id="ver">صورك وفيديوهاتك • بدون إعلانات</p>
+<button id="dl" type="button">تنزيل معرض الحلو برو</button>
+<p id="msg" role="status"></p>
+<p>اضغط الزر لتنزيل التطبيق، ثم افتح الملف المنزّل وثبّته. إذا طلب الهاتف السماح بالتثبيت من هذا المصدر، وافق مرة واحدة. يثبّت فوق النسخة السابقة من «معرض الحلو برو» دون حذف بياناته، ويبقى «معرض الحلو» القديم مستقلاً كما هو.</p>
+<p class="note">إذا ظهر فحص حماية Google Play فهذا طبيعي لأن التطبيق غير منشور في المتجر بعد؛ اضغط «فحص التطبيق» وانتظر حتى يكتمل، ثم تابع التثبيت.</p>
+<script>
+var btn=document.getElementById('dl'),msg=document.getElementById('msg');
+fetch('gallery-pro-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+  if(!r.ok)throw new Error('version');
+  return r.json();
+}).then(function(v){
+  if(v&&v.versionName)document.getElementById('ver').textContent='الإصدار '+v.versionName+' • صورك وفيديوهاتك • بدون إعلانات';
+}).catch(function(){});
+btn.addEventListener('click',function(){
+  btn.disabled=true;
+  msg.textContent='عم ينزّل التطبيق…';
+  fetch('alhloo-gallery-pro.apk.b64?t='+Date.now(),{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('fetch');
+    return r.text();
+  }).then(function(b64){
+    var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;
+    a.download='alhloo-gallery-pro.apk';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+    msg.textContent='نزل التطبيق ✅ افتح الملف المنزّل وثبّته.';
+    btn.disabled=false;
+  }).catch(function(){
+    msg.textContent='ما قدرنا ننزّل، جرّب مرة تانية.';
+    btn.disabled=false;
+  });
+});
+</script>
+</body>
+</html>
