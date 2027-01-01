@@ -21,7 +21,7 @@ a{color:#8fd8c3}
 <div id="list"><div class="empty">جارٍ التحميل…</div></div>
 <script>
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-fetch('deaths.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+Promise.all([fetch('weather-source.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return{};}),fetch('deaths.json',{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return{};})]).then(function(a){var d={updated:a[0].deathsUpdated||a[1].updated,posts:(a[0].deaths&&a[0].deaths.length?a[0].deaths:(a[1].posts||[]))};
   if(d.updated)document.getElementById('updated').textContent='آخر تحديث: '+d.updated;
   var posts=d.posts||[],list=document.getElementById('list');
   if(!posts.length){list.innerHTML='<div class="empty">لا توجد إعلانات وفيات منشورة هنا بعد.<br>ستظهر تلقائياً عند نزول إعلان جديد في القناة إن شاء الله.</div>';return;}
