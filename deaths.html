@@ -14,6 +14,7 @@ h1{font-size:1.5rem;margin:6px 0 2px;color:#f3d9a4}
 .post .name{font-size:1.5rem;font-weight:800;color:#f3d9a4;line-height:1.5;margin:2px 0 6px}
 .post .photo{display:block;width:100%;max-height:420px;object-fit:cover;border-radius:14px;margin:0 0 12px}
 .post .dua{background:rgba(243,217,164,.1);border:1px solid rgba(243,217,164,.35);border-radius:14px;padding:12px 14px;margin-top:12px;color:#f7e8c8}
+.post .expire{font-size:.78rem;color:#7fa89c;margin-top:10px}
 .empty{background:#10322e;border-radius:18px;padding:22px;text-align:center;line-height:2}
 a{color:#8fd8c3}
 </style>
@@ -32,8 +33,10 @@ Promise.all([fetch('weather-source.json',{cache:'no-store'}).then(function(r){re
   function dua(p){if(p.dua)return p.dua;return /رحمها|انتقلت|المرحومة|الفقيدة/.test(p.text||'')?'🤲 اللهم اغفر لها وارحمها، وعافها واعفُ عنها، وأكرم نُزلها ووسّع مدخلها، واجعل قبرها روضةً من رياض الجنة، وألهم أهلها وذويها الصبر والسلوان. إنا لله وإنا إليه راجعون.':'🤲 اللهم اغفر له وارحمه، وعافه واعفُ عنه، وأكرم نُزله ووسّع مدخله، واجعل قبره روضةً من رياض الجنة، وألهم أهله وذويه الصبر والسلوان. إنا لله وإنا إليه راجعون.';}
   list.innerHTML=posts.map(function(p){
     var date=p.date?new Date(p.date).toLocaleString('ar-SY',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-    return '<div class="post">'+(p.photo?'<img class="photo" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+(date?'<div class="date">'+esc(date)+'</div>':'')+(p.name?'<div class="name">'+esc(p.name)+'</div>':'')+esc(p.text)+'<div class="dua">'+esc(dua(p))+'</div>'+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
+    return '<div class="post">'+(p.photo?'<img class="photo" src="'+esc(p.photo)+'" alt="" loading="lazy" onerror="this.remove()">':'')+(date?'<div class="date">'+esc(date)+'</div>':'')+(p.name?'<div class="name">'+esc(p.name)+'</div>':'')+esc(p.text)+'<div class="dua">'+esc(dua(p))+'</div>'+'<div class="expire" data-expire="'+(new Date(p.date).getTime()+FIVE)+'">⏳ يختفي هذا المنشور بعد …</div>'+(p.link?'<div><a href="'+esc(p.link)+'" target="_blank" rel="noopener">المنشور الأصلي في القناة</a></div>':'')+'</div>';
   }).join('');
+  function tick(){var n=Date.now();document.querySelectorAll('.expire').forEach(function(el){var left=+el.getAttribute('data-expire')-n;if(left<=0){var card=el.closest('.post');if(card)card.remove();return;}var dd=Math.floor(left/86400000),hh=Math.floor(left%86400000/3600000),mm=Math.floor(left%3600000/60000);el.textContent='⏳ يختفي هذا المنشور بعد '+(dd?dd+(dd==1?' يوم':' أيام')+' و ':'')+hh+(hh==1?' ساعة':' ساعات')+' و '+mm+(mm==1?' دقيقة':' دقائق');});}
+  tick();setInterval(tick,30000);
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">تعذّر تحميل الإعلانات حالياً، حاول بعد قليل.</div>';});
 </script>
 <script src="share.js?v=13"></script>
