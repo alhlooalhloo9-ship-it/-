@@ -73,7 +73,7 @@
   .rates .upd { margin-top:10px; font-size:.8rem; color:var(--muted); }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:0 16px 26px; }
 
-  .menu-btn{position:absolute;top:14px;right:14px;background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:var(--shadow);border-radius:12px;padding:6px 14px;font-size:1.2rem;cursor:pointer}
+  .menu-btn{position:absolute;top:14px;right:14px;width:46px;height:46px;display:grid;place-items:center;z-index:5;background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:var(--shadow);border-radius:12px;padding:6px 14px;font-size:1.2rem;cursor:pointer}
   .ticker{background:#ede9fe;color:#2e1065;overflow:hidden;white-space:nowrap;padding:8px 0;margin:10px 16px 0;border-radius:999px}
   .ticker-inner{display:inline-block;padding-right:100%;animation:tick 22s linear infinite;font-weight:700;font-size:.95rem}
   .ticker .buy{color:#166534}.ticker .sell{color:#b91c1c}
@@ -119,8 +119,8 @@
   .notif small{opacity:.75}
   .notif button{margin-right:auto;background:#7c3aed;color:#fff;border:none;border-radius:999px;padding:10px 24px;font-weight:800;font-family:inherit;cursor:pointer}
   .bottom-nav{position:fixed;bottom:0;right:0;left:0;background:var(--surface);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
-  .bottom-nav a,.bottom-nav button{background:none;border:none;font-family:inherit;text-decoration:none;color:var(--muted);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-  .bottom-nav .ic{font-size:1.25rem}
+  .bottom-nav a,.bottom-nav button{background:none;border:none;font-family:inherit;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .bottom-nav .ic{font-size:1.5rem;line-height:1.25}
   .bottom-nav .on{color:#1d4ed8}
   body.dark-mode .bottom-nav .on{color:#93c5fd}
   body.dark-mode .clock-line,body.dark-mode .sec-head span,body.dark-mode header h1 .gold{color:#c4b5fd}
@@ -223,7 +223,7 @@ footer{color:#5f6f6a!important}
 <style id="design4b">
 body{background:radial-gradient(ellipse 90% 220px at 20% 0,#f0dcba 0%,transparent 70%),radial-gradient(ellipse 80% 200px at 85% 40px,#e8d2ab 0%,transparent 70%),linear-gradient(180deg,#fbf4e6,#f6ecd7)!important}
 header{text-align:right!important;padding:18px 18px 4px!important}
-.brand{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;padding-inline-start:62px}
 .logo{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:2.2rem;color:#0f766e;border:3px solid #0f766e;border-radius:18px;background:rgba(255,255,255,.5)}
 .brand h1{font-size:1.9rem!important;color:#7c5a2e!important;margin:0!important}
 .brand p{margin:2px 0 0!important;color:#5f6f6a!important}
@@ -367,7 +367,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
 (function(){
  function applyFont(v){document.documentElement.style.fontSize=(16*v)+'px';document.body.style.zoom=v;
   document.querySelectorAll('#fontSeg button').forEach(function(b){b.classList.toggle('on',+b.dataset.font===v);});}
- var v=parseFloat(localStorage.getItem('font_scale'))||1;applyFont(v);
+ var v=parseFloat(localStorage.getItem('font_scale'))||1.08;applyFont(v);
  document.querySelectorAll('#fontSeg button').forEach(function(b){b.onclick=function(){var nv=parseFloat(b.dataset.font);localStorage.setItem('font_scale',nv);applyFont(nv);};});
 })();
 </script>
@@ -462,7 +462,8 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
   window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';document.getElementById('installHint').style.display='none';});
 
   document.getElementById('shareBtn').addEventListener('click',async()=>{
-    const data={title:'خدمات حارم | مركز الحلو',text:'تطبيق خدمات حارم: الصيدليات المناوبة، أسعار الدولار بسعر إدلب، والطقس في حارم. افتح الرابط وثبّته على جوالك 👇',url:'https://alhlooalhloo9-ship-it.github.io/-/'};
+    const data={title:'خدمات حارم | مركز الحلو',text:'تطبيق خدمات حارم: الصيدليات المناوبة، أسعار الدولار بسعر إدلب، والطقس في حارم. اضغط الرابط لتنزيل التطبيق وتثبيته على جوالك 👇',url:'https://alhlooalhloo9-ship-it.github.io/-/install.html'};
+    if(window.HaremAndroid&&HaremAndroid.shareText){HaremAndroid.shareText(data.title,data.text+'\n'+data.url);return;}
     if(navigator.share){try{await navigator.share(data)}catch(e){}}
     else{try{await navigator.clipboard.writeText(data.text+'\n'+data.url);alert('تم نسخ الرابط، الصقه وين ما بدك ✅')}catch(e){prompt('انسخ الرابط:',data.url)}}
   });
@@ -534,7 +535,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     });
   };
 </script>
-<script src="share.js?v=10"></script><script src="stats.js?v=5"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=11"></script><script src="stats.js?v=5"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>

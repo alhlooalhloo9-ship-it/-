@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تثبيت تطبيق خدمات حارم</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:#0b3d2e;color:#fff;text-align:center;padding:48px 20px}
+button{background:#17b57e;color:#fff;border:0;border-radius:16px;padding:18px 34px;font-size:20px;font-weight:800;cursor:pointer}
+p{line-height:1.9;font-size:17px}</style></head><body>
+<h1>📲 تطبيق خدمات حارم</h1>
+<p id="msg">عم نجهّز تنزيل التطبيق…</p>
+<button id="dl" type="button">تنزيل وتثبيت التطبيق</button>
+<p>بعد التنزيل اضغط على الملف لتثبيته. إذا طلب الهاتف السماح بالتثبيت من المتصفح، وافق مرة واحدة.</p>
+<script>
+async function download(){
+ var msg=document.getElementById('msg');msg.textContent='عم ينزّل التطبيق…';
+ try{
+  var b64=await (await fetch('harem-services.apk.b64',{cache:'no-store'})).text();
+  var bin=atob(b64.trim());var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='harem-services.apk';document.body.appendChild(a);a.click();a.remove();
+  msg.textContent='نزل التطبيق ✅ اضغط على الملف المنزّل لتثبيته.';
+ }catch(e){msg.textContent='تعذّر التنزيل، اضغط الزر مرة ثانية.';}
+}
+document.getElementById('dl').onclick=download;
+window.addEventListener('load',function(){setTimeout(download,600);});
+</script></body></html>

@@ -1,5 +1,5 @@
 // حجم الخط المختار من الإعدادات يطبق على كل الصفحات
-(function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1;
+(function(){try{var v=parseFloat(localStorage.getItem('font_scale'))||1.08;
 function a(){document.documentElement.style.fontSize=(16*v)+'px';if(document.body)document.body.style.zoom=v;}
 a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 // عند الخروج من التطبيق والعودة إليه: الرجوع للصفحة الرئيسية دائماً
@@ -22,19 +22,19 @@ a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 })();
 (function(){
 var btn=document.createElement('button');
-btn.innerHTML='🔗';
+btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-28px;flex:none';
+btn.style.cssText='width:60px;height:60px;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-30px;flex:none';
 (function(){
  var page=location.pathname.split('/').pop()||'index.html';
  var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
  if(!nav){
   nav=document.createElement('div');
   nav.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
-  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML=icon+'<br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;min-width:56px;line-height:1.5';return a;}
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:23px;line-height:1.25">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;min-width:60px;line-height:1.45;font-size:14px';return a;}
   nav.appendChild(item('🏠','الرئيسية','index.html'));
   nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
-  var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:11px;line-height:1.4';
+  var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:12.5px;font-weight:700;line-height:1.4';
   wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='شارك معلومة الصفحة';wrap.appendChild(cap);
   nav.appendChild(wrap);
   nav.appendChild(item('♡','المفضلة','index.html'));
@@ -58,7 +58,7 @@ btn.style.cssText='width:56px;height:56px;border-radius:50%;border:4px solid var
   if(mid){mid.replaceWith(btn);}
  }
 })();
-var APP='https://alhlooalhloo9-ship-it.github.io/-/';
+var APP='https://alhlooalhloo9-ship-it.github.io/-/install.html';
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function stamp(){var d=new Date();return d.toLocaleDateString('ar-SY')+' · '+d.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});}
 async function info(){
@@ -117,11 +117,13 @@ function drawCard(data){
  x.fillStyle='#fbbf24';x.font='bold 38px Arial';x.fillText(APP,540,1010);
  return new Promise(function(res){c.toBlob(res,'image/png');});
 }
+var SHARE_ICON=btn.innerHTML;
 btn.onclick=async function(){
  btn.textContent='⏳';
  try{
   var data=await info();
-  var text=data.title+'\n'+data.lines.join('\n')+'\n'+stamp()+'\nمن تطبيق خدمات حارم: '+APP;
+  var text=data.title+'\n'+data.lines.join('\n')+'\n'+stamp()+'\nمن تطبيق خدمات حارم، ثبّته من هنا: '+APP;
+  if(window.HaremAndroid&&HaremAndroid.shareText){HaremAndroid.shareText(data.title,text);btn.innerHTML=SHARE_ICON;return;}
   var blob=await drawCard(data);
   var file=new File([blob],'khadamat-harem.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -134,6 +136,6 @@ btn.onclick=async function(){
    alert('انحفظت الصورة واننسخ النص ✅');
   }
  }catch(e){}
- btn.innerHTML='🔗';
+ btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 };
 })();
