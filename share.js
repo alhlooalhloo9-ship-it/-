@@ -173,7 +173,7 @@ btn.onclick=async function(){
 
 // إشعارات منفصلة لكل خانة: زر صغير أعلى صفحة الخانة، تفعيل/إيقاف لهذه الصفحة فقط
 (function(){
- var CATS={'pharmacy.html':['pharmacy','💊','الصيدليات'],'calculator.html':['dollar','💵','الدولار'],'weather.html':['weather','🌦️','الطقس'],'deaths.html':['deaths','🕊️','وفيات حارم']};
+ var CATS={'pharmacy.html':['pharmacy','💊','الصيدليات'],'calculator.html':['dollar','💱','العملات'],'weather.html':['weather','🌦️','الطقس'],'deaths.html':['deaths','🕊️','وفيات حارم']};
  var page=location.pathname.split('/').pop()||'index.html';
  var info=CATS[page];if(!info)return;
  var cat=info[0];
@@ -200,7 +200,15 @@ btn.onclick=async function(){
    on=!on;save(on);paint();
    if(on){try{if(window.HaremAndroid&&HaremAndroid.notificationStatus&&HaremAndroid.notificationStatus()!=='granted'&&HaremAndroid.requestNotifications)HaremAndroid.requestNotifications();}catch(e){}}
   };
-  bar.appendChild(label);bar.appendChild(btn);
+  var test=document.createElement('button');test.type='button';test.textContent='تجربة إشعار';
+  test.style.cssText='border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:transparent;flex:none';
+  test.onclick=function(){
+   try{if(window.HaremAndroid&&HaremAndroid.testNotification){HaremAndroid.testNotification(cat);return;}}catch(e){}
+   alert('زر تجربة الإشعار يعمل داخل تطبيق خدمات حارم بعد التحديث.');
+  };
+  var right=document.createElement('span');right.style.cssText='display:flex;align-items:center;gap:8px;flex:none';
+  right.appendChild(test);right.appendChild(btn);
+  bar.appendChild(label);bar.appendChild(right);
   document.body.insertBefore(bar,document.body.firstChild);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
