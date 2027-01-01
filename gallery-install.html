@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تثبيت تطبيق معرض الحلو</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(160deg,#7b1fa2,#c2185b);color:#fff;text-align:center;padding:56px 20px;margin:0;min-height:100vh;box-sizing:border-box}
+h1{font-size:34px;margin:10px 0 4px}.ver{opacity:.9;font-size:17px;margin:0 0 30px}
+button{background:#fff;color:#ad1457;border:0;border-radius:18px;padding:20px 40px;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.25);width:100%;max-width:380px}
+button:disabled{opacity:.75}
+p{line-height:1.9;font-size:17px;max-width:420px;margin:26px auto 0}
+#msg{font-weight:700;min-height:28px}</style></head><body>
+<div style="font-size:64px">🌸</div>
+<h1>معرض الحلو</h1>
+<p class="ver" id="ver">صورك وفيديوهاتك • بدون إعلانات</p>
+<button id="dl">تنزيل معرض الحلو</button>
+<p id="msg"></p>
+<p>اضغط الزر لتنزيل التطبيق، ثم افتح الملف المنزّل وثبّته. إذا طلب الهاتف السماح بالتثبيت من هذا المصدر، وافق مرة واحدة. يثبّت فوق النسخة القديمة دون حذف.</p>
+<script>
+var btn=document.getElementById('dl'),msg=document.getElementById('msg');
+fetch('gallery-version.json?t='+Date.now()).then(function(r){return r.json();}).then(function(v){
+  if(v&&v.versionName)document.getElementById('ver').textContent='الإصدار '+v.versionName+' • صورك وفيديوهاتك • بدون إعلانات';
+}).catch(function(){});
+btn.addEventListener('click',function(){
+  btn.disabled=true;msg.textContent='عم ينزّل التطبيق…';
+  fetch('alhloo-gallery.apk.b64?t='+Date.now()).then(function(r){
+    if(!r.ok)throw new Error('fetch');
+    return r.text();
+  }).then(function(b64){
+    var bin=atob(b64.replace(/\s+/g,'')),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var blob=new Blob([bytes],{type:'application/vnd.android.package-archive'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='alhloo-gallery.apk';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    msg.textContent='نزل التطبيق ✅ افتح الملف المنزّل وثبّته.';
+    btn.disabled=false;
+  }).catch(function(){
+    msg.textContent='ما قدرنا ننزّل، جرّب مرة تانية.';
+    btn.disabled=false;
+  });
+});
+</script></body></html>
