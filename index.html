@@ -524,16 +524,34 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
     star.textContent=favs.includes(id)?'★':'☆';
   });
   document.getElementById('navPlus').onclick=()=>document.getElementById('servicesGrid').scrollIntoView({behavior:'smooth'});
-  if(localStorage.getItem('notif_done')||(window.Notification&&Notification.permission==='granted')){document.querySelector('.notif').style.display='none';}
-  document.getElementById('notifBtn').onclick=()=>{
-    window.OneSignalDeferred.push(async function(OneSignal){
-      try {
-        if(window.__osError) throw new Error(window.__osError);
-        await OneSignal.Notifications.requestPermission();
-        if(OneSignal.Notifications.permission){localStorage.setItem('notif_done','1');document.querySelector('.notif').style.display='none';alert('تم تفعيل الإشعارات ✅');}else{alert('لم يتم تفعيل الإشعارات');}
-      } catch(e) { alert('تعذّر التفعيل: '+(e && e.message ? e.message : e)); }
-    });
-  };
+  (function(){
+   var card=document.querySelector('.notif'),btn=document.getElementById('notifBtn');
+   function hide(){card.style.display='none';}
+   function show(){card.style.display='';}
+   function granted(){
+     if(window.HaremAndroid&&HaremAndroid.notificationStatus){try{return HaremAndroid.notificationStatus()==='granted';}catch(e){return false;}}
+     return !!(window.Notification&&Notification.permission==='granted');
+   }
+   function refresh(){if(granted())hide();else show();}
+   refresh();
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
+   window.addEventListener('focus',refresh);
+   window.__haremNotifResult=function(ok){
+     if(ok||granted()){hide();alert('تم تفعيل الإشعارات ✅');}
+     else{show();alert('لم يتم تفعيل الإشعارات. اضغط «تفعيل» ووافق على الإذن، أو فعّلها من إعدادات الهاتف ← التطبيقات ← خدمات حارم ← الإشعارات.');}
+   };
+   btn.onclick=function(){
+     if(granted()){hide();return;}
+     if(window.HaremAndroid&&HaremAndroid.requestNotifications){HaremAndroid.requestNotifications();return;}
+     window.OneSignalDeferred.push(async function(OneSignal){
+       try{
+         if(window.__osError)throw new Error(window.__osError);
+         await OneSignal.Notifications.requestPermission();
+         window.__haremNotifResult(!!OneSignal.Notifications.permission);
+       }catch(e){show();alert('تعذّر التفعيل: '+(e&&e.message?e.message:e));}
+     });
+   };
+  })();
 </script>
 <script src="share.js?v=13"></script><script src="stats.js?v=5"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
