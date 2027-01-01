@@ -51,11 +51,50 @@ def _fresh(date_str):
         return datetime.datetime.now(datetime.timezone.utc)-dt <= datetime.timedelta(days=5)
     except Exception:
         return False
+
+def _localize_death_photos(posts):
+    # روابط صور تيليجرام (telesco.pe) تنتهي خلال ساعات، فتختفي الصورة عند من لا يملكها في ذاكرة هاتفه.
+    # الحل: تنزيل الصورة وقت التحديث واستضافتها في الموقع نفسه (deaths-photos/) وربطها محلياً.
+    import os
+    keep=set()
+    for p in posts:
+        ph=p.get("photo","")
+        m=re.search(r"/(\d+)$",p.get("link",""))
+        if not ph or not m:
+            continue
+        local="deaths-photos/%s.jpg"%m.group(1)
+        if ph==local:
+            keep.add(local); continue
+        if ph.startswith("http"):
+            try:
+                req=urllib.request.Request(ph,headers={"User-Agent":"Mozilla/5.0"})
+                data=urllib.request.urlopen(req,timeout=30).read()
+                if len(data)>1000 and data[:3]==b"\xff\xd8\xff":
+                    os.makedirs("deaths-photos",exist_ok=True)
+                    with open(local,"wb") as fh: fh.write(data)
+                    p["photo"]=local; keep.add(local)
+            except Exception as e:
+                print("photo localize failed",p.get("link"),e)
+    # حذف صور المنشورات التي انتهت مدتها (5 أيام) حتى لا تتراكم
+    try:
+        for fn in os.listdir("deaths-photos"):
+            if "deaths-photos/"+fn not in keep:
+                os.remove(os.path.join("deaths-photos",fn))
+    except Exception:
+        pass
+    return posts
+
 # ===== وفيات حارم: فلترة إعلانات الوفيات من قناة مدينة حارم الإخبارية =====
 deaths=[]
 try:
-    req2=urllib.request.Request("https://t.me/s/harimcity",headers={"User-Agent":"Mozilla/5.0"})
-    page2=urllib.request.urlopen(req2,timeout=30).read().decode("utf-8","ignore")
+    page2=""
+    for _try in range(3):
+        try:
+            req2=urllib.request.Request("https://t.me/s/harimcity",headers={"User-Agent":"Mozilla/5.0"})
+            page2=urllib.request.urlopen(req2,timeout=30).read().decode("utf-8","ignore")
+            if "tgme_widget_message" in page2: break
+        except Exception:
+            page2=""
     KEYS=r"في ذمة الله|انتقل إلى رحمة الله|انتقلت إلى رحمة الله|إنا لله وإنا إليه راجعون|انا لله وانا اليه راجعون|ننعى وفاة|ننعي وفاة|سجلت مدينة حارم وفاة|وفاة كل من|وفاة كلّ من"
     for b in re.split(r'class="tgme_widget_message ',page2)[1:]:
         m=re.search(r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>',b,re.S)
@@ -77,6 +116,7 @@ if not deaths:
     except Exception:
         deaths=[]
 deaths=[p for p in deaths if _fresh(p.get("date",""))]
+deaths=_localize_death_photos(deaths)
 out["deaths"]=deaths
 out["deathsUpdated"]=out["updated"]
 with open("weather-source.json", "w", encoding="utf-8") as f:

@@ -63,16 +63,17 @@ Promise.all([fetch('weather-source.json',{cache:'no-store'}).then(function(r){re
     var box=document.getElementById('dua-'+idx);if(box)box.textContent=duaText;
     var title='🕊️ وفيات حارم';
     var text=title+'\n'+(p.name?p.name+'\n':'')+duaText;
-    if(window.HaremAndroid&&HaremAndroid.shareDeath){HaremAndroid.shareDeath(title,text,p.photo||'');return;}
+    var photoAbs=p.photo?new URL(p.photo,location.href).href:'';
+    if(window.HaremAndroid&&HaremAndroid.shareDeath){HaremAndroid.shareDeath(title,text,photoAbs);return;}
     if(p.photo&&navigator.canShare){
-      fetch(p.photo).then(function(r){return r.blob();}).then(function(b){
+      fetch(photoAbs).then(function(r){return r.blob();}).then(function(b){
         var f=new File([b],'wafat.jpg',{type:b.type||'image/jpeg'});
         if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:title,text:text});
         throw 0;
-      }).catch(function(){if(navigator.share)navigator.share({title:title,text:text+(p.photo?'\n'+p.photo:'')});});
+      }).catch(function(){if(navigator.share)navigator.share({title:title,text:text+(photoAbs?'\n'+photoAbs:'')});});
       return;
     }
-    if(navigator.share){navigator.share({title:title,text:text+(p.photo?'\n'+p.photo:'')});}
+    if(navigator.share){navigator.share({title:title,text:text+(photoAbs?'\n'+photoAbs:'')});}
     else if(navigator.clipboard){navigator.clipboard.writeText(text);btn.textContent='✓ نُسخ النص';setTimeout(function(){btn.textContent='↗ مشاركة';},2000);}
   });});
   function tick(){var n=Date.now();document.querySelectorAll('.expire').forEach(function(el){var left=+el.getAttribute('data-expire')-n;if(left<=0){var card=el.closest('.post');if(card)card.remove();return;}var dd=Math.floor(left/86400000),hh=Math.floor(left%86400000/3600000),mm=Math.floor(left%3600000/60000);el.textContent='⏳ يختفي هذا المنشور بعد '+(dd?dd+(dd==1?' يوم':' أيام')+' و ':'')+hh+(hh==1?' ساعة':' ساعات')+' و '+mm+(mm==1?' دقيقة':' دقائق');});}

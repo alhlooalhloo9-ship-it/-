@@ -24,10 +24,49 @@ def _fresh(date_str):
         return datetime.datetime.now(datetime.timezone.utc)-dt <= datetime.timedelta(days=5)
     except Exception:
         return False
+
+def _localize_death_photos(posts):
+    # روابط صور تيليجرام (telesco.pe) تنتهي خلال ساعات، فتختفي الصورة عند من لا يملكها في ذاكرة هاتفه.
+    # الحل: تنزيل الصورة وقت التحديث واستضافتها في الموقع نفسه (deaths-photos/) وربطها محلياً.
+    import os
+    keep=set()
+    for p in posts:
+        ph=p.get("photo","")
+        m=re.search(r"/(\d+)$",p.get("link",""))
+        if not ph or not m:
+            continue
+        local="deaths-photos/%s.jpg"%m.group(1)
+        if ph==local:
+            keep.add(local); continue
+        if ph.startswith("http"):
+            try:
+                req=urllib.request.Request(ph,headers={"User-Agent":"Mozilla/5.0"})
+                data=urllib.request.urlopen(req,timeout=30).read()
+                if len(data)>1000 and data[:3]==b"\xff\xd8\xff":
+                    os.makedirs("deaths-photos",exist_ok=True)
+                    with open(local,"wb") as fh: fh.write(data)
+                    p["photo"]=local; keep.add(local)
+            except Exception as e:
+                print("photo localize failed",p.get("link"),e)
+    # حذف صور المنشورات التي انتهت مدتها (5 أيام) حتى لا تتراكم
+    try:
+        for fn in os.listdir("deaths-photos"):
+            if "deaths-photos/"+fn not in keep:
+                os.remove(os.path.join("deaths-photos",fn))
+    except Exception:
+        pass
+    return posts
+
 posts=[]
 try:
-    req=urllib.request.Request(URL,headers={"User-Agent":"Mozilla/5.0"})
-    page=urllib.request.urlopen(req,timeout=30).read().decode("utf-8","ignore")
+    page=""
+    for _try in range(3):
+        try:
+            req=urllib.request.Request(URL,headers={"User-Agent":"Mozilla/5.0"})
+            page=urllib.request.urlopen(req,timeout=30).read().decode("utf-8","ignore")
+            if "tgme_widget_message" in page: break
+        except Exception:
+            page=""
     for b in re.split(r'class="tgme_widget_message ',page)[1:]:
         m=re.search(r'class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>',b,re.S)
         dt=re.search(r'<time datetime="([^"]+)"',b)
@@ -51,6 +90,7 @@ for p in posts[::-1]+old:
     if k in seen: continue
     seen.add(k); merged.append(p)
 merged=[p for p in merged if _fresh(p.get("date",""))][:30]
+merged=_localize_death_photos(merged)
 out={"source":"مدينة حارم الإخبارية - سورية","channel":"https://t.me/harimcity",
  "updated":datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3))).strftime("%Y-%m-%d %H:%M"),
  "posts":merged}
