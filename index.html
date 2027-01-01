@@ -450,14 +450,17 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
   document.getElementById('menuBtn').addEventListener('click',()=>{setDrawer(true);history.pushState({drawer:true},'');});
   overlay.addEventListener('click',()=>history.back());
   window.addEventListener('popstate',()=>setDrawer(false));
-  document.getElementById('installBtn2').addEventListener('click',()=>{history.back();const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
+  document.getElementById('installBtn2').addEventListener('click',()=>{if(window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent))return;history.back();const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
 
   // تثبيت تطبيق خدمات حارم كاملاً
   let deferredPrompt=null;
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  if(!standalone) document.getElementById('installHint').style.display='block';
+  const inApp=!!window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent);
+  // داخل تطبيق APK أو النسخة المثبتة لا تظهر إرشادات/أزرار التثبيت؛ تبقى للمتصفح غير المثبّت فقط
+  if(inApp||standalone){document.getElementById('installHint').style.display='none';document.getElementById('installBtn').style.display='none';document.getElementById('installBtn2').style.display='none';}
+  else document.getElementById('installHint').style.display='block';
   window.addEventListener('appinstalled',function(){localStorage.setItem('install_pop_dismissed',Date.now()+365*24*3600*1000);pop.style.display='none';});
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';document.getElementById('installHint').style.display='none';});
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(inApp||standalone)return;deferredPrompt=e;document.getElementById('installBtn').style.display='block';document.getElementById('installHint').style.display='none';});
   document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const ch=await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').style.display='none';if(!ch||ch.outcome!=='accepted')document.getElementById('installHint').style.display='block';});
   window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';document.getElementById('installHint').style.display='none';});
 
@@ -567,6 +570,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
  if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(function(){});}
  var pop=document.getElementById('installPop'),deferred=null;
  var preview=new URLSearchParams(location.search).get('preview')==='install';
+ if(window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent))return;
  if(!preview&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone))return;
  var dismissed=+localStorage.getItem('install_pop_dismissed')||0;
  if(!preview&&Date.now()-dismissed<48*3600*1000)return;
