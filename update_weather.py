@@ -54,34 +54,33 @@ def _fresh(date_str):
 
 def _localize_death_photos(posts):
     # روابط صور تيليجرام (telesco.pe) تنتهي خلال ساعات، فتختفي الصورة عند من لا يملكها في ذاكرة هاتفه.
-    # الحل: تنزيل الصورة وقت التحديث واستضافتها في الموقع نفسه (deaths-photos/) وربطها محلياً.
-    import os
-    keep=set()
+    # الحل: تنزيل الصورة وقت التحديث وتضمينها مضغوطة داخل ملف البيانات نفسه (data URI)،
+    # لأن سير العمل المجدول لا يثبّت إلا weather-source.json. يبقى رابط تيليجرام الطازج في photoUrl للمشاركة.
+    import base64, io
     for p in posts:
         ph=p.get("photo","")
-        m=re.search(r"/(\d+)$",p.get("link",""))
-        if not ph or not m:
+        if ph.startswith("data:"):
             continue
-        local="deaths-photos/%s.jpg"%m.group(1)
-        if ph==local:
-            keep.add(local); continue
-        if ph.startswith("http"):
+        if not ph.startswith("http"):
+            continue
+        try:
+            req=urllib.request.Request(ph,headers={"User-Agent":"Mozilla/5.0"})
+            data=urllib.request.urlopen(req,timeout=30).read()
+            if len(data)<=1000 or data[:3]!=b"\xff\xd8\xff":
+                continue
             try:
-                req=urllib.request.Request(ph,headers={"User-Agent":"Mozilla/5.0"})
-                data=urllib.request.urlopen(req,timeout=30).read()
-                if len(data)>1000 and data[:3]==b"\xff\xd8\xff":
-                    os.makedirs("deaths-photos",exist_ok=True)
-                    with open(local,"wb") as fh: fh.write(data)
-                    p["photo"]=local; keep.add(local)
-            except Exception as e:
-                print("photo localize failed",p.get("link"),e)
-    # حذف صور المنشورات التي انتهت مدتها (5 أيام) حتى لا تتراكم
-    try:
-        for fn in os.listdir("deaths-photos"):
-            if "deaths-photos/"+fn not in keep:
-                os.remove(os.path.join("deaths-photos",fn))
-    except Exception:
-        pass
+                from PIL import Image
+                im=Image.open(io.BytesIO(data)).convert("RGB")
+                if im.width>400:
+                    im=im.resize((400,int(im.height*400/im.width)))
+                buf=io.BytesIO(); im.save(buf,"JPEG",quality=70,optimize=True)
+                data=buf.getvalue()
+            except Exception:
+                pass
+            p["photoUrl"]=ph
+            p["photo"]="data:image/jpeg;base64,"+base64.b64encode(data).decode()
+        except Exception as e:
+            print("photo embed failed",p.get("link"),e)
     return posts
 
 # ===== وفيات حارم: فلترة إعلانات الوفيات من قناة مدينة حارم الإخبارية =====
