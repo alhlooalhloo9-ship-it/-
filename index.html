@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>مركز الحلو | حارم</title>
 <meta name="theme-color" content="#121212">
@@ -558,7 +558,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
    };
   })();
 </script>
-<script src="share.js?v=21"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=22"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>
@@ -569,7 +569,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
 </div>
 <script>
 (function(){
- if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js').catch(function(){});}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js').then(function(r){try{r.update();}catch(e){}}).catch(function(){});}
  var pop=document.getElementById('installPop'),deferred=null;
  var preview=new URLSearchParams(location.search).get('preview')==='install';
  if(window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent))return;
