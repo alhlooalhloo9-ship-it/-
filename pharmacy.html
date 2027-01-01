@@ -342,7 +342,7 @@ body.dark-mode .net{background:#14301f!important;border-color:#1f6b3d!important;
             const todayItem = pharmacies.find(p => p.date === todayISO);
             const container = document.getElementById('todayPharmacy');
             if (todayItem) container.innerHTML = `<div class="pharmacy-name">💊 ${todayItem.name}</div><div class="pharmacy-location">📍 ${todayItem.location}</div><div class="pharmacy-date">📅 ${todayItem.day} - ${todayItem.date}</div>`;
-            else container.innerHTML = `<div class="pharmacy-name">⚠️ لا توجد مناوبة</div><div class="pharmacy-location">📆 الجدول متاح</div>`;
+            else container.innerHTML = `<div class="pharmacy-name">🗓️ قريباً إن شاء الله يتوفر جدول مناوبات صيدليات حارم الجديد لعام 2027</div><div class="pharmacy-location">جارٍ ترتيب الجدول الجديد حالياً، وسيُعلن عنه فور جهوزيته بإذن الله</div>`;
         }
         function filterSearch() {
             const term = document.getElementById('searchInput').value.trim().toLowerCase();

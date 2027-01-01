@@ -472,7 +472,7 @@ body.dark-mode .notif{background:#173030!important;border-color:#2a4a4a!importan
   (function(){
     const now=new Date(),key=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const el=document.getElementById('info-pharmacy'),d=dutySchedule[key];
-    el.innerHTML=d?('مناوبة اليوم: '+d[0]+'<span class="sub">📍 '+d[1]+'</span>'):'لا توجد مناوبة مسجلة اليوم';
+    el.innerHTML=d?('مناوبة اليوم: '+d[0]+'<span class="sub">📍 '+d[1]+'</span>'):'قريباً إن شاء الله يتوفر جدول مناوبات صيدليات حارم الجديد لعام 2027<span class="sub">جارٍ ترتيبه حالياً</span>';
   })();
   fetch('rates.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
     const p=d.previous||{};
