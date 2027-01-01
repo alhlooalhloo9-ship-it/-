@@ -3,18 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- الصفحة تُمرَّر باللمس لفوق/لتحت عادياً، والبوصلة وحدها تدور مع الاتجاه: لا تكبير بالقرص ولا إزاحة أفقية -->
+<style>html,body{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:auto}</style>
 <title>بوصلة القبلة في حارم | مركز الحلو</title>
 <meta name="theme-color" content="#121212">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px;padding-bottom:120px}
+body{touch-action:pan-y;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px;padding-bottom:120px}
 a{color:#FFD700;text-decoration:none}
 .back{display:inline-block;margin-bottom:12px;font-size:16px;font-weight:700}
 header{text-align:center;padding:10px 0 14px}
 h1{font-size:28px}.sub{color:#c3cedd;margin-top:4px}
-.compass-wrap{position:relative;width:min(88vw,360px);margin:6px auto 4px}
+.compass-wrap{position:relative;width:min(88vw,360px);margin:6px auto 4px;touch-action:pan-y;contain:layout paint}
 .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #f59e0b;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-origin:50% 50%}
+svg.dial{display:block;width:100%;height:auto;touch-action:pan-y}
+#dialG{will-change:transform}
 .face{fill:#1e1e1e;stroke:#FFD700;stroke-width:3}
 .ring{fill:none;stroke:#3f3f46;stroke-width:1.5}
 .tick{stroke:#a1a1aa;stroke-width:2}
@@ -27,10 +30,10 @@ svg.dial{display:block;width:100%;height:auto;will-change:transform;transform-or
 .tail{stroke:#a1a1aa;stroke-width:7;stroke-linecap:round}
 .hub{fill:#7c3aed;stroke:#fff;stroke-width:3}
 .kaaba{font-size:42px;text-anchor:middle;dominant-baseline:central}
-.status{text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:28px;color:#fbbf24}
+.status{display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:64px;color:#fbbf24}
 .status.ok{color:#4ade80}
-.live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc}
-.sensor-diag{text-align:center;font-size:15px;font-weight:700;margin:0 0 8px;color:#c3cedd;line-height:1.7}
+.live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc;min-height:30px}
+.sensor-diag{display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;margin:0 0 8px;color:#c3cedd;line-height:1.7;min-height:52px}
 .sensor-help ol{margin:6px 22px 10px 0;line-height:2}
 .btn-chrome{display:block;text-align:center;background:#1d4ed8;color:#fff!important;margin:10px 0 8px}
 .sensor-help .plain-link{display:block;text-align:center;font-weight:800;color:#fde68a;text-decoration:underline;margin:4px 0 2px}
@@ -193,22 +196,26 @@ for(let d=0;d<360;d+=15){
 });
 
 // ===== تحديث العرض =====
-const dialSvg=document.querySelector('svg.dial'),kaabaMark=document.getElementById('kaabaMark');
+const dialG=document.getElementById('dialG'),kaabaMark=document.getElementById('kaabaMark');
+let kaabaPos=[180,52];
 const needleLine=document.getElementById('needleLine'),tailLine=document.getElementById('tailLine'),needleHead=document.getElementById('needleHead');
 const statusEl=document.getElementById('status');
 let dialRot=0; // دوران القرص على الشاشة
-function drawDial(){
-  // تدوير القرص كله عبر CSS transform على عنصر svg نفسه (أوثق بصرياً على الجوالات
-  // من سمة transform داخل SVG)، والسهم الأصفر الثابت خارج الـsvg فبيضل ثابتاً
-  dialSvg.style.transform='rotate('+dialRot+'deg)';
-  const [kx,ky]=polar(qibla,138);
-  kaabaMark.setAttribute('x',kx);kaabaMark.setAttribute('y',ky);
-  kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kx+' '+ky+')');
+function drawNeedle(){
+  // مواضع الإبرة والكعبة تتغير فقط عند تغيّر زاوية القبلة (الموقع)، لا مع كل قراءة حساس
+  kaabaPos=polar(qibla,138);
+  kaabaMark.setAttribute('x',kaabaPos[0]);kaabaMark.setAttribute('y',kaabaPos[1]);
   const [nx,ny]=polar(qibla,100),[tx,ty]=polar(qibla+180,82);
   needleLine.setAttribute('x2',nx);needleLine.setAttribute('y2',ny);
   tailLine.setAttribute('x2',tx);tailLine.setAttribute('y2',ty);
   const [hx,hy]=polar(qibla,136),[h1x,h1y]=polar(qibla-9,104),[h2x,h2y]=polar(qibla+9,104);
   needleHead.setAttribute('points',hx+','+hy+' '+h1x+','+h1y+' '+h2x+','+h2y);
+}
+function drawDial(){
+  // فقط مجموعة القرص الداخلية تدور حول مركزها؛ وجه القرص والسهم الأصفر
+  // وباقي الصفحة (نصوص وبطاقات وبانر سفلي) ثابتة لا تتحرك ولا تتراكب
+  dialG.setAttribute('transform','rotate('+dialRot+' 180 180)');
+  kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kaabaPos[0]+' '+kaabaPos[1]+')');
 }
 function refresh(){
   const {bearing,dist}=calcQibla(origin.lat,origin.lon);
@@ -218,7 +225,7 @@ function refresh(){
   document.getElementById('angVal').textContent=Math.round(bearing)+'°';
   document.getElementById('angDesc').textContent='من الشمال باتجاه عقارب الساعة · '+dirName(bearing);
   document.getElementById('distVal').textContent='المسافة إلى مكة المكرمة تقريباً '+Math.round(dist).toLocaleString('en-US')+' كم';
-  drawDial();
+  drawNeedle();drawDial();
 }
 refresh();
 
@@ -232,7 +239,7 @@ const approxNote=document.getElementById('approxNote');
 const sensorHelp=document.getElementById('sensorHelp');
 const sensorDiag=document.getElementById('sensorDiag');
 const chromeBtn=document.getElementById('chromeBtn');
-let sensorTimer=null,permissionAttempted=false;
+let sensorTimer=null,permissionAttempted=false,uiCleared=false;
 // تشخيص صريح يظهر للمستخدم حتى نعرف من صورة الشاشة ليش الحساس واقف
 let permState='لم يُطلب بعد',readingsArrived=false;
 function updateDiag(){
@@ -253,10 +260,13 @@ function applyHeading(h,rank){
   heading=h;
   if(!readingsArrived){readingsArrived=true;updateDiag();}
   targetHeading=h; // حلقة requestAnimationFrame بتحرّك القرص نحو هالهدف بسلاسة
-  compassBtn.style.display='none';
-  sensorHelp.style.display='none';
-  approxNote.style.display=(sourceRank===1)?'block':'none';
-  clearTimeout(sensorTimer);
+  if(!uiCleared){ // مرة واحدة فقط، حتى لا تعيد كل قراءة حساس رسم الصفحة كلها
+    uiCleared=true;
+    compassBtn.style.display='none';
+    sensorHelp.style.display='none';
+    approxNote.style.display=(sourceRank===1)?'block':'none';
+    clearTimeout(sensorTimer);
+  }
   startAnimLoop();
 }
 // حلقة رسم مستمرة: تنعّم دوران القرص نحو زاوية الهدف كل إطار، فالحركة مرئية
@@ -265,6 +275,14 @@ function animFrame(){
   if(targetHeading!==null){
     if(displayHeading===null)displayHeading=targetHeading;
     let diff=((targetHeading-displayHeading+540)%360)-180;
+    if(Math.abs(diff)<0.05){
+      // استقر القرص: أوقف الحلقة حتى لا تُعاد رسم الصفحة بلا داعٍ،
+      // وستُستأنف فور وصول قراءة جديدة من applyHeading
+      displayHeading=targetHeading;
+      dialRot=-displayHeading;drawDial();
+      rafStarted=false;
+      return;
+    }
     displayHeading=(displayHeading+diff*0.12+360)%360;
     dialRot=-displayHeading;
     drawDial();
@@ -333,6 +351,7 @@ function armSensorTimer(){
       compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
       compassBtn.disabled=false;
       compassBtn.style.display='block';
+      uiCleared=false;
       if(permissionAttempted)sensorHelp.style.display='block';
     }
   },2000);
@@ -413,5 +432,5 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
   statusEl.textContent='رجع الحساب لاتجاه القبلة من حارم.';
 });
 </script>
-<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=11"></script><script src="stats.js?v=3"></script></body>
+<script>(function(){function a(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=6&&h<18)}a();setInterval(a,60000)})();</script><script src="share.js?v=12"></script><script src="stats.js?v=3"></script></body>
 </html>
