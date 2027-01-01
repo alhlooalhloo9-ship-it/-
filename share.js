@@ -193,7 +193,7 @@ btn.onclick=async function(){
     row.style.cssText='display:flex;gap:8px;margin-top:10px';
     var btn=document.createElement('a');
     // صفحة التثبيت عبر وسيط خارجي حتى يفتحها التطبيق في المتصفح وينزّل الملف فعلاً
-    btn.href='https://cdn.jsdelivr.net/gh/alhlooalhloo9-ship-it/-@main/install.html';
+    btn.href='https://cdn.jsdelivr.net/gh/alhlooalhloo9-ship-it/-@59cbb3aa4650d0cc7a7e41e2199ef34dea173b8e/install.html';
     btn.textContent='تحديث الآن ⬇️';
     btn.style.cssText='flex:1;text-align:center;background:#17b57e;color:#fff;text-decoration:none;border-radius:12px;padding:11px;font-weight:800;font-size:15px';
     var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
