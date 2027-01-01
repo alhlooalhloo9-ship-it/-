@@ -173,17 +173,21 @@ btn.onclick=async function(){
   if(window.HaremAndroid&&typeof HaremAndroid.appVersionCode==='function')return;
   var mine=m[1].split('.').map(Number);
   function newer(a,b){for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!==y)return x>y;}return false;}
+  // إلغاء إخفاء قديم: الشريط يجب أن يظهر عند كل فتح حتى يتم التحديث فعلياً
+  try{localStorage.removeItem('harem_update_dismissed');}catch(e){}
+  var checking=false;
+  function check(){
+   if(checking||document.getElementById('haremUpdateBar'))return;
+   checking=true;
   fetch('app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(v){
+   checking=false;
    var latest=String(v.versionName||'').split('.').map(Number);
    if(!newer(latest,mine))return;
-   try{
-    var dismissed=JSON.parse(localStorage.getItem('harem_update_dismissed')||'{}');
-    if(dismissed.v===v.versionName&&Date.now()-dismissed.at<12*3600*1000)return;
-   }catch(e){}
    function build(){
     if(!document.body||document.getElementById('haremUpdateBar'))return;
     var bar=document.createElement('div');bar.id='haremUpdateBar';bar.dir='rtl';
-    bar.style.cssText='margin:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#0B3D2E,#127a55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;line-height:1.7';
+    // ثابت أعلى الشاشة حتى يظهر مهما كان موضع التمرير أو الخانة المفتوحة
+    bar.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:99999;padding:12px;border-radius:14px;background:linear-gradient(135deg,#0B3D2E,#127a55);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:14px;line-height:1.7';
     var title=document.createElement('div');
     title.style.cssText='font-weight:800;font-size:16px';
     title.textContent='⬆️ يوجد تحديث جديد لخدمات حارم'+(v.versionName?' (نسخة '+v.versionName+')':'');
@@ -200,7 +204,7 @@ btn.onclick=async function(){
     var later=document.createElement('button');later.type='button';later.textContent='لاحقاً';
     later.style.cssText='background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer';
     later.onclick=function(){
-     try{localStorage.setItem('harem_update_dismissed',JSON.stringify({v:v.versionName,at:Date.now()}));}catch(e){}
+     // إخفاء لهذه المشاهدة فقط؛ يعود الشريط عند فتح التطبيق أو عودته للمقدمة
      bar.remove();
     };
     row.appendChild(btn);row.appendChild(later);bar.appendChild(row);
@@ -211,6 +215,12 @@ btn.onclick=async function(){
     document.body.insertBefore(bar,document.body.firstChild);
    }
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-  }).catch(function(){});
+  }).catch(function(){checking=false;});
+  }
+  check();
+  // البقاء في نفس الخانة يعني لا إعادة تحميل عند العودة؛ أعد الفحص عند إظهار التطبيق
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  window.addEventListener('pageshow',check);
+  window.addEventListener('focus',check);
  }catch(e){}
 })();
