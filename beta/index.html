@@ -702,8 +702,21 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  var st;window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{sessionStorage.setItem('harem_home_scroll',String(window.scrollY));}catch(e){}},150);},{passive:true});
  try{var y=+sessionStorage.getItem('harem_home_scroll');if(y>0&&!location.hash)setTimeout(function(){window.scrollTo(0,y);},50);}catch(e){}
  /* تحميل الخانات بالخلفية تباعاً بعد استقرار الرئيسية */
- function preload(){Object.keys(PAGES).forEach(function(u,i){setTimeout(function(){makeFrame(u);},i*350);});}
- if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:3000});else setTimeout(preload,1500);
+ /* 1.37: تحميل مسبق خفيف متدرج لا يخنق الرئيسية: يبدأ بعد 6 ثوانٍ،
+    خانة كل 2.5 ثانية، ويتوقف مؤقتاً عند التمرير/اللمس أو إخفاء الصفحة،
+    ولا يعيد تحميل خانة جُهّزت. */
+ var lastAct=Date.now();
+ ['touchstart','scroll','click'].forEach(function(ev){window.addEventListener(ev,function(){lastAct=Date.now();},{passive:true});});
+ function preload(){
+   var queue=Object.keys(PAGES).filter(function(u){return !frames[u];});
+   (function next(){
+     if(!queue.length)return;
+     if(document.hidden||Date.now()-lastAct<3000){setTimeout(next,2000);return;}
+     makeFrame(queue.shift());
+     setTimeout(next,2500);
+   })();
+ }
+ setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:4000});else preload();},6000);
 })();
 </script>
 
@@ -714,5 +727,15 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  fetch('../app-version-beta.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
  fetch('../app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
 ]).then(function(v){document.getElementById('betaBadge').style.display=(v[0].versionCode>v[1].versionCode)?'block':'none';}).catch(function(){});}
-check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('pageshow',check);window.addEventListener('focus',check);setInterval(function(){if(!document.hidden)check();},20000);})();</script></body>
+check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('pageshow',check);window.addEventListener('focus',check);setInterval(function(){if(!document.hidden)check();},20000);})();</script><style id="v137fix">/* 1.37: شريط سفلي أخفض قليلاً وألصق بأسفل الشاشة */
+.bottom-nav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important}
+.bottom-nav a,.bottom-nav button{gap:1px!important}
+.bottom-nav .ic{font-size:1.35rem!important;line-height:1.15!important}
+.bottom-nav .plus{margin-top:-14px!important}
+main{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
+</style>
+<script>/* 1.37: الضغط على «الرئيسية» وهو بالرئيسية لا يعيد التحميل أبداً */
+(function(){var a=document.querySelector('.bottom-nav a.on');if(!a)return;
+a.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+</body>
 </html>
