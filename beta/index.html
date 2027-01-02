@@ -608,7 +608,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 </div>
 <script>
 (function(){
- if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js').then(function(r){try{r.update();}catch(e){}}).catch(function(){});}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('OneSignalSDKWorker.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});}
  var pop=document.getElementById('installPop'),deferred=null;
  var preview=new URLSearchParams(location.search).get('preview')==='install';
  if(window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent))return;
@@ -704,5 +704,5 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  fetch('../app-version-beta.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
  fetch('../app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
 ]).then(function(v){document.getElementById('betaBadge').style.display=(v[0].versionCode>v[1].versionCode)?'block':'none';}).catch(function(){});}
-check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});})();</script></body>
+check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('pageshow',check);window.addEventListener('focus',check);setInterval(function(){if(!document.hidden)check();},20000);})();</script></body>
 </html>
