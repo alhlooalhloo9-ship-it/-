@@ -633,7 +633,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 <script>
 // دخول سري للإحصائيات: ضغط مطول على صورة حارم ثم الرمز
 (function(){var logo=document.getElementById('haremHero');if(!logo)return;var t=null;
-function start(){t=setTimeout(function(){var code=prompt('أدخل الرمز');if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');location.href='stats-admin.html';}},1200)}
+function start(){t=setTimeout(function(){var code=prompt('أدخل الرمز');if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel)HaremAndroid.setOwnerChannel(true);}catch(e){}location.href='stats-admin.html';}},1200)}
 function stop(){if(t)clearTimeout(t);t=null}
 logo.addEventListener('touchstart',start,{passive:true});logo.addEventListener('touchend',stop);logo.addEventListener('touchmove',stop);
 logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);logo.addEventListener('mouseleave',stop);})();
@@ -697,17 +697,5 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
 })();
 </script>
 
-<script>
-/* قناة تجريبية خاصة بالمطوّر: ضغط مطوّل على «المطور» ثم الرمز يفعّل/يوقف التجريبي.
-   غير مرئي للمستخدمين، والضغط العادي يفتح واتساب كما هو. */
-(function(){var el=document.querySelector('.dev-float');if(!el)return;var t=null,fired=false;
-function start(){fired=false;t=setTimeout(function(){fired=true;
- if(window.HaremAndroid&&HaremAndroid.toggleBetaChannel){var code=prompt('أدخل الرمز');if(code)HaremAndroid.toggleBetaChannel(code);}
-},1200)}
-function stop(){if(t)clearTimeout(t);t=null}
-el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchend',stop);el.addEventListener('touchmove',stop);
-el.addEventListener('mousedown',start);el.addEventListener('mouseup',stop);el.addEventListener('mouseleave',stop);
-el.addEventListener('click',function(e){if(fired){e.preventDefault();fired=false;}});})();
-</script>
 <div style="position:fixed;top:6px;left:6px;z-index:99998;background:#7c3aed;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;pointer-events:none">🧪 تجريبي</div></body>
 </html>
