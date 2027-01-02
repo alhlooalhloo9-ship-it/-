@@ -9,6 +9,12 @@ button{background:#17b57e;color:#fff;border:0;border-radius:14px;padding:14px 28
 a{color:#9fe8c9;display:block;text-align:center;margin-top:16px;font-size:17px}
 table{width:100%;max-width:480px;margin:0 auto;border-collapse:collapse}td{padding:8px;border-bottom:1px solid rgba(255,255,255,.15);font-size:16px}</style></head><body>
 <h1>📊 إحصائيات خدمات حارم</h1>
+<div class="card" id="publishCard" style="display:none">
+<div class="lbl" style="font-size:20px;font-weight:800;margin-bottom:10px">🚀 نشر التحديث للعامة</div>
+<div id="publishInfo" class="lbl">عم نفحص النسخ…</div>
+<button id="publishBtn" onclick="publishNow()" style="background:#d97706">نشر هذه النسخة للعامة</button>
+<div id="publishMsg" class="lbl"></div>
+</div>
 <div id="box"><p style="text-align:center">عم نعدّ…</p></div>
 <button onclick="load()">🔄 تحديث الأرقام</button>
 <a href="./index.html">← رجوع للرئيسية</a>
@@ -27,10 +33,37 @@ async function load(){
  '<div class="card"><div class="num">'+opens+'</div><div class="lbl">🔓 مرة فُتح التطبيق</div></div>'+
  '<div class="card"><div class="lbl" style="margin-bottom:8px">📅 النشاط اليومي (أجهزة نشطة)</div><table>'+rows+'</table></div>';
 }
-if(sessionStorage.getItem('harem_stats_ok')==='1'){load()}
+var PUBLISH_API='https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-publish';
+var betaVersion=null,publicVersion=null;
+async function publishInfo(){
+ var info=document.getElementById('publishInfo'),btn=document.getElementById('publishBtn');
+ try{
+  var pub=await (await fetch('../app-version.json?t='+Date.now(),{cache:'no-store'})).json();
+  var beta=await (await fetch('../app-version-beta.json?t='+Date.now(),{cache:'no-store'})).json();
+  publicVersion=pub.versionName;betaVersion=beta.versionName;
+  info.innerHTML='النسخة التجريبية عندك: <b>'+betaVersion+'</b><br>النسخة عند العامة الآن: <b>'+publicVersion+'</b>';
+  if(beta.versionCode<=pub.versionCode){btn.disabled=true;btn.style.opacity=.5;btn.textContent='لا يوجد تحديث تجريبي أحدث للنشر';}
+ }catch(e){info.textContent='تعذّر فحص النسخ، حدّث الصفحة.';}
+}
+async function publishNow(){
+ var msg=document.getElementById('publishMsg'),btn=document.getElementById('publishBtn');
+ if(!confirm('متأكد؟ سيُنشر التحديث '+betaVersion+' للعامة ويظهر حوار التحديث عند كل المستخدمين عند فتح التطبيق.'))return;
+ var code=prompt('أدخل رمز الأدمن لتأكيد النشر');
+ if(!code)return;
+ btn.disabled=true;msg.textContent='عم ننشر…';
+ try{
+  var r=await fetch(PUBLISH_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,confirmVersion:betaVersion})});
+  var j=await r.json().catch(function(){return{}});
+  msg.textContent=j.message||j.error||'رد غير متوقع من الخادم.';
+  if(j.ok)publishInfo();
+ }catch(e){msg.textContent='فشل الاتصال بخدمة النشر. لم يُنشر شيء.';}
+ btn.disabled=false;
+}
+function adminStart(){load();document.getElementById('publishCard').style.display='block';publishInfo();}
+if(sessionStorage.getItem('harem_stats_ok')==='1'){adminStart()}
 else{
  var code=prompt('أدخل الرمز');
- if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');load()}
+ if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');adminStart()}
  else{document.getElementById('box').innerHTML='<p style="text-align:center">رمز غير صحيح</p>'}
 }
 </script></body></html>
