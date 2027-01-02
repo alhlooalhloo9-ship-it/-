@@ -697,5 +697,12 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
 })();
 </script>
 
-<div style="position:fixed;top:6px;left:6px;z-index:99998;background:#7c3aed;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;pointer-events:none">🧪 تجريبي</div></body>
+<div id="betaBadge" style="display:none;position:fixed;top:6px;left:6px;z-index:99998;background:#7c3aed;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;pointer-events:none">🧪 تجريبي</div>
+<script>/* شارة التجريبي تظهر فقط عند وجود تعديلات غير منشورة (التجريبي أحدث من العامة)،
+   وتختفي بعد النشر لأن نسخة المالك صارت هي الأساس له وللمستخدمين. */
+(function(){function check(){Promise.all([
+ fetch('../app-version-beta.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
+ fetch('../app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
+]).then(function(v){document.getElementById('betaBadge').style.display=(v[0].versionCode>v[1].versionCode)?'block':'none';}).catch(function(){});}
+check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});})();</script></body>
 </html>
