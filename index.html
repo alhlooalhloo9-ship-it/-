@@ -640,60 +640,70 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
 </script>
 
 <script>
-/* 1.24: فتح الخانة فوق الرئيسية دون مغادرتها؛ الرجوع يغلقها فقط
-   فيبقى موضع التمرير والحالة كما هما، بلا إعادة تحميل أو وميض. */
+/* 1.36: الخانات تُحمّل مسبقاً بالخلفية وتبقى جاهزة، فتفتح فوراً
+   بلا رفرفة ولا سواد؛ الرجوع يغلق التراكب فقط فيبقى موضع
+   التمرير والحالة كما هما. الرئيسية والأدمن وملفات النسخة طازجة. */
 (function(){
  var PAGES={'pharmacy.html':1,'calculator.html':1,'weather.html':1,'prayer.html':1,'qibla.html':1,'deaths.html':1};
  var wrap=document.createElement('div');
  wrap.id='secOverlay';
  wrap.style.cssText='position:fixed;inset:0;z-index:90;display:none;background:#fbf4e6';
- var fr=document.createElement('iframe');
- fr.style.cssText='width:100%;height:100%;border:0;display:block;background:#fbf4e6';
- fr.setAttribute('title','خانة');
- wrap.appendChild(fr);document.body.appendChild(wrap);
- var open=false;
- function navFr(url){try{fr.contentWindow.location.replace(url);}catch(e){fr.src=url;}}
+ document.body.appendChild(wrap);
+ var frames={},open=false,cur=null;
  function themeBg(){try{var m=localStorage.getItem('hub_theme_mode')||'auto';var h=new Date().getHours();var dark=m==='dark'||(m==='auto'&&(h>=18||h<6));return dark?'#0c1a1a':'#fbf4e6';}catch(e){return '#fbf4e6';}}
+ function makeFrame(url){
+   if(frames[url])return frames[url];
+   var fr=document.createElement('iframe');
+   fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:'+themeBg()+';opacity:0;transition:opacity .15s ease';
+   fr.setAttribute('title','خانة');
+   fr.dataset.loaded='';
+   fr.addEventListener('load',function(){
+     fr.dataset.loaded='1';
+     try{
+       var doc=fr.contentDocument;if(!doc)return;
+       doc.addEventListener('click',function(e){
+         var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
+         var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
+         if(href==='index.html'||href==='./'||href===''){e.preventDefault();history.back();}
+         else if(PAGES[href]){e.preventDefault();switchTo(href);}
+       },true);
+     }catch(e){}
+     if(open&&cur===url){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
+   });
+   wrap.appendChild(fr);
+   frames[url]=fr;
+   fr.src=url;
+   return fr;
+ }
+ function switchTo(url){
+   cur=url;
+   Object.keys(frames).forEach(function(u){if(u!==url){frames[u].style.display='none';frames[u].style.opacity='0';}});
+   var fr=makeFrame(url);
+   if(fr.dataset.loaded){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
+ }
  function show(url){
-   var bg=themeBg();wrap.style.background=bg;fr.style.background=bg;
-   /* 1.29: pushState أولاً ثم تنقّل الإطار بـreplace فيستبدل نفس الخطوة؛
-      العكس كان يضيف خطوة فراغ سوداء في سجل الرجوع */
+   var bg=themeBg();wrap.style.background=bg;
    history.pushState({haremSec:url},'');
    open=true;wrap.style.display='block';
    document.body.style.overflow='hidden';
-   navFr(url);
+   switchTo(url);
  }
  function hide(){
-   wrap.style.display='none';open=false;
+   wrap.style.display='none';open=false;cur=null;
    document.body.style.overflow='';
-   setTimeout(function(){if(!open)navFr('about:blank');},300);
  }
  window.addEventListener('popstate',function(){if(open)hide();});
- fr.addEventListener('load',function(){
-   try{
-     /* حارس: إن وصل الرجوع لصفحة فراغ والإطار مفتوح، أغلق فوراً بدل شاشة سوداء */
-     if(open&&fr.contentWindow&&fr.contentWindow.location.href==='about:blank'){hide();return;}
-     var doc=fr.contentDocument;if(!doc)return;
-     doc.addEventListener('click',function(e){
-       var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
-       var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
-       if(href==='index.html'||href==='./'||href===''){e.preventDefault();history.back();}
-       else if(PAGES[href]){e.preventDefault();navFr(href);}
-     },true);
-   }catch(e){}
- });
  document.addEventListener('click',function(e){
    var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
    if(e.target.closest&&e.target.closest('.fav'))return;
    var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
    if(PAGES[href]){e.preventDefault();show(href);}
  },true);
- /* حفظ موضع التمرير احتياطاً لأي تنقل كامل */
  var st;window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{sessionStorage.setItem('harem_home_scroll',String(window.scrollY));}catch(e){}},150);},{passive:true});
  try{var y=+sessionStorage.getItem('harem_home_scroll');if(y>0&&!location.hash)setTimeout(function(){window.scrollTo(0,y);},50);}catch(e){}
- /* تجهيز الخانات بالخلفية بعد استقرار الرئيسية */
- function prefetch(){Object.keys(PAGES).forEach(function(u){var l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l);});}
- if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:4000});else setTimeout(prefetch,2500);
+ /* تحميل الخانات بالخلفية تباعاً بعد استقرار الرئيسية */
+ function preload(){Object.keys(PAGES).forEach(function(u,i){setTimeout(function(){makeFrame(u);},i*350);});}
+ if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:3000});else setTimeout(preload,1500);
 })();
 </script>
 

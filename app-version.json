@@ -1,6 +1,6 @@
 {
- "versionCode": 36,
- "versionName": "1.35",
- "notes": "• تحديث جديد لخدمات حارم.",
+ "versionCode": 37,
+ "versionName": "1.36",
+ "notes": "• إصلاح رفرفة الدخول إلى الخانات: تُحمّل مسبقاً وتفتح فوراً بلا سواد.",
  "apkB64": "harem-services.apk.b64"
 }
