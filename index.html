@@ -361,6 +361,8 @@ main{padding-top:0!important}
 .dev-float{position:absolute!important;left:16px!important;bottom:22px!important;display:flex!important;align-items:center!important;gap:7px!important;padding:7px 12px!important;border-radius:999px!important;background:rgba(37,211,102,.14)!important;color:inherit!important;text-decoration:none!important;font-size:.9rem!important;font-weight:700!important;animation:devBob 2.6s ease-in-out infinite alternate!important;z-index:5!important}
 @keyframes devBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){.dev-float{animation:none!important}}
+</style><style id="v130fix">/* 1.30: حشوة سفلية فوق الشريط الثابت حتى آخر خانة (الوفيات) تظهر كاملة */
+main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 </style>
 <body>
 <header>
