@@ -470,11 +470,15 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
   }).catch(()=>{});
 
   // الساعة والتاريخ
+  let _lastDay='';
   function tick() {
+    if(document.hidden)return;
     const now = new Date();
     document.getElementById('clock').textContent = now.toLocaleTimeString('ar-SY');
-    document.getElementById('dateDisplay').textContent =
-      now.toLocaleDateString('ar-SY', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dk=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
+    if(dk!==_lastDay){_lastDay=dk;
+      document.getElementById('dateDisplay').textContent =
+        now.toLocaleDateString('ar-SY', { weekday:'long', day:'numeric', month:'long', year:'numeric' });}
   }
   tick(); setInterval(tick, 1000);
 
@@ -597,7 +601,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
    };
   })();
 </script>
-<script src="share.js?v=27"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=29"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>
@@ -640,79 +644,54 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
 </script>
 
 <script>
-/* 1.36: الخانات تُحمّل مسبقاً بالخلفية وتبقى جاهزة، فتفتح فوراً
-   بلا رفرفة ولا سواد؛ الرجوع يغلق التراكب فقط فيبقى موضع
-   التمرير والحالة كما هما. الرئيسية والأدمن وملفات النسخة طازجة. */
+/* 1.39 حل جذري: أُلغيت الإطارات المخفية نهائياً — كانت ست خانات حية
+   تعمل معاً بالخلفية فتجمّد التطبيق وتحبس الرجوع. التنقل الآن طبيعي
+   بسيط: ضغطة البطاقة تفتح الخانة، وزر رجوع الهاتف يعود للرئيسية
+   بنفس موضع التمرير. الخانات تُجلب مسبقاً كملفات فقط (prefetch)
+   وقت الخمول دون تنفيذها، فتفتح بسرعة بلا ثقل ولا حبس. */
 (function(){
- var PAGES={'pharmacy.html':1,'calculator.html':1,'weather.html':1,'prayer.html':1,'qibla.html':1,'deaths.html':1};
- var wrap=document.createElement('div');
- wrap.id='secOverlay';
- wrap.style.cssText='position:fixed;inset:0;z-index:90;display:none;background:#fbf4e6';
- document.body.appendChild(wrap);
- var frames={},open=false,cur=null;
- function themeBg(){try{var m=localStorage.getItem('hub_theme_mode')||'auto';var h=new Date().getHours();var dark=m==='dark'||(m==='auto'&&(h>=18||h<6));return dark?'#0c1a1a':'#fbf4e6';}catch(e){return '#fbf4e6';}}
- function makeFrame(url){
-   if(frames[url])return frames[url];
-   var fr=document.createElement('iframe');
-   fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:'+themeBg()+';opacity:0;transition:opacity .15s ease';
-   fr.setAttribute('title','خانة');
-   fr.dataset.loaded='';
-   fr.addEventListener('load',function(){
-     fr.dataset.loaded='1';
-     try{
-       var doc=fr.contentDocument;if(!doc)return;
-       doc.addEventListener('click',function(e){
-         var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
-         var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
-         if(href==='index.html'||href==='./'||href===''){e.preventDefault();history.back();}
-         else if(PAGES[href]){e.preventDefault();switchTo(href);}
-       },true);
-     }catch(e){}
-     if(open&&cur===url){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
-   });
-   wrap.appendChild(fr);
-   frames[url]=fr;
-   fr.src=url;
-   return fr;
- }
- function switchTo(url){
-   cur=url;
-   Object.keys(frames).forEach(function(u){if(u!==url){frames[u].style.display='none';frames[u].style.opacity='0';}});
-   var fr=makeFrame(url);
-   if(fr.dataset.loaded){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
- }
- function show(url){
-   var bg=themeBg();wrap.style.background=bg;
-   history.pushState({haremSec:url},'');
-   open=true;wrap.style.display='block';
-   document.body.style.overflow='hidden';
-   switchTo(url);
- }
- function hide(){
-   wrap.style.display='none';open=false;cur=null;
-   document.body.style.overflow='';
- }
- window.addEventListener('popstate',function(){if(open)hide();});
- document.addEventListener('click',function(e){
-   var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
-   if(e.target.closest&&e.target.closest('.fav'))return;
-   var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
-   if(PAGES[href]){e.preventDefault();show(href);}
- },true);
  var st;window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{sessionStorage.setItem('harem_home_scroll',String(window.scrollY));}catch(e){}},150);},{passive:true});
  try{var y=+sessionStorage.getItem('harem_home_scroll');if(y>0&&!location.hash)setTimeout(function(){window.scrollTo(0,y);},50);}catch(e){}
- /* تحميل الخانات بالخلفية تباعاً بعد استقرار الرئيسية */
- function preload(){Object.keys(PAGES).forEach(function(u,i){setTimeout(function(){makeFrame(u);},i*350);});}
- if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:3000});else setTimeout(preload,1500);
+ var PAGES=['calculator.html','pharmacy.html','weather.html','prayer.html','qibla.html','deaths.html'];
+ function prefetch(){PAGES.forEach(function(u,i){setTimeout(function(){if(document.hidden)return;var l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l);},i*400);});}
+ setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:3000});else prefetch();},800);
 })();
 </script>
 
 
-<script>/* شارة التجريبي تظهر فقط عند وجود تعديلات غير منشورة (التجريبي أحدث من العامة)،
-   وتختفي بعد النشر لأن نسخة المالك صارت هي الأساس له وللمستخدمين. */
-(function(){function check(){Promise.all([
- fetch('app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
- fetch('../app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()})
-]).then(function(v){document.getElementById('betaBadge').style.display=(v[0].versionCode>v[1].versionCode)?'block':'none';}).catch(function(){});}
-check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});window.addEventListener('pageshow',check);window.addEventListener('focus',check);setInterval(function(){if(!document.hidden)check();},20000);})();</script></body>
+<script>/* شارة التجريبي: تظهر فقط عند وجود تعديلات غير منشورة (التجريبي أحدث من العامة)،
+   وتختفي فوراً بعد النشر. 1.39: مسارات مطلقة لملفي النسخة + إعادة محاولة عند فشل
+   الجلب + فحص عند الرجوع للرئيسية، فلا تبقى عالقة أبداً. */
+(function(){var el=document.getElementById('betaBadge');
+function check(){Promise.all([
+ fetch('/-/app-version-beta.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}),
+ fetch('/-/app-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()})
+]).then(function(v){el.style.display=(v[0].versionCode>v[1].versionCode)?'block':'none';})
+.catch(function(){setTimeout(check,3000);});}
+check();document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+window.addEventListener('pageshow',check);window.addEventListener('focus',check);
+window.addEventListener('popstate',function(){setTimeout(check,300);});
+setInterval(function(){if(!document.hidden)check();},15000);})();</script><style id="v139fix">/* 1.39: شريط سفلي أنزل بوضوح وملتصق بأسفل الشاشة */
+.bottom-nav{padding:2px 6px calc(2px + env(safe-area-inset-bottom))!important}
+.bottom-nav a,.bottom-nav button{gap:0!important;font-size:.78rem!important;line-height:1.25!important}
+.bottom-nav .ic{font-size:1.2rem!important;line-height:1.15!important}
+.bottom-nav .plus{width:40px!important;height:40px!important;margin-top:-10px!important}
+main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+</style>
+<script>/* 1.37: الضغط على «الرئيسية» وهو بالرئيسية لا يعيد التحميل أبداً */
+(function(){var a=document.querySelector('.bottom-nav a.on');if(!a)return;
+a.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<style id="v140fix">/* 1.40: شريط سفلي أنزل بوضوح ملتصق بأسفل الشاشة + سلاسة حركة */
+.bottom-nav{padding:0 6px 0!important}
+.bottom-nav a,.bottom-nav button{gap:0!important;font-size:.76rem!important;line-height:1.15!important;padding:0!important}
+.bottom-nav .ic{font-size:1.1rem!important;line-height:1.05!important}
+main{padding-bottom:76px!important}
+body{padding-bottom:76px!important}
+.card,.card .info,.hero-meta{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.hero{animation:none!important}
+.dev-float{animation:none!important}
+.ticker-inner{will-change:transform;transform:translateZ(0)}
+.grid .card{box-shadow:0 2px 8px rgba(120,90,40,.08)!important}
+</style>
+</body>
 </html>
