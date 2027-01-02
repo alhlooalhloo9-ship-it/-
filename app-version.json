@@ -1,7 +1,7 @@
 {
- "versionCode": 27,
- "versionName": "1.26",
- "notes": "• إصلاح محاذاة صورة حارم والشريط الشفاف والبنر المتحرك بلا فراغ.\n• أيقونة «المطور» صارت عائمة أسفل الشريط الجانبي.",
+ "versionCode": 28,
+ "versionName": "1.27",
+ "notes": "• صورة حارم صارت بعرض الشاشة الكامل على جميع الهواتف دون حواف جانبية.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
