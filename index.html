@@ -325,20 +325,28 @@ body{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important;overflow
 html{scrollbar-gutter:stable}
 .bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end!important;left:0!important;right:0!important;width:auto!important;box-sizing:border-box!important}
 .bottom-nav>*{width:100%!important;min-width:0!important;margin-inline:0!important;text-align:center!important;justify-self:stretch!important;box-sizing:border-box!important}
+</style><style id="v119hero">
+/* 1.19: صورة حارم بنر رئيسي بالأعلى كما المثال الثاني */
+header{padding:0!important}
+.hero-top{margin:0!important;border-radius:0 0 28px 28px!important;aspect-ratio:auto!important;height:min(46vh,340px)!important;min-height:235px!important;padding:14px!important;display:flex!important;align-items:flex-end!important;background-size:cover!important;background-position:center!important;box-sizing:border-box}
+.hero-top:before,.hero-top:after{display:none!important}
+.hero-meta{position:relative;z-index:2;width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;background:rgba(8,32,28,.58);border:1px solid rgba(255,255,255,.28);border-radius:16px;padding:9px 14px;color:#fff;backdrop-filter:blur(3px)}
+.hero-meta .loc{margin:0!important;background:transparent!important;border:none!important;padding:0!important;color:#fff!important;font-size:1rem;font-weight:800;white-space:nowrap}
+.hero-meta .clock-line{margin:0!important;color:#ccfbf1!important;font-size:.85rem;font-weight:700;text-align:left}
+.ticker{margin:2px 0 12px!important}
+@media (max-width:360px){.hero-top{min-height:215px!important}.hero-meta{justify-content:center;text-align:center}.hero-meta .clock-line{text-align:center}}
 </style></head>
 <body>
 <header>
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="الإعدادات">☰</button>
-  <div class="brand"><div class="logo">🏙️</div><div><h1>خدمات حارم</h1><p>مدينتك في مكان واحد</p></div><div class="bell2">🔔<i></i></div></div>
-  <div class="loc">📍 حارم، سوريا</div>
-  <div class="clock-line"><span id="dateDisplay"></span> · <span id="clock">--:--:--</span></div>
+  <div class="hero hero-top" id="haremHero" role="img" aria-label="صورة مدينة حارم">
+    <div class="hero-meta"><span class="loc">📍 حارم، سوريا</span><span class="clock-line"><span id="dateDisplay"></span> · <span id="clock">--:--:--</span></span></div>
+  </div>
 </header>
-<div class="ticker"><div class="ticker-inner" id="tickerText">💱 سعر الصرف في إدلب: عم نجيب الأسعار…</div></div>
 
 <main>
   <button id="installBtn" style="display:none;width:100%;padding:15px;border:none;border-radius:14px;background:#FFD700;color:#121212;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:14px">📲 ثبّت تطبيق خدمات حارم على جوالك</button>
   <div id="installHint" style="display:none;text-align:center;font-size:13px;color:var(--muted);line-height:1.8;margin:-6px 0 14px">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
-  <div class="searchbar"><span class="mag">🔍</span><input id="svcSearch" type="search" placeholder="ابحث عن خدمة..."></div>
+  <div class="ticker"><div class="ticker-inner" id="tickerText">💱 سعر الصرف في إدلب: عم نجيب الأسعار…</div></div>
   <div class="grid" id="servicesGrid"></div>
   <div class="notif"><span class="bell">🔔</span><div><b>تفعيل الإشعارات</b><small>لتصلك آخر التحديثات</small></div><button id="notifBtn" type="button">تفعيل</button></div>
 </main>
@@ -379,7 +387,6 @@ html{scrollbar-gutter:stable}
  document.querySelectorAll('#fontSeg button').forEach(function(b){b.onclick=function(){var nv=parseFloat(b.dataset.font);localStorage.setItem('font_scale',nv);applyFont(nv);};});
 })();
 </script>
-  <div class="hero"><h3>خدمات قريبة منك</h3><p>كل ما تحتاجه يومياً في حارم</p><a href="#servicesGrid">ابدأ الآن</a></div>
   <footer><p>مركز الحلو - حارم | يعمل بدون إنترنت</p></footer>
 
 <script>
@@ -456,7 +463,7 @@ html{scrollbar-gutter:stable}
   const drawer=document.getElementById('drawer'),overlay=document.getElementById('overlay');
   function setDrawer(o){drawer.classList.toggle('open',o);overlay.classList.toggle('open',o);}
   // زر رجوع الجوال يغلق اللوحة الجانبية ويرجع للصفحة الرئيسية
-  document.getElementById('menuBtn').addEventListener('click',()=>{setDrawer(true);history.pushState({drawer:true},'');});
+  window.__openDrawer=function(){setDrawer(true);history.pushState({drawer:true},'');};
   overlay.addEventListener('click',()=>history.back());
   window.addEventListener('popstate',()=>setDrawer(false));
   document.getElementById('installBtn2').addEventListener('click',()=>{if(window.HaremAndroid||/HaremAndroidApp/.test(navigator.userAgent))return;history.back();const b=document.getElementById('installBtn');if(b.style.display!=='none')b.click();else alert('للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');});
@@ -513,11 +520,7 @@ html{scrollbar-gutter:stable}
   fetch('weather-source.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{const now=Date.now();const p=(d.deaths||[]).filter(x=>x.date&&now-new Date(x.date).getTime()<=5*24*60*60*1000)[0];const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));document.getElementById('info-deaths').innerHTML=p?('آخر إعلان: <b style="font-size:1.05rem">'+esc(p.name||p.text.replace(/\s+/g,' ').slice(0,60))+'</b><span class="sub">إنا لله وإنا إليه راجعون · يُعرض خمسة أيام</span>'):'إعلانات الوفيات من قناة حارم الإخبارية<span class="sub">تتحدث تلقائياً</span>';}).catch(()=>{});
    document.getElementById('info-qibla').innerHTML='اتجاه القبلة من حارم: 168°<span class="sub">جنوب-جنوب شرق · اضغط لفتح البوصلة 🕋</span>';
 
-  document.getElementById('svcSearch').addEventListener('input',e=>{
-    const q=e.target.value.trim();
-    document.querySelectorAll('#servicesGrid .card').forEach(c=>{c.style.display=c.textContent.includes(q)?'':'none';});
-  });
-  document.getElementById('navSettings').onclick=()=>document.getElementById('menuBtn').click();
+  document.getElementById('navSettings').onclick=()=>window.__openDrawer();
   let favOnly=false;
   document.getElementById('navShare').onclick=()=>{
     favOnly=!favOnly;
@@ -600,8 +603,8 @@ html{scrollbar-gutter:stable}
 })();
 </script>
 <script>
-// دخول سري للإحصائيات: ضغط مطول على الشعار ثم الرمز
-(function(){var logo=document.querySelector('.logo');if(!logo)return;var t=null;
+// دخول سري للإحصائيات: ضغط مطول على صورة حارم ثم الرمز
+(function(){var logo=document.getElementById('haremHero');if(!logo)return;var t=null;
 function start(){t=setTimeout(function(){var code=prompt('أدخل الرمز');if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');location.href='stats-admin.html';}},1200)}
 function stop(){if(t)clearTimeout(t);t=null}
 logo.addEventListener('touchstart',start,{passive:true});logo.addEventListener('touchend',stop);logo.addEventListener('touchmove',stop);
