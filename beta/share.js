@@ -38,7 +38,7 @@ a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 var btn=document.createElement('button');
 btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='width:52px;height:52px;box-sizing:border-box;margin-inline:auto;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-18px;flex:none';
+btn.style.cssText='width:44px;height:44px;box-sizing:border-box;margin-inline:auto;display:grid;place-items:center;border-radius:50%;border:3px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 3px 10px rgba(37,99,235,.45);cursor:pointer;margin-top:-12px;flex:none';
 (function(){
  var page=location.pathname.split('/').pop()||'index.html';
  var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
@@ -50,23 +50,23 @@ btn.style.cssText='width:52px;height:52px;box-sizing:border-box;margin-inline:au
   n.style.width='auto';n.style.maxWidth='none';n.style.margin='0';
   n.style.boxSizing='border-box';n.style.display='grid';
   n.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';n.style.alignItems='end';
-  n.style.padding='2px 4px calc(2px + env(safe-area-inset-bottom))';
+  n.style.setProperty('padding','0 4px 0','important');
   n.style.transform='translateZ(0)';n.style.direction='rtl';
   Array.prototype.forEach.call(n.children,function(c){
    c.style.boxSizing='border-box';c.style.width='100%';c.style.minWidth='0';
    c.style.marginInline='0';c.style.textAlign='center';c.style.justifySelf='stretch';});
   document.documentElement.style.scrollbarGutter='stable';
   document.body.style.overflowX='hidden';
-  document.body.style.paddingBottom='calc(92px + env(safe-area-inset-bottom))';
+  document.body.style.setProperty('padding-bottom','76px','important');
  }
  if(!nav){
   nav=document.createElement('div');
   nav.style.cssText='z-index:99999;background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
-  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:20px;line-height:1.15">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;line-height:1.25;font-size:13px';return a;}
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:18px;line-height:1.05">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;line-height:1.15;font-size:12px;padding:0';return a;}
   nav.appendChild(item('🏠','الرئيسية','index.html'));
   nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
-  var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:12.5px;font-weight:700;line-height:1.4';
-  wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='مشاركة';cap.style.cssText='font-size:12px;line-height:1.25';wrap.appendChild(cap);
+  var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:12px;font-weight:700;line-height:1.1';
+  wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='مشاركة';cap.style.cssText='font-size:11.5px;line-height:1.1';wrap.appendChild(cap);
   nav.appendChild(wrap);
   nav.appendChild(item('♡','المفضلة','index.html'));
   nav.appendChild(item('👤','حسابي','index.html'));
@@ -89,7 +89,8 @@ btn.style.cssText='width:52px;height:52px;box-sizing:border-box;margin-inline:au
   fixNav(nav);
  }
 })();
-var APP='https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk'; // رابط APK مباشر: ينزّل ملف التطبيق نفسه بلا صفحات وسيطة
+var APP='https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk';
+var INSTALL='https://alhlooalhloo9-ship-it.github.io/-/install.html'; // رابط التثبيت الثابت لمشاركة التطبيق من الرئيسية // رابط APK مباشر: ينزّل ملف التطبيق نفسه بلا صفحات وسيطة
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function stamp(){var d=new Date();return d.toLocaleDateString('ar-SY')+' · '+d.toLocaleTimeString('ar-SY',{hour:'2-digit',minute:'2-digit'});}
 async function info(){
@@ -100,7 +101,10 @@ async function info(){
   function chg(cur,prev){if(prev===undefined||prev===null)return '';var d=Math.round((cur-prev)*100)/100;if(d===0)return ' ➖ بدون تغيير';return ' '+(d>0?'▲ +':'▼ ')+d+' (كان '+prev+')';}
   return {title:'💱 سعر الصرف في إدلب اليوم',lines:['الدولار: شراء '+r.usd.buy+chg(r.usd.buy,p.usd&&p.usd.buy)+' · مبيع '+r.usd.sell+chg(r.usd.sell,p.usd&&p.usd.sell)+' ل.س','التركي: شراء '+r.try.buy+chg(r.try.buy,p.try&&p.try.buy)+' · مبيع '+r.try.sell+chg(r.try.sell,p.try&&p.try.sell)+' ل.س']};
  }
- if(page.indexOf('pharmacy')>-1||page.indexOf('index')>-1||page===''){
+ if(page.indexOf('index')>-1||page===''){
+  return {title:'🏠 خدمات حارم',app:true,lines:['الصيدليات المناوبة · أسعار الدولار · الطقس · مواقيت الصلاة','كل ما تحتاجه يومياً في حارم بمكان واحد']};
+ }
+ if(page.indexOf('pharmacy')>-1){
   try{
    var html=await (await fetch('index.html',{cache:'no-store'})).text();
    var m=html.match(/dutySchedule=(\{.*?\});/s);
@@ -153,7 +157,7 @@ btn.onclick=async function(){
  btn.textContent='⏳';
  try{
   var data=await info();
-  var text=data.title+'\n'+data.lines.join('\n')+'\n'+stamp()+'\nمن تطبيق خدمات حارم، ثبّته من هنا: '+APP;
+  var text=data.app?(data.title+'\n'+data.lines.join('\n')+'\nثبّت التطبيق من هنا: '+INSTALL):(data.title+'\n'+data.lines.join('\n')+'\n'+stamp()+'\nمن تطبيق خدمات حارم، ثبّته من هنا: '+APP);
   if(window.HaremAndroid&&HaremAndroid.shareText){HaremAndroid.shareText(data.title,text);btn.innerHTML=SHARE_ICON;return;}
   var blob=await drawCard(data);
   var file=new File([blob],'khadamat-harem.png',{type:'image/png'});

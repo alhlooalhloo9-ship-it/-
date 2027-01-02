@@ -470,11 +470,15 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
   }).catch(()=>{});
 
   // الساعة والتاريخ
+  let _lastDay='';
   function tick() {
+    if(document.hidden)return;
     const now = new Date();
     document.getElementById('clock').textContent = now.toLocaleTimeString('ar-SY');
-    document.getElementById('dateDisplay').textContent =
-      now.toLocaleDateString('ar-SY', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    const dk=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
+    if(dk!==_lastDay){_lastDay=dk;
+      document.getElementById('dateDisplay').textContent =
+        now.toLocaleDateString('ar-SY', { weekday:'long', day:'numeric', month:'long', year:'numeric' });}
   }
   tick(); setInterval(tick, 1000);
 
@@ -597,7 +601,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
    };
   })();
 </script>
-<script src="share.js?v=28"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=29"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>
@@ -649,8 +653,8 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  var st;window.addEventListener('scroll',function(){clearTimeout(st);st=setTimeout(function(){try{sessionStorage.setItem('harem_home_scroll',String(window.scrollY));}catch(e){}},150);},{passive:true});
  try{var y=+sessionStorage.getItem('harem_home_scroll');if(y>0&&!location.hash)setTimeout(function(){window.scrollTo(0,y);},50);}catch(e){}
  var PAGES=['calculator.html','pharmacy.html','weather.html','prayer.html','qibla.html','deaths.html'];
- function prefetch(){PAGES.forEach(function(u,i){setTimeout(function(){if(document.hidden)return;var l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l);},i*700);});}
- setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:3000});else prefetch();},2500);
+ function prefetch(){PAGES.forEach(function(u,i){setTimeout(function(){if(document.hidden)return;var l=document.createElement('link');l.rel='prefetch';l.href=u;document.head.appendChild(l);},i*400);});}
+ setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:3000});else prefetch();},800);
 })();
 </script>
 
@@ -677,5 +681,17 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 <script>/* 1.37: الضغط على «الرئيسية» وهو بالرئيسية لا يعيد التحميل أبداً */
 (function(){var a=document.querySelector('.bottom-nav a.on');if(!a)return;
 a.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});})();</script>
+<style id="v140fix">/* 1.40: شريط سفلي أنزل بوضوح ملتصق بأسفل الشاشة + سلاسة حركة */
+.bottom-nav{padding:0 6px 0!important}
+.bottom-nav a,.bottom-nav button{gap:0!important;font-size:.76rem!important;line-height:1.15!important;padding:0!important}
+.bottom-nav .ic{font-size:1.1rem!important;line-height:1.05!important}
+main{padding-bottom:76px!important}
+body{padding-bottom:76px!important}
+.card,.card .info,.hero-meta{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.hero{animation:none!important}
+.dev-float{animation:none!important}
+.ticker-inner{will-change:transform;transform:translateZ(0)}
+.grid .card{box-shadow:0 2px 8px rgba(120,90,40,.08)!important}
+</style>
 </body>
 </html>
