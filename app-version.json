@@ -1,7 +1,7 @@
 {
- "versionCode": 25,
- "versionName": "1.24",
- "notes": "• الرجوع من الخانة يبقيك بنفس مكانك دون إعادة تحميل.\n• فتح أسرع للخانات وبلا شاشة تحميل طويلة.\n• إلغاء الوميض الفاتح عند الرجوع.",
+ "versionCode": 26,
+ "versionName": "1.25",
+ "notes": "• إضافة أيقونة واتساب صغيرة «المطور» أسفل الشريط الجانبي (حسابي) للتواصل المباشر.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
