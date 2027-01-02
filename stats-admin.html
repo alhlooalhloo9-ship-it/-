@@ -32,6 +32,9 @@ table{width:100%;max-width:480px;margin:0 auto;border-collapse:collapse}td{paddi
 <div class="switch"><span class="lbl" style="font-size:19px;font-weight:800">🧪 وضع التجربة عندي</span><input type="checkbox" id="ownerToggle" onchange="ownerToggleChanged()"></div>
 <p class="lbl" style="text-align:right;line-height:1.9">كل إضافة أو تعديل جديد يظهر عندك أنت فقط في النسخة التجريبية، ولا يتغير شيء عند العامة. بعد ما تتأكد أن النسخة سليمة، انشرها من خانة «🚀 نشر النسخة».<br>إيقاف هذا المفتاح يعيد جهازك للنسخة العامة عند إعادة فتح التطبيق، وتفعيله يكون أيضاً بالدخول هنا بالرمز.</p>
 <p class="lbl" id="ownerMsg"></p>
+<hr style="border:0;border-top:1px solid rgba(255,255,255,.25);margin:18px 0">
+<button onclick="backToPublic()" style="background:#b91c1c;width:100%;margin:0">↩️ العودة إلى النسخة المنشورة عند المستخدمين</button>
+<p class="lbl" style="text-align:right;line-height:1.9">خيار احتياطي: إذا لم يعجبك تعديل أو نسخة تجريبية، هذا الزر يعيدك فوراً لنسخة العامة السليمة وتختفي شارة «🧪 تجريبي». وللعودة للتجريبي لاحقاً ادخل الأدمن بالرمز من جديد.</p>
 </div>
 </section>
 <section id="sec-stats">
@@ -85,6 +88,12 @@ function ownerState(){try{if(window.HaremAndroid&&HaremAndroid.betaChannel)retur
 function ownerToggleChanged(){var t=document.getElementById('ownerToggle'),m=document.getElementById('ownerMsg');
  try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel){HaremAndroid.setOwnerChannel(t.checked);m.textContent=t.checked?'وضع التجربة مفعّل عندك 🧪':'أُوقف وضع التجربة، وسيفتح التطبيق النسخة العامة عند إعادة فتحه.';return;}}catch(e){}
  m.textContent='هذا المفتاح يعمل من داخل التطبيق فقط.';}
+function backToPublic(){
+ if(!confirm('متأكد؟ ستعود الآن إلى النسخة المنشورة عند المستخدمين، ولن تظهر عندك التعديلات التجريبية حتى تدخل الأدمن بالرمز من جديد.'))return;
+ try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel)HaremAndroid.setOwnerChannel(false);}catch(e){}
+ try{sessionStorage.removeItem('harem_stats_ok');}catch(e){}
+ location.href='../index.html?t='+Date.now();
+}
 function adminStart(){load();document.getElementById('adminTabs').style.display='flex';publishInfo();
  var st=ownerState(),t=document.getElementById('ownerToggle');
  if(st===null){t.disabled=true;document.getElementById('ownerMsg').textContent='هذا المفتاح يعمل من داخل التطبيق فقط.';}else{t.checked=st;}}
