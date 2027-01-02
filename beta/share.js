@@ -38,7 +38,7 @@ a();document.addEventListener('DOMContentLoaded',a);}catch(e){}})();
 var btn=document.createElement('button');
 btn.innerHTML='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="12" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="5" r="3" fill="#fff" stroke="none"/><circle cx="18" cy="19" r="3" fill="#fff" stroke="none"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>';
 btn.title='شارك معلومة الصفحة';
-btn.style.cssText='width:60px;height:60px;box-sizing:border-box;margin-inline:auto;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-30px;flex:none';
+btn.style.cssText='width:52px;height:52px;box-sizing:border-box;margin-inline:auto;display:grid;place-items:center;border-radius:50%;border:4px solid var(--share-ring,#fff);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(37,99,235,.5);cursor:pointer;margin-top:-18px;flex:none';
 (function(){
  var page=location.pathname.split('/').pop()||'index.html';
  var nav=document.querySelector('.bottom-nav,nav.bottom,footer nav');
@@ -50,23 +50,23 @@ btn.style.cssText='width:60px;height:60px;box-sizing:border-box;margin-inline:au
   n.style.width='auto';n.style.maxWidth='none';n.style.margin='0';
   n.style.boxSizing='border-box';n.style.display='grid';
   n.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';n.style.alignItems='end';
-  n.style.padding='8px 4px calc(8px + env(safe-area-inset-bottom))';
+  n.style.padding='2px 4px calc(2px + env(safe-area-inset-bottom))';
   n.style.transform='translateZ(0)';n.style.direction='rtl';
   Array.prototype.forEach.call(n.children,function(c){
    c.style.boxSizing='border-box';c.style.width='100%';c.style.minWidth='0';
    c.style.marginInline='0';c.style.textAlign='center';c.style.justifySelf='stretch';});
   document.documentElement.style.scrollbarGutter='stable';
   document.body.style.overflowX='hidden';
-  document.body.style.paddingBottom='calc(124px + env(safe-area-inset-bottom))';
+  document.body.style.paddingBottom='calc(92px + env(safe-area-inset-bottom))';
  }
  if(!nav){
   nav=document.createElement('div');
   nav.style.cssText='z-index:99999;background:#17171f;border-top:1px solid rgba(255,255,255,.18);box-shadow:0 -6px 18px rgba(0,0,0,.35);font-size:12px';
-  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:23px;line-height:1.25">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;line-height:1.45;font-size:14px';return a;}
+  function item(icon,label,href){var a=document.createElement('a');a.href=href;a.innerHTML='<span style="font-size:20px;line-height:1.15">'+icon+'</span><br>'+label;a.style.cssText='color:#e2e8f0;font-weight:700;text-decoration:none;text-align:center;line-height:1.25;font-size:13px';return a;}
   nav.appendChild(item('🏠','الرئيسية','index.html'));
   nav.appendChild(item('▦','الخدمات','index.html#servicesGrid'));
   var wrap=document.createElement('div');wrap.style.cssText='text-align:center;color:#c4b5fd;font-size:12.5px;font-weight:700;line-height:1.4';
-  wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='شارك معلومة الصفحة';wrap.appendChild(cap);
+  wrap.appendChild(btn);var cap=document.createElement('div');cap.textContent='مشاركة';cap.style.cssText='font-size:12px;line-height:1.25';wrap.appendChild(cap);
   nav.appendChild(wrap);
   nav.appendChild(item('♡','المفضلة','index.html'));
   nav.appendChild(item('👤','حسابي','index.html'));
