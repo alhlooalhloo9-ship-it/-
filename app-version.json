@@ -1,7 +1,7 @@
 {
- "versionCode": 28,
- "versionName": "1.27",
- "notes": "• صورة حارم صارت بعرض الشاشة الكامل على جميع الهواتف دون حواف جانبية.",
+ "versionCode": 29,
+ "versionName": "1.28",
+ "notes": "• إصلاح ألوان النصوص في الوضع الداكن بكل الخانات لتكون واضحة ومقروءة.\n• إصلاح الشاشة السوداء عند الرجوع من أي خانة: ضغطة رجوع واحدة تعود للرئيسية مباشرة.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"

@@ -595,7 +595,7 @@ main{padding-top:0!important}
    };
   })();
 </script>
-<script src="share.js?v=26"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
+<script src="share.js?v=27"></script><script src="stats.js?v=6"></script><div id="installPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="background:#fff;color:#123;max-width:360px;width:100%;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)">
   <div style="font-size:44px">📲</div>
   <h3 style="margin:8px 0;font-size:20px">ثبّت تطبيق خدمات حارم</h3>
@@ -650,15 +650,16 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  fr.setAttribute('title','خانة');
  wrap.appendChild(fr);document.body.appendChild(wrap);
  var open=false;
+ function navFr(url){try{fr.contentWindow.location.replace(url);}catch(e){fr.src=url;}}
  function show(url){
-   fr.src=url;wrap.style.display='block';open=true;
+   navFr(url);wrap.style.display='block';open=true;
    document.body.style.overflow='hidden';
    history.pushState({haremSec:url},'');
  }
  function hide(){
    wrap.style.display='none';open=false;
    document.body.style.overflow='';
-   setTimeout(function(){if(!open)fr.src='about:blank';},300);
+   setTimeout(function(){if(!open)navFr('about:blank');},300);
  }
  window.addEventListener('popstate',function(){if(open)hide();});
  fr.addEventListener('load',function(){
@@ -668,7 +669,7 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
        var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
        var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
        if(href==='index.html'||href==='./'||href===''){e.preventDefault();history.back();}
-       else if(PAGES[href]){e.preventDefault();fr.src=href;}
+       else if(PAGES[href]){e.preventDefault();navFr(href);}
      },true);
    }catch(e){}
  });

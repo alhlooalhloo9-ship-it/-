@@ -74,8 +74,8 @@ btn.style.cssText='width:60px;height:60px;box-sizing:border-box;margin-inline:au
   fixNav(nav);
   // ألوان البنر السفلي تتكيف تلقائياً مع الوضع الفاتح/الداكن حتى لا تتضارب
   function navTheme(){
-   var h=new Date().getHours();
-   var light=document.body.classList.contains('light-mode')||(h>=6&&h<18);
+   var h=new Date().getHours();var m='auto';try{m=localStorage.getItem('hub_theme_mode')||'auto'}catch(e){}
+   var light=m==='light'||(m==='auto'&&!document.body.classList.contains('dark-mode')&&(document.body.classList.contains('light-mode')||(h>=6&&h<18)));
    nav.style.background=light?'#ffffff':'#17171f';
    nav.style.borderTop=light?'1px solid #e5e7eb':'1px solid rgba(255,255,255,.18)';
    nav.querySelectorAll('a').forEach(function(a){a.style.setProperty('color',light?'#1f2937':'#f1f5f9','important');});
