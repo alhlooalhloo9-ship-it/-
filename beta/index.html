@@ -647,14 +647,14 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  var PAGES={'pharmacy.html':1,'calculator.html':1,'weather.html':1,'prayer.html':1,'qibla.html':1,'deaths.html':1};
  var wrap=document.createElement('div');
  wrap.id='secOverlay';
- wrap.style.cssText='position:fixed;inset:0;z-index:90;display:none;background:#fbf4e6';
+ wrap.style.cssText='position:fixed;inset:0;z-index:90;visibility:hidden;pointer-events:none;background:#fbf4e6';
  document.body.appendChild(wrap);
  var frames={},open=false,cur=null;
  function themeBg(){try{var m=localStorage.getItem('hub_theme_mode')||'auto';var h=new Date().getHours();var dark=m==='dark'||(m==='auto'&&(h>=18||h<6));return dark?'#0c1a1a':'#fbf4e6';}catch(e){return '#fbf4e6';}}
  function makeFrame(url){
    if(frames[url])return frames[url];
    var fr=document.createElement('iframe');
-   fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:'+themeBg()+';opacity:0;transition:opacity .15s ease';
+   fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:'+themeBg();
    fr.setAttribute('title','خانة');
    fr.dataset.loaded='';
    fr.addEventListener('load',function(){
@@ -668,7 +668,7 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
          else if(PAGES[href]){e.preventDefault();switchTo(href);}
        },true);
      }catch(e){}
-     if(open&&cur===url){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
+     if(open&&cur===url){fr.style.visibility='visible';}
    });
    wrap.appendChild(fr);
    frames[url]=fr;
@@ -677,19 +677,19 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  }
  function switchTo(url){
    cur=url;
-   Object.keys(frames).forEach(function(u){if(u!==url){frames[u].style.display='none';frames[u].style.opacity='0';}});
+   Object.keys(frames).forEach(function(u){if(u!==url){frames[u].style.visibility='hidden';}});
    var fr=makeFrame(url);
-   if(fr.dataset.loaded){fr.style.display='block';requestAnimationFrame(function(){fr.style.opacity='1';});}
+   fr.style.visibility='visible';
  }
  function show(url){
    var bg=themeBg();wrap.style.background=bg;
    history.pushState({haremSec:url},'');
-   open=true;wrap.style.display='block';
+   open=true;wrap.style.visibility='visible';wrap.style.pointerEvents='auto';
    document.body.style.overflow='hidden';
    switchTo(url);
  }
  function hide(){
-   wrap.style.display='none';open=false;cur=null;
+   wrap.style.visibility='hidden';wrap.style.pointerEvents='none';open=false;cur=null;
    document.body.style.overflow='';
  }
  window.addEventListener('popstate',function(){if(open)hide();});
@@ -705,18 +705,27 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  /* 1.37: تحميل مسبق خفيف متدرج لا يخنق الرئيسية: يبدأ بعد 6 ثوانٍ،
     خانة كل 2.5 ثانية، ويتوقف مؤقتاً عند التمرير/اللمس أو إخفاء الصفحة،
     ولا يعيد تحميل خانة جُهّزت. */
- var lastAct=Date.now();
- ['touchstart','scroll','click'].forEach(function(ev){window.addEventListener(ev,function(){lastAct=Date.now();},{passive:true});});
+ /* 1.38: تجهيز الخانات أسرع دون إثقال الرئيسية: يبدأ بعد ثانية،
+    بالأولوية للخانات الظاهرة أولاً، خانة كل 0.9 ثانية، ويتوقف فقط
+    أثناء التمرير الفعلي. لمس أي بطاقة يجهّز خانتها فوراً قبل النقر. */
+ var ORDER=['calculator.html','pharmacy.html','weather.html','prayer.html','qibla.html','deaths.html'];
+ var scrolling=false,scrollT;
+ window.addEventListener('scroll',function(){scrolling=true;clearTimeout(scrollT);scrollT=setTimeout(function(){scrolling=false;},250);},{passive:true});
+ document.addEventListener('pointerdown',function(e){
+   var a=e.target.closest?e.target.closest('a'):null;if(!a)return;
+   var href=(a.getAttribute('href')||'').split('?')[0].split('#')[0];
+   if(PAGES[href])makeFrame(href);
+ },true);
  function preload(){
-   var queue=Object.keys(PAGES).filter(function(u){return !frames[u];});
+   var queue=ORDER.filter(function(u){return !frames[u];});
    (function next(){
      if(!queue.length)return;
-     if(document.hidden||Date.now()-lastAct<3000){setTimeout(next,2000);return;}
+     if(document.hidden||scrolling||open){setTimeout(next,600);return;}
      makeFrame(queue.shift());
-     setTimeout(next,2500);
+     setTimeout(next,900);
    })();
  }
- setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:4000});else preload();},6000);
+ setTimeout(function(){if('requestIdleCallback' in window)requestIdleCallback(preload,{timeout:2000});else preload();},1000);
 })();
 </script>
 
