@@ -1,7 +1,7 @@
 {
- "versionCode": 20,
- "versionName": "1.19",
- "notes": "• صورة حارم صارت بأعلى الصفحة الرئيسية كبنر كبير، وتحتها شريط «حارم، سوريا» مع التاريخ والوقت.\n• شريط الأسعار المتحرك صار مكان شريط البحث، وزر «حسابي» بالأسفل يفتح القائمة الجانبية.\n• كل الأقسام والإشعارات كما هي.",
+ "versionCode": 21,
+ "versionName": "1.20",
+ "notes": "• أيقونات الخدمات صارت صوراً جديدة: الصيدليات، أسعار الدولار، الطقس، البوصلة، ووفيات حارم.\n• كل الأقسام والإشعارات والتصميم كما هي.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
