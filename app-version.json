@@ -1,7 +1,7 @@
 {
- "versionCode": 22,
- "versionName": "1.21",
- "notes": "• أيقونة مواقيت الصلاة صارت صورة «وقت الصلاة» الجديدة.\n• كل الأقسام والإشعارات والتصميم كما هي.",
+ "versionCode": 23,
+ "versionName": "1.22",
+ "notes": "• صورة حارم بالأعلى صارت مستطيلة عريضة قصيرة كما كانت.\n• شريط «حارم، سوريا» والتاريخ صار فوق البنر المتحرك مباشرة.\n• كل الأقسام والإشعارات كما هي.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"

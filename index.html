@@ -335,17 +335,22 @@ header{padding:0!important}
 .hero-meta .clock-line{margin:0!important;color:#ccfbf1!important;font-size:.85rem;font-weight:700;text-align:left}
 .ticker{margin:2px 0 12px!important}
 @media (max-width:360px){.hero-top{min-height:215px!important}.hero-meta{justify-content:center;text-align:center}.hero-meta .clock-line{text-align:center}}
-</style><style id="svc-img-icons">.card .icon{overflow:hidden!important;background:#fff!important;padding:0!important}.card .icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}</style><style id="prayer-img-icon">.grid .card:nth-child(4) .icon{width:88px!important;height:56px!important;border-radius:16px!important}.grid .card:nth-child(4) .icon img{border-radius:16px!important;object-fit:contain!important}</style></head>
+</style><style id="svc-img-icons">.card .icon{overflow:hidden!important;background:#fff!important;padding:0!important}.card .icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:50%}</style><style id="prayer-img-icon">.grid .card:nth-child(4) .icon{width:88px!important;height:56px!important;border-radius:16px!important}.grid .card:nth-child(4) .icon img{border-radius:16px!important;object-fit:contain!important}</style><style id="v122hero">
+/* 1.22: صورة حارم مستطيلة عريضة قصيرة كما كانت، والشريط الشفاف فوق البنر المتحرك مباشرة */
+.hero-top{aspect-ratio:800/360!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;display:block!important;background-size:cover!important;background-position:center!important}
+.hero-meta{margin:10px 0 8px!important}
+.ticker{margin-top:0!important}
+@media (max-width:360px){.hero-top{min-height:0!important}}
+</style></head>
 <body>
 <header>
-  <div class="hero hero-top" id="haremHero" role="img" aria-label="صورة مدينة حارم">
-    <div class="hero-meta"><span class="loc">📍 حارم، سوريا</span><span class="clock-line"><span id="dateDisplay"></span> · <span id="clock">--:--:--</span></span></div>
-  </div>
+  <div class="hero hero-top" id="haremHero" role="img" aria-label="صورة مدينة حارم"></div>
 </header>
 
 <main>
   <button id="installBtn" style="display:none;width:100%;padding:15px;border:none;border-radius:14px;background:#FFD700;color:#121212;font-size:18px;font-weight:800;cursor:pointer;margin-bottom:14px">📲 ثبّت تطبيق خدمات حارم على جوالك</button>
   <div id="installHint" style="display:none;text-align:center;font-size:13px;color:var(--muted);line-height:1.8;margin:-6px 0 14px">للتثبيت: افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</div>
+  <div class="hero-meta"><span class="loc">📍 حارم، سوريا</span><span class="clock-line"><span id="dateDisplay"></span> · <span id="clock">--:--:--</span></span></div>
   <div class="ticker"><div class="ticker-inner" id="tickerText">💱 سعر الصرف في إدلب: عم نجيب الأسعار…</div></div>
   <div class="grid" id="servicesGrid"></div>
   <div class="notif"><span class="bell">🔔</span><div><b>تفعيل الإشعارات</b><small>لتصلك آخر التحديثات</small></div><button id="notifBtn" type="button">تفعيل</button></div>
