@@ -7,16 +7,37 @@ h1{font-size:24px;text-align:center}.card{background:rgba(255,255,255,.08);borde
 .num{font-size:40px;font-weight:800;color:#ffd700}.lbl{font-size:17px;opacity:.9}
 button{background:#17b57e;color:#fff;border:0;border-radius:14px;padding:14px 28px;font-size:18px;font-weight:800;cursor:pointer;display:block;margin:18px auto}
 a{color:#9fe8c9;display:block;text-align:center;margin-top:16px;font-size:17px}
+.tabs{display:flex;gap:8px;max-width:480px;margin:16px auto 4px}
+.tabs button{flex:1;margin:0;padding:13px 4px;font-size:16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.tabs button.on{background:#ffd700;color:#12351f;border-color:#ffd700}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right}
+.switch input{width:26px;height:26px;accent-color:#17b57e;flex:none}
 table{width:100%;max-width:480px;margin:0 auto;border-collapse:collapse}td{padding:8px;border-bottom:1px solid rgba(255,255,255,.15);font-size:16px}</style></head><body>
-<h1>📊 إحصائيات خدمات حارم</h1>
-<div class="card" id="publishCard" style="display:none">
+<h1>🛠️ أدمن خدمات حارم</h1>
+<div class="tabs" id="adminTabs" style="display:none">
+<button id="tab-stats" class="on" onclick="showTab('stats')">📊 إحصائيات</button>
+<button id="tab-publish" onclick="showTab('publish')">🚀 نشر النسخة</button>
+<button id="tab-settings" onclick="showTab('settings')">⚙️ إعدادات</button>
+</div>
+<section id="sec-publish" style="display:none">
+<div class="card" id="publishCard">
 <div class="lbl" style="font-size:20px;font-weight:800;margin-bottom:10px">🚀 نشر التحديث للعامة</div>
 <div id="publishInfo" class="lbl">عم نفحص النسخ…</div>
 <button id="publishBtn" onclick="publishNow()" style="background:#d97706">نشر هذه النسخة للعامة</button>
 <div id="publishMsg" class="lbl"></div>
 </div>
+</section>
+<section id="sec-settings" style="display:none">
+<div class="card">
+<div class="switch"><span class="lbl" style="font-size:19px;font-weight:800">🧪 وضع التجربة عندي</span><input type="checkbox" id="ownerToggle" onchange="ownerToggleChanged()"></div>
+<p class="lbl" style="text-align:right;line-height:1.9">كل إضافة أو تعديل جديد يظهر عندك أنت فقط في النسخة التجريبية، ولا يتغير شيء عند العامة. بعد ما تتأكد أن النسخة سليمة، انشرها من خانة «🚀 نشر النسخة».<br>إيقاف هذا المفتاح يعيد جهازك للنسخة العامة عند إعادة فتح التطبيق، وتفعيله يكون أيضاً بالدخول هنا بالرمز.</p>
+<p class="lbl" id="ownerMsg"></p>
+</div>
+</section>
+<section id="sec-stats">
 <div id="box"><p style="text-align:center">عم نعدّ…</p></div>
 <button onclick="load()">🔄 تحديث الأرقام</button>
+</section>
 <a href="./index.html">← رجوع للرئيسية</a>
 <script>
 var NS='alhloo-harem-9f3k7';
@@ -59,11 +80,18 @@ async function publishNow(){
  }catch(e){msg.textContent='فشل الاتصال بخدمة النشر. لم يُنشر شيء.';}
  btn.disabled=false;
 }
-function adminStart(){load();document.getElementById('publishCard').style.display='block';publishInfo();}
+function showTab(name){['stats','publish','settings'].forEach(function(n){document.getElementById('sec-'+n).style.display=(n===name?'block':'none');document.getElementById('tab-'+n).className=(n===name?'on':'');});}
+function ownerState(){try{if(window.HaremAndroid&&HaremAndroid.betaChannel)return HaremAndroid.betaChannel()==='on';}catch(e){}return null;}
+function ownerToggleChanged(){var t=document.getElementById('ownerToggle'),m=document.getElementById('ownerMsg');
+ try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel){HaremAndroid.setOwnerChannel(t.checked);m.textContent=t.checked?'وضع التجربة مفعّل عندك 🧪':'أُوقف وضع التجربة، وسيفتح التطبيق النسخة العامة عند إعادة فتحه.';return;}}catch(e){}
+ m.textContent='هذا المفتاح يعمل من داخل التطبيق فقط.';}
+function adminStart(){load();document.getElementById('adminTabs').style.display='flex';publishInfo();
+ var st=ownerState(),t=document.getElementById('ownerToggle');
+ if(st===null){t.disabled=true;document.getElementById('ownerMsg').textContent='هذا المفتاح يعمل من داخل التطبيق فقط.';}else{t.checked=st;}}
 if(sessionStorage.getItem('harem_stats_ok')==='1'){adminStart()}
 else{
  var code=prompt('أدخل الرمز');
- if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');adminStart()}
+ if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel)HaremAndroid.setOwnerChannel(true);}catch(e){}adminStart()}
  else{document.getElementById('box').innerHTML='<p style="text-align:center">رمز غير صحيح</p>'}
 }
 </script></body></html>

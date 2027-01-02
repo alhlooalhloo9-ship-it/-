@@ -633,7 +633,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 <script>
 // دخول سري للإحصائيات: ضغط مطول على صورة حارم ثم الرمز
 (function(){var logo=document.getElementById('haremHero');if(!logo)return;var t=null;
-function start(){t=setTimeout(function(){var code=prompt('أدخل الرمز');if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel)HaremAndroid.setOwnerChannel(true);}catch(e){}location.href='beta/stats-admin.html';}},1200)}
+function start(){t=setTimeout(function(){var code=prompt('أدخل الرمز');if(code==='1988'){sessionStorage.setItem('harem_stats_ok','1');try{if(window.HaremAndroid&&HaremAndroid.setOwnerChannel)HaremAndroid.setOwnerChannel(true);}catch(e){}location.href='stats-admin.html';}},1200)}
 function stop(){if(t)clearTimeout(t);t=null}
 logo.addEventListener('touchstart',start,{passive:true});logo.addEventListener('touchend',stop);logo.addEventListener('touchmove',stop);
 logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);logo.addEventListener('mouseleave',stop);})();
