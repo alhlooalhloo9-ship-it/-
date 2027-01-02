@@ -1,7 +1,7 @@
 {
- "versionCode": 26,
- "versionName": "1.25",
- "notes": "• إضافة أيقونة واتساب صغيرة «المطور» أسفل الشريط الجانبي (حسابي) للتواصل المباشر.",
+ "versionCode": 27,
+ "versionName": "1.26",
+ "notes": "• إصلاح محاذاة صورة حارم والشريط الشفاف والبنر المتحرك بلا فراغ.\n• أيقونة «المطور» صارت عائمة أسفل الشريط الجانبي.",
  "apkB64": "harem-services.apk.b64",
  "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
  "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
