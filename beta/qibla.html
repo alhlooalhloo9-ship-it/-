@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- الصفحة تُمرَّر باللمس لفوق/لتحت عادياً، والبوصلة وحدها تدور مع الاتجاه: لا تكبير بالقرص ولا إزاحة أفقية -->
+<style>html,body{overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:auto}</style>
+<title>بوصلة القبلة في حارم | مركز الحلو</title>
+<meta name="theme-color" content="#121212">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{touch-action:pan-y;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:#121212;color:#f5f5f5;min-height:100vh;padding:16px;padding-bottom:120px}
+a{color:#FFD700;text-decoration:none}
+.back{display:inline-block;margin-bottom:12px;font-size:16px;font-weight:700}
+header{text-align:center;padding:10px 0 14px}
+h1{font-size:28px}.sub{color:#c3cedd;margin-top:4px}
+.compass-wrap{position:relative;width:min(88vw,360px);margin:6px auto 4px;touch-action:pan-y;contain:layout paint}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #f59e0b;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+svg.dial{display:block;width:100%;height:auto;touch-action:pan-y}
+#dialG{will-change:transform}
+.face{fill:#1e1e1e;stroke:#FFD700;stroke-width:3}
+.ring{fill:none;stroke:#3f3f46;stroke-width:1.5}
+.tick{stroke:#a1a1aa;stroke-width:2}
+.tick.major{stroke:#f5f5f5;stroke-width:3}
+.deg{fill:#c3cedd;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.card-lbl{fill:#f5f5f5;font-size:24px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.card-lbl.north{fill:#f87171}
+.needle{stroke:#FFD700;stroke-width:10;stroke-linecap:round}
+.needle-head{fill:#FFD700;stroke:#121212;stroke-width:2;stroke-linejoin:round}
+.tail{stroke:#a1a1aa;stroke-width:7;stroke-linecap:round}
+.hub{fill:#7c3aed;stroke:#fff;stroke-width:3}
+.kaaba{font-size:42px;text-anchor:middle;dominant-baseline:central}
+.status{display:flex;align-items:center;justify-content:center;text-align:center;font-size:19px;font-weight:800;margin:12px 0 4px;min-height:64px;color:#fbbf24}
+.status.ok{color:#4ade80}
+.live-heading{text-align:center;font-size:20px;font-weight:800;margin:2px 0 6px;color:#7dd3fc;min-height:30px}
+.sensor-diag{display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:700;margin:0 0 8px;color:#c3cedd;line-height:1.7;min-height:52px}
+.sensor-help ol{margin:6px 22px 10px 0;line-height:2}
+.btn-chrome{display:block;text-align:center;background:#1d4ed8;color:#fff!important;margin:10px 0 8px}
+.sensor-help .plain-link{display:block;text-align:center;font-weight:800;color:#fde68a;text-decoration:underline;margin:4px 0 2px}
+.approx{text-align:center;font-size:15px;font-weight:700;color:#fbbf24;margin:0 0 8px;line-height:1.7}
+.sensor-help{background:#3b0764;border:2px solid #a855f7;border-radius:14px;padding:16px;line-height:1.9;font-size:16px;margin:0 0 14px;color:#f5f3ff}
+.sensor-help b{color:#fde68a}
+.info{background:linear-gradient(160deg,#14532d,#0b3520);border:1px solid #1f6b3d;border-radius:20px;padding:20px;text-align:center;margin:14px 0}
+.info .lbl{color:#bbf7d0;font-size:16px}
+.info .ang{font-size:44px;font-weight:800;color:#FFD700;direction:ltr;line-height:1.2}
+.info .desc{font-size:19px;font-weight:700}
+.info .dist{color:#d1fae5;margin-top:6px;font-size:16px}
+.btns{display:grid;gap:10px;margin:14px 0}
+.btn{border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer}
+.btn-main{background:#FFD700;color:#121212}
+.btn-main:disabled{opacity:.55;cursor:default}
+#compassBtn{width:100%;padding:20px 16px;font-size:21px;margin:8px 0 12px;box-shadow:0 4px 16px rgba(255,215,0,.35)}
+.btn-sec{background:#2e1065;color:#ede9fe;border:2px solid #7c3aed}
+.note{background:#1e1e1e;border:1px solid #333;border-radius:14px;padding:16px;line-height:1.9;font-size:16px}
+.note b{color:#fbbf24}
+.upd{text-align:center;color:#b6c2d2;font-size:13px;margin-top:16px;line-height:1.8}
+.flat-note{background:#451a03;border:2px solid #f59e0b;border-radius:14px;padding:14px 16px;text-align:center;font-size:18px;font-weight:800;line-height:1.8;color:#fef3c7;margin:0 0 14px}
+.flat-note small{display:block;font-size:15px;font-weight:700;color:#fde68a}
+</style>
+<style id="autoThemeCss">
+body.light-mode{background:#f8f9fa!important;color:#1f2937!important}
+body.light-mode .sub,body.light-mode .upd{color:#4b5563!important}
+body.light-mode a{color:#92400e!important}
+body.light-mode .face{fill:#ffffff;stroke:#b45309}
+body.light-mode .ring{stroke:#d1d5db}
+body.light-mode .tick{stroke:#6b7280}
+body.light-mode .tick.major{stroke:#1f2937}
+body.light-mode .deg{fill:#4b5563}
+body.light-mode .card-lbl{fill:#1f2937}
+body.light-mode .card-lbl.north{fill:#b91c1c}
+body.light-mode .needle{stroke:#b45309}
+body.light-mode .needle-head{fill:#b45309;stroke:#fff}
+body.light-mode .status{color:#92400e}
+body.light-mode .status.ok{color:#15803d}
+body.light-mode .live-heading{color:#075985}
+body.light-mode .sensor-diag{color:#374151}
+body.light-mode .sensor-help .plain-link{color:#92400e}
+body.light-mode .approx{color:#92400e}
+body.light-mode .sensor-help{background:#f5f3ff;color:#2e1065}
+body.light-mode .sensor-help b{color:#92400e}
+body.light-mode .note{background:#fff;border-color:#e5e7eb;color:#1f2937}
+body.light-mode .note b{color:#92400e}
+body.light-mode .btn-sec{background:#ede9fe;color:#2e1065}
+body.light-mode .flat-note{background:#fffbeb;border-color:#d97706;color:#78350f}
+body.light-mode .flat-note small{color:#92400e}
+</style><style id="contrastGuard">
+/* قاعدة ثابتة: النص فوق أي بانر ملوّن غامق أبيض دائماً بالفاتح والداكن */
+.next,.now,.ticker{color:#fff!important}
+.next .nm,.now .temp,.now .desc{color:#fff!important}
+.next .lbl{color:#bbf7d0!important}
+.next .cd{color:#FFD700!important}
+.hero{color:#fff!important}
+.hero p{color:#fef9c3!important}
+</style>
+<script>/*1.24: المظهر قبل أول رسم، بلا وميض فاتح*/(function(){try{var m=localStorage.getItem('hub_theme_mode')||'auto';var h=new Date().getHours();var dark=m==='dark'||(m==='auto'&&(h>=18||h<6));if(dark)document.documentElement.classList.add('pre-dark');}catch(e){}})();</script><style>html.pre-dark{background:#0c1a1a!important}html.pre-dark body{background:#0c1a1a!important}</style></head>
+<body>
+<a class="back" href="index.html">← رجوع لخدمات حارم</a>
+<header><h1>🧭 بوصلة القبلة</h1><div class="sub" id="fromLine">اتجاه القبلة من حارم</div></header>
+<main>
+<div class="flat-note" role="alert">📱 ضع الجهاز على الأرض بشكل مسطّح ومستوٍ<small>حتى تحدد البوصلة الاتجاه الصحيح، وابتعد عن المعادن والمغناطيس</small></div>
+<div class="compass-wrap">
+  <div class="pointer"></div>
+  <svg class="dial" viewBox="0 0 360 360" role="img" aria-label="قرص بوصلة يدل على اتجاه القبلة">
+    <circle class="face" cx="180" cy="180" r="172"/>
+    <circle class="ring" cx="180" cy="180" r="150"/>
+    <g id="dialG">
+      <g id="ticks"></g>
+      <line class="tail" id="tailLine" x1="180" y1="180" x2="180" y2="262"/>
+      <line class="needle" id="needleLine" x1="180" y1="180" x2="180" y2="66"/>
+      <polygon class="needle-head" id="needleHead" points="180,40 164,74 196,74"/>
+      <text class="kaaba" id="kaabaMark" x="180" y="52">🕋</text>
+    </g>
+    <circle class="hub" cx="180" cy="180" r="12"/>
+  </svg>
+</div>
+<div class="status" id="status">البوصلة عم تشتغل تلقائياً… دوّر جوالك حتى تصير الكعبة 🕋 عند السهم الأصفر فوق</div>
+<div class="live-heading" id="liveHeading">اتجاه جوالك الآن: —°</div>
+<div class="sensor-diag" id="sensorDiag">تشخيص الحساس: الإذن: لم يُطلب بعد · قراءات الاتجاه: لسا لا</div>
+<div class="approx" id="approxNote" style="display:none">⚠️ حساس جوالك عم يعطي اتجاهاً تقريبياً، فالاتجاه المعروض تقريبي ويحتاج معايرة بحركة شكل 8 بعيداً عن المعادن.</div>
+<button class="btn btn-main" id="compassBtn" type="button" style="display:none">🧭 اضغط هنا لتفعيل البوصلة</button>
+<div class="sensor-help" id="sensorHelp" style="display:none"><b>البوصلة ما عم تتحرك؟ جرّب هيك:</b>
+<ol>
+<li>افتح البوصلة بمتصفح <b>كروم</b> (الزر تحت بيفتحها فيه مباشرة).</li>
+<li>بكروم: كبس ⋮ ← <b>إعدادات</b> ← <b>إعدادات الموقع</b> ← <b>حساسات الحركة</b> ← <b>سماح</b>.</li>
+<li>ارجع لصفحة البوصلة واكبس زر «🧭 اضغط هنا لتفعيل البوصلة» ودوّر جوالك وهو أفقي.</li>
+</ol>
+<a class="btn btn-chrome" id="chromeBtn" href="intent://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=7#Intent;scheme=https;package=com.android.chrome;end">🌐 فتح البوصلة في كروم</a>
+<a class="plain-link" href="https://alhlooalhloo9-ship-it.github.io/-/qibla.html?v=7">إذا ما فتح زر كروم، افتح الرابط العادي من هنا</a>
+وإذا ضلّت واقفة، ابعت صورة شاشة فيها سطر «تشخيص الحساس» فوق حتى نعرف السبب بالضبط. وبانتظار هيك فيك تستخدم التعليمات اليدوية تحت: زاوية القبلة من حارم 168°.</div>
+<section class="info">
+  <div class="lbl" id="infoLbl">اتجاه القبلة من حارم</div>
+  <div class="ang" id="angVal">168°</div>
+  <div class="desc" id="angDesc">من الشمال باتجاه عقارب الساعة · جنوب-جنوب شرق</div>
+  <div class="dist" id="distVal">المسافة إلى مكة المكرمة تقريباً 1,674 كم</div>
+</section>
+<div class="btns">
+  <button class="btn btn-sec" id="locBtn" type="button">📍 استخدم موقعي الحالي</button>
+  <button class="btn btn-sec" id="resetBtn" type="button" style="display:none">↩️ الرجوع لحساب حارم</button>
+</div>
+<div class="note">
+  <b>كيف تستخدمها؟</b><br>
+  1) البوصلة بتتحرك تلقائياً أول ما تفتح الصفحة. إذا ظهر زر «اضغط هنا لتفعيل البوصلة» (ببعض الجوالات) اضغطو واسمح بالحساس إذا طلب الجوال إذن.<br>
+  2) امسك الجوال بشكل أفقي مسطّح ودوّره ببطء حتى تصير علامة الكعبة 🕋 عند السهم الأصفر أعلى القرص، هيك بيكون أعلى جوالك باتجاه القبلة تماماً.<br>
+  3) إذا ما اشتغل الحساس: وجّه أعلى الجوال نحو الشمال، ثم انحرف بمقدار زاوية القبلة المعروضة فوق باتجاه عقارب الساعة (نحو الشرق).<br>
+  <b>معايرة:</b> إذا حسيت الاتجاه مو دقيق، حرّك الجوال بالهواء على شكل رقم 8 كم مرة، وابتعد عن المعادن والمغناطيس وأغطية الجوال المغناطيسية.
+</div>
+<div class="upd">الزاوية محسوبة من حارم نحو الكعبة المشرفة · موقعك إذا استخدمته بينحسب على جوالك فقط وما بينحفظ ولا بينبعت لأي مكان</div>
+</main>
+<script>
+// ===== حساب اتجاه القبلة والمسافة =====
+const KAABA={lat:21.4225,lon:39.8262};
+const HAREM={lat:36.20,lon:36.52,name:'حارم'};
+let origin={lat:HAREM.lat,lon:HAREM.lon,name:HAREM.name};
+let qibla=168.07;
+const DIRS=['شمال','شمال-شمال شرق','شمال شرق','شرق-شمال شرق','شرق','شرق-جنوب شرق','جنوب شرق','جنوب-جنوب شرق','جنوب','جنوب-جنوب غرب','جنوب غرب','غرب-جنوب غرب','غرب','غرب-شمال غرب','شمال غرب','شمال-شمال غرب'];
+function calcQibla(lat,lon){
+  const p1=lat*Math.PI/180,p2=KAABA.lat*Math.PI/180,dl=(KAABA.lon-lon)*Math.PI/180;
+  const y=Math.sin(dl)*Math.cos(p2);
+  const x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  const bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;
+  const dp=p2-p1;
+  const a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  const dist=6371*2*Math.asin(Math.sqrt(a));
+  return {bearing,dist};
+}
+function dirName(b){return DIRS[Math.round(b/22.5)%16];}
+
+// ===== رسم قرص البوصلة =====
+const NS='http://www.w3.org/2000/svg';
+const ticks=document.getElementById('ticks');
+function polar(deg,r){const a=deg*Math.PI/180;return [180+r*Math.sin(a),180-r*Math.cos(a)];}
+for(let d=0;d<360;d+=15){
+  const major=d%90===0,mid=d%45===0;
+  const [x1,y1]=polar(d,major?132:142),[x2,y2]=polar(d,150);
+  const ln=document.createElementNS(NS,'line');
+  ln.setAttribute('x1',x1);ln.setAttribute('y1',y1);ln.setAttribute('x2',x2);ln.setAttribute('y2',y2);
+  ln.setAttribute('class','tick'+(major?' major':''));
+  ticks.appendChild(ln);
+  if(mid&&!major){
+    const [tx,ty]=polar(d,118);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','deg');
+    t.textContent=d+'°';ticks.appendChild(t);
+  }
+}
+[['شمال',0,'north'],['شرق',90,''],['جنوب',180,''],['غرب',270,'']].forEach(([nm,d,cls])=>{
+  const [tx,ty]=polar(d,98);
+  const t=document.createElementNS(NS,'text');
+  t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('class','card-lbl '+cls);
+  // بدون rotate: أسماء الاتجاهات قائمة ومقروءة دائماً
+  t.textContent=nm;ticks.appendChild(t);
+  const [dx,dy]=polar(d,72);
+  const dt=document.createElementNS(NS,'text');
+  dt.setAttribute('x',dx);dt.setAttribute('y',dy);dt.setAttribute('class','deg');
+  dt.textContent=d+'°';ticks.appendChild(dt);
+});
+
+// ===== تحديث العرض =====
+const dialG=document.getElementById('dialG'),kaabaMark=document.getElementById('kaabaMark');
+let kaabaPos=[180,52];
+const needleLine=document.getElementById('needleLine'),tailLine=document.getElementById('tailLine'),needleHead=document.getElementById('needleHead');
+const statusEl=document.getElementById('status');
+let dialRot=0; // دوران القرص على الشاشة
+function drawNeedle(){
+  // مواضع الإبرة والكعبة تتغير فقط عند تغيّر زاوية القبلة (الموقع)، لا مع كل قراءة حساس
+  kaabaPos=polar(qibla,138);
+  kaabaMark.setAttribute('x',kaabaPos[0]);kaabaMark.setAttribute('y',kaabaPos[1]);
+  const [nx,ny]=polar(qibla,100),[tx,ty]=polar(qibla+180,82);
+  needleLine.setAttribute('x2',nx);needleLine.setAttribute('y2',ny);
+  tailLine.setAttribute('x2',tx);tailLine.setAttribute('y2',ty);
+  const [hx,hy]=polar(qibla,136),[h1x,h1y]=polar(qibla-9,104),[h2x,h2y]=polar(qibla+9,104);
+  needleHead.setAttribute('points',hx+','+hy+' '+h1x+','+h1y+' '+h2x+','+h2y);
+}
+function drawDial(){
+  // فقط مجموعة القرص الداخلية تدور حول مركزها؛ وجه القرص والسهم الأصفر
+  // وباقي الصفحة (نصوص وبطاقات وبانر سفلي) ثابتة لا تتحرك ولا تتراكب
+  dialG.setAttribute('transform','rotate('+dialRot+' 180 180)');
+  kaabaMark.setAttribute('transform','rotate('+(-(qibla+dialRot))+' '+kaabaPos[0]+' '+kaabaPos[1]+')');
+}
+function refresh(){
+  const {bearing,dist}=calcQibla(origin.lat,origin.lon);
+  qibla=bearing;
+  document.getElementById('fromLine').textContent='اتجاه القبلة من '+origin.name;
+  document.getElementById('infoLbl').textContent='اتجاه القبلة من '+origin.name;
+  document.getElementById('angVal').textContent=Math.round(bearing)+'°';
+  document.getElementById('angDesc').textContent='من الشمال باتجاه عقارب الساعة · '+dirName(bearing);
+  document.getElementById('distVal').textContent='المسافة إلى مكة المكرمة تقريباً '+Math.round(dist).toLocaleString('en-US')+' كم';
+  drawNeedle();drawDial();
+}
+refresh();
+
+// ===== حساس اتجاه الجوال =====
+// مصادر الحساس بالأولوية: 1=نسبي (alpha فقط) 2=مطلق/webkit 3=Generic Sensor
+// إذا وصل مصدر أعلى أولوية منجاهل الأدنى حتى ما يتنازعوا على القرص.
+let heading=null,targetHeading=null,displayHeading=null,listening=false,sourceRank=0,genericSensor=null,rafStarted=false,lastShownDeg=null,lastStatusTxt=null;
+const compassBtn=document.getElementById('compassBtn');
+const liveHeadingEl=document.getElementById('liveHeading');
+const approxNote=document.getElementById('approxNote');
+const sensorHelp=document.getElementById('sensorHelp');
+const sensorDiag=document.getElementById('sensorDiag');
+const chromeBtn=document.getElementById('chromeBtn');
+let sensorTimer=null,permissionAttempted=false,uiCleared=false;
+// تشخيص صريح يظهر للمستخدم حتى نعرف من صورة الشاشة ليش الحساس واقف
+let permState='لم يُطلب بعد',readingsArrived=false;
+function updateDiag(){
+  sensorDiag.textContent='تشخيص الحساس: الإذن: '+permState+' · قراءات الاتجاه: '+(readingsArrived?'نعم، عم توصل ✅':'لسا لا');
+}
+// زر فتح كروم (intent) لأندرويد فقط، وبيظهر مع صندوق المساعدة عند الحاجة بس
+if(chromeBtn)chromeBtn.style.display=(typeof navigator!=='undefined'&&/Android/i.test(navigator.userAgent||''))?'block':'none';
+updateDiag();
+function screenAngle(){
+  if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;
+  return window.orientation||0;
+}
+function applyHeading(h,rank){
+  if(typeof h!=='number'||isNaN(h))return;
+  if(rank<sourceRank)return; // مصدر أدنى من الحالي: تجاهل
+  if(rank>sourceRank)sourceRank=rank;
+  h=(h+360)%360;
+  heading=h;
+  if(!readingsArrived){readingsArrived=true;updateDiag();}
+  targetHeading=h; // حلقة requestAnimationFrame بتحرّك القرص نحو هالهدف بسلاسة
+  if(!uiCleared){ // مرة واحدة فقط، حتى لا تعيد كل قراءة حساس رسم الصفحة كلها
+    uiCleared=true;
+    compassBtn.style.display='none';
+    sensorHelp.style.display='none';
+    approxNote.style.display=(sourceRank===1)?'block':'none';
+    clearTimeout(sensorTimer);
+  }
+  startAnimLoop();
+}
+// حلقة رسم مستمرة: تنعّم دوران القرص نحو زاوية الهدف كل إطار، فالحركة مرئية
+// وناعمة حتى لو وصلت قراءات الحساس متقطعة، والرقم المعروض من نفس القيمة
+function animFrame(){
+  if(targetHeading!==null){
+    if(displayHeading===null)displayHeading=targetHeading;
+    let diff=((targetHeading-displayHeading+540)%360)-180;
+    if(Math.abs(diff)<0.05){
+      // استقر القرص: أوقف الحلقة حتى لا تُعاد رسم الصفحة بلا داعٍ،
+      // وستُستأنف فور وصول قراءة جديدة من applyHeading
+      displayHeading=targetHeading;
+      dialRot=-displayHeading;drawDial();
+      rafStarted=false;
+      return;
+    }
+    displayHeading=(displayHeading+diff*0.12+360)%360;
+    dialRot=-displayHeading;
+    drawDial();
+    const deg=Math.round(displayHeading)%360;
+    if(deg!==lastShownDeg){
+      lastShownDeg=deg;
+      liveHeadingEl.textContent='اتجاه جوالك الآن: '+deg+'°';
+    }
+    let dev=((qibla-displayHeading+540)%360)-180;
+    const txt=Math.abs(dev)<=3
+      ?'✅ أنت باتجاه القبلة الآن، أعلى جوالك نحو الكعبة 🕋'
+      :'دوّر جوالك '+(dev>0?'لليمين ↻':'لليسار ↺')+' بمقدار '+Math.round(Math.abs(dev))+'° حتى تصير الكعبة عند السهم';
+    if(txt!==lastStatusTxt){
+      lastStatusTxt=txt;
+      statusEl.textContent=txt;
+      statusEl.classList.toggle('ok',Math.abs(dev)<=3);
+    }
+  }
+  requestAnimationFrame(animFrame);
+}
+function startAnimLoop(){
+  if(rafStarted)return;
+  rafStarted=true;
+  requestAnimationFrame(animFrame);
+}
+function onOrient(e){
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)){
+    applyHeading(e.webkitCompassHeading,2); // آيفون: اتجاه مطلق جاهز من الشمال
+    return;
+  }
+  if(typeof e.alpha!=='number'||e.alpha===null||isNaN(e.alpha))return;
+  const isAbs=(e.type==='deviceorientationabsolute'||e.absolute===true);
+  // alpha تنقص باتجاه عقارب الساعة، فالاتجاه من الشمال = 360-alpha
+  // النسبي (rank 1) بيحرّك القرص كاحتياط إذا ما وصل مطلق أبداً
+  applyHeading(360-e.alpha+screenAngle(),isAbs?2:1);
+}
+function startGenericSensor(){
+  // مصدر إضافي: AbsoluteOrientationSensor إن توفر، وأخطاؤه بصمت
+  try{
+    if(typeof AbsoluteOrientationSensor==='undefined')return;
+    if(genericSensor){try{genericSensor.start();}catch(_){}return;}
+    const sensor=new AbsoluteOrientationSensor({frequency:30});
+    sensor.addEventListener('reading',()=>{
+      const q=sensor.quaternion;
+      if(!q||q.length<4)return;
+      const x=q[0],y=q[1],z=q[2],w=q[3];
+      // متجه أعلى الجوال (0,1,0) بإحداثيات الأرض (شرق، شمال):
+      // شرق=2(xy-zw) ، شمال=1-2(x²+z²) ، والاتجاه من الشمال باتجاه عقارب الساعة=atan2(شرق،شمال)
+      const east=2*(x*y-z*w),north=1-2*(x*x+z*z);
+      const h=Math.atan2(east,north)*180/Math.PI;
+      applyHeading(h+screenAngle(),3);
+    });
+    sensor.addEventListener('error',()=>{/* بصمت: منضل على أحداث الاتجاه */});
+    genericSensor=sensor;
+    sensor.start();
+  }catch(_){/* غير مدعوم أو ممنوع: أحداث الاتجاه بتكفي */}
+}
+function armSensorTimer(){
+  clearTimeout(sensorTimer);
+  sensorTimer=setTimeout(()=>{
+    if(heading===null){
+      // ما وصلت قراءة بعد: اعرض زر التفعيل فقط، بدون رسالة رفض إذن
+      // (الإذن لم يُطلب أصلاً بعد). رسالة الإذن/كروم تظهر فقط إذا
+      // ضغط المستخدم الزر فعلاً ولم تصل قراءة بعدها.
+      statusEl.textContent='اضغط زر «اضغط هنا لتفعيل البوصلة» تحت واسمح بالحساس إذا طلب جوالك إذن، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
+      compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
+      compassBtn.disabled=false;
+      compassBtn.style.display='block';
+      uiCleared=false;
+      if(permissionAttempted)sensorHelp.style.display='block';
+    }
+  },2000);
+}
+function startListening(){
+  if(!listening){
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+    listening=true;
+  }
+  startGenericSensor();
+  if(heading===null){
+    statusEl.textContent='البوصلة عم تشتغل تلقائياً… امسك الجوال أفقي مسطّح ودوّره ببطء حتى تصير الكعبة 🕋 عند السهم الأصفر فوق';
+    armSensorTimer();
+  }
+}
+function showFallbackBtn(){
+  compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
+  compassBtn.disabled=false;
+  compassBtn.style.display='block';
+  statusEl.textContent='اضغط زر «اضغط هنا لتفعيل البوصلة» تحت واسمح بالحساس إذا طلب جوالك إذن، وبعدها بيدور القرص لحالو مع حركة جوالك نحو القبلة.';
+}
+// طلب إذن الحساس يصير فقط عند ضغطة المستخدم على الزر، أبداً تلقائياً عند
+// فتح الصفحة: الطلب بدون ضغطة يُرفض/يفشل، وكان يمنع بدء الاستماع أصلاً
+// فتبقى البوصلة ثابتة. عند الفتح نبدأ الاستماع مباشرة مهما كان.
+async function enableCompass(){
+  permissionAttempted=true;
+  compassBtn.disabled=true;
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const res=await DeviceOrientationEvent.requestPermission();
+      permState=(res==='granted')?'مسموح':'مرفوض';updateDiag();
+      if(res!=='granted'){
+        statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+        compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
+        compassBtn.disabled=false;
+        compassBtn.style.display='block';
+        sensorHelp.style.display='block';
+        return;
+      }
+    }
+  }catch(err){
+    permState='خطأ';updateDiag();
+    statusEl.textContent='ما انعطى إذن الحساس. اسمح بحساسات الحركة من إعدادات المتصفح لهذا الموقع، أو افتح الرابط بمتصفح كروم. وبانتظار هيك القرص ثابت: وجّه أعلى الجوال نحو الشمال ثم انحرف '+Math.round(qibla)+'° باتجاه عقارب الساعة.';
+    compassBtn.textContent='🧭 اضغط هنا لتفعيل البوصلة';
+    compassBtn.disabled=false;
+    compassBtn.style.display='block';
+    sensorHelp.style.display='block';
+    return;
+  }
+  if(typeof DeviceOrientationEvent==='undefined'||typeof DeviceOrientationEvent.requestPermission!=='function'){
+    permState='غير مطلوب بهالمتصفح';updateDiag();
+  }
+  compassBtn.style.display='none';
+  startListening();
+}
+compassBtn.addEventListener('click',enableCompass);
+// ===== بدء الاستماع فور فتح الصفحة دائماً، بدون طلب إذن تلقائياً =====
+startListening();
+
+// ===== موقع المستخدم (اختياري، ما بينحفظ ولا بينبعت) =====
+document.getElementById('locBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){statusEl.textContent='جوالك ما بيدعم تحديد الموقع، وضل الحساب على حارم.';return;}
+  statusEl.textContent='عم نحدد موقعك…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    origin={lat:pos.coords.latitude,lon:pos.coords.longitude,name:'موقعك الحالي'};
+    document.getElementById('resetBtn').style.display='block';
+    refresh();
+    statusEl.textContent='تم الحساب من موقعك الحالي ✅ دوّر جوالك حتى تصير الكعبة عند السهم.';
+  },()=>{
+    statusEl.textContent='ما قدرنا نحدد موقعك أو رفضت الإذن، وضل الحساب على حارم متل ما هو.';
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  origin={lat:HAREM.lat,lon:HAREM.lon,name:HAREM.name};
+  document.getElementById('resetBtn').style.display='none';
+  refresh();
+  statusEl.textContent='رجع الحساب لاتجاه القبلة من حارم.';
+});
+</script>
+<script>(function(){function a(){var m='auto';try{m=localStorage.getItem('hub_theme_mode')||'auto'}catch(e){}var h=new Date().getHours();document.body.classList.toggle('light-mode',m==='light'||(m==='auto'&&h>=6&&h<18))}a();setInterval(a,60000)})();</script><script src="share.js?v=27"></script><script src="stats.js?v=3"></script></body>
+</html>

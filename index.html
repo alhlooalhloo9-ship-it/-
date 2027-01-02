@@ -696,5 +696,18 @@ logo.addEventListener('mousedown',start);logo.addEventListener('mouseup',stop);l
  if('requestIdleCallback' in window)requestIdleCallback(prefetch,{timeout:4000});else setTimeout(prefetch,2500);
 })();
 </script>
+
+<script>
+/* قناة تجريبية خاصة بالمطوّر: ضغط مطوّل على «المطور» ثم الرمز يفعّل/يوقف التجريبي.
+   غير مرئي للمستخدمين، والضغط العادي يفتح واتساب كما هو. */
+(function(){var el=document.querySelector('.dev-float');if(!el)return;var t=null,fired=false;
+function start(){fired=false;t=setTimeout(function(){fired=true;
+ if(window.HaremAndroid&&HaremAndroid.toggleBetaChannel){var code=prompt('أدخل الرمز');if(code)HaremAndroid.toggleBetaChannel(code);}
+},1200)}
+function stop(){if(t)clearTimeout(t);t=null}
+el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchend',stop);el.addEventListener('touchmove',stop);
+el.addEventListener('mousedown',start);el.addEventListener('mouseup',stop);el.addEventListener('mouseleave',stop);
+el.addEventListener('click',function(e){if(fired){e.preventDefault();fired=false;}});})();
+</script>
 </body>
 </html>
