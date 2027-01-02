@@ -1,8 +1,6 @@
 {
- "versionCode": 31,
- "versionName": "1.30",
- "notes": "• خانة وفيات حارم تظهر كاملة فوق الشريط السفلي عند التمرير للنهاية، دون أي تغيير آخر.",
- "apkB64": "harem-services.apk.b64",
- "apkUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk",
- "installUrl": "https://alhloo-shipping-calculator-2026-f91.vercel.app/api/harem-apk"
+ "versionCode": 32,
+ "versionName": "1.31",
+ "notes": "• تحديث جديد لخدمات حارم.",
+ "apkB64": "harem-services.apk.b64"
 }
